@@ -1,0 +1,333 @@
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "tools"))
+
+from lib import book_analysis as ba  # noqa: E402
+from lib.rf_characters import apply_sync  # noqa: E402
+
+PARAS = [
+    "Los stand am Tor. Seine Pfeife war erloschen.",
+    "Mstislaw Sergejewitsch Los sah hinüber zur Petrowski-Insel, drei Werst entfernt.",
+    "Gussew kam, ein Rotarmist mit schwarzem Haar, und grüßte.",
+]
+
+ENTRIES = [
+    {"source": "Los", "target": "Mstislaw Sergejewitsch Los", "aliases": ["Los"], "type": "person", "visual": "ingenieur mit mütze"},
+    {"source": "Gussew", "target": "Alexei Iwanowitsch Gussew", "aliases": ["Gussew"], "type": "person", "visual": ""},
+    {"source": "Newa", "target": "Newa", "aliases": [], "type": "place"},
+    {"source": "Werst", "target": "Werst", "aliases": [], "type": "term"},
+]
+
+
+def payload(**over) -> dict:
+    data = {
+        "characters": [
+            {
+                "name": "Gussew",
+                "aliases": ["Alexei"],
+                "group": "Erdenmenschen",
+                "role_at_intro": "Rotarmist und Begleiter von Los",
+                "appearance": "Rotarmist mit schwarzem Haar",
+                "evidence": [{"paragraph": 3, "quote": "ein Rotarmist mit schwarzem Haar"}],
+            },
+            {
+                "name": "Los",
+                "role_at_intro": "Ingenieur",
+                "evidence": [],
+            },
+        ],
+        "places": [{"name": "Petrowski-Insel", "movement": False}],
+        "terms": [{"term": "Werst", "kind": "unit", "paragraph": 2}],
+        "relations": [{"from": "Gussew", "to": "Los", "type": "begleitet"}],
+    }
+    data.update(over)
+    return data
+
+
+def parse(data: dict, chapter: str = "001") -> "ba.ChapterAnalysis":
+    return ba.parse_chapter_payload(
+        data, paragraph_list=PARAS, chapter_id=chapter, style="stil", source="openrouter", model="m", text_sha="abc"
+    )
+
+
+class FakeClient:
+    def __init__(self, replies: list[str]) -> None:
+        self.replies = list(replies)
+        self.calls: list[str] = []
+        self.last_usage = {"total_tokens": 10}
+
+    def chat(self, system, user, temperature=0.4, max_tokens=4000, model=None):  # noqa: ANN001
+        self.calls.append(user)
+        return self.replies.pop(0)
+
+
+class ParseTests(unittest.TestCase):
+    def test_gueltiger_beleg_bleibt(self) -> None:
+        result = parse(payload())
+        gussew = next(c for c in result.characters if c["name"] == "Gussew")
+        self.assertEqual(gussew["evidence"], [{"paragraph": 3, "quote": "ein Rotarmist mit schwarzem Haar"}])
+        self.assertEqual(gussew["appearance"], "Rotarmist mit schwarzem Haar")
+
+    def test_beleg_der_nicht_im_absatz_steht_wird_verworfen(self) -> None:
+        data = payload()
+        data["characters"][0]["evidence"] = [{"paragraph": 1, "quote": "ein Rotarmist mit schwarzem Haar"}]
+        gussew = next(c for c in parse(data).characters if c["name"] == "Gussew")
+        self.assertEqual(gussew["evidence"], [])
+        self.assertEqual(gussew["appearance"], "")  # ohne Beleg kein Aussehen
+
+    def test_begriff_muss_im_absatz_stehen(self) -> None:
+        data = payload(terms=[{"term": "Werst", "kind": "unit", "paragraph": 1}, {"term": "Werst", "kind": "unit", "paragraph": 2}])
+        self.assertEqual([t["paragraph"] for t in parse(data).terms], [2])
+
+    def test_unbekannte_begriffsart_wird_other(self) -> None:
+        data = payload(terms=[{"term": "Werst", "kind": "magie", "paragraph": 2}])
+        self.assertEqual(parse(data).terms[0]["kind"], "other")
+
+    def test_relation_nur_zwischen_bekannten_figuren(self) -> None:
+        data = payload(relations=[{"from": "Gussew", "to": "Fremder", "type": "kennt"}, {"from": "Gussew", "to": "Los", "type": "begleitet"}])
+        self.assertEqual(parse(data).relations, [{"from": "Gussew", "to": "Los", "type": "begleitet"}])
+
+    def test_grenzen(self) -> None:
+        many = [{"name": f"Figur {i}", "evidence": []} for i in range(40)]
+        self.assertEqual(len(parse(payload(characters=many, relations=[])).characters), ba.MAX_CHARACTERS)
+
+    def test_rolle_wird_gekuerzt(self) -> None:
+        data = payload()
+        data["characters"][1]["role_at_intro"] = "x" * 500
+        los = next(c for c in parse(data).characters if c["name"] == "Los")
+        self.assertLessEqual(len(los["role_at_intro"]), ba.MAX_ROLE_CHARS)
+
+    def test_kein_dict_ist_fehler(self) -> None:
+        with self.assertRaises(ba.AnalysisError):
+            parse(["x"])  # type: ignore[arg-type]
+
+    def test_roundtrip_dict(self) -> None:
+        result = parse(payload())
+        again = ba.ChapterAnalysis.from_dict(json.loads(json.dumps(result.to_dict())))
+        self.assertEqual(again.to_dict(), result.to_dict())
+
+
+class HeuristicTests(unittest.TestCase):
+    def test_zaehlt_namen_ohne_api(self) -> None:
+        result = ba.build_heuristic_chapter(
+            paragraph_list=PARAS, entries=ENTRIES, chapter_id="001", style="stil", text_sha="abc"
+        )
+        names = {c["name"]: c for c in result.characters}
+        self.assertEqual(names["Mstislaw Sergejewitsch Los"]["first_paragraph"], 1)
+        self.assertGreaterEqual(names["Mstislaw Sergejewitsch Los"]["mentions"], 2)
+        self.assertEqual(names["Alexei Iwanowitsch Gussew"]["first_paragraph"], 3)
+        self.assertEqual(result.source, "heuristic")
+        self.assertEqual([t["term"] for t in result.terms], ["Werst"])
+        self.assertEqual(result.terms[0]["paragraph"], 2)
+        self.assertEqual(result.places, [])  # Newa kommt nicht vor
+
+    def test_leerer_eintragsliste(self) -> None:
+        result = ba.build_heuristic_chapter(paragraph_list=PARAS, entries=[], chapter_id="001", style="s", text_sha="x")
+        self.assertEqual(result.characters, [])
+
+
+class LlmTests(unittest.TestCase):
+    def test_llm_antwort_wird_geparst_und_usage_notiert(self) -> None:
+        client = FakeClient(["```json\n" + json.dumps(payload()) + "\n```"])
+        result = ba.build_llm_chapter(
+            paragraph_list=PARAS, entries=ENTRIES, chapter_id="001", style="stil", text_sha="abc", model="m", client=client
+        )
+        self.assertEqual(result.source, "openrouter")
+        self.assertEqual(result.usage, {"total_tokens": 10})
+        self.assertIn("[1] Los stand am Tor.", client.calls[0])
+        self.assertIn("Mstislaw Sergejewitsch Los", client.calls[0])  # Schreibweise aus names.yaml
+
+    def test_retry_bei_ungueltigem_json(self) -> None:
+        client = FakeClient(["keine json antwort", json.dumps(payload())])
+        result = ba.build_llm_chapter(
+            paragraph_list=PARAS, entries=ENTRIES, chapter_id="001", style="stil", text_sha="abc", model="m", client=client
+        )
+        self.assertEqual(len(client.calls), 2)
+        self.assertIn("kein JSON", client.calls[1])
+        self.assertEqual(len(result.characters), 2)
+
+    def test_nach_retry_fehler(self) -> None:
+        client = FakeClient(["nein", "wieder nein"])
+        with self.assertRaises(ba.AnalysisError):
+            ba.build_llm_chapter(
+                paragraph_list=PARAS, entries=ENTRIES, chapter_id="001", style="stil", text_sha="abc", model="m", client=client
+            )
+        self.assertEqual(len(client.calls), 2)
+
+
+class MergeTests(unittest.TestCase):
+    def analyses(self) -> dict[str, "ba.ChapterAnalysis"]:
+        first = parse(payload(), "001")
+        later = parse(
+            payload(
+                characters=[
+                    {"name": "Mstislaw Sergejewitsch Los", "role_at_intro": "Ingenieur und Erfinder, spaeter Held", "evidence": []},
+                    {"name": "Gussew", "role_at_intro": "spaeter anders", "evidence": []},
+                ],
+                relations=[{"from": "Gussew", "to": "Los", "type": "begleitet"}],
+                places=[{"name": "Petrowski-Insel", "movement": True}, {"name": "Mars", "movement": True}],
+            ),
+            "005",
+        )
+        return {"005": later, "001": first}
+
+    def test_erstkapitel_und_alias_zusammenfuehrung(self) -> None:
+        bible = ba.merge_bible(book_id="aelita", style="stil", analyses=self.analyses(), entries=ENTRIES)
+        los = [c for c in bible["characters"] if "Los" in c["name"]]
+        self.assertEqual(len(los), 1)  # "Los" und "Mstislaw Sergejewitsch Los" ergeben eine Figur
+        self.assertEqual(los[0]["name"], "Mstislaw Sergejewitsch Los")
+        self.assertEqual(los[0]["first_chapter"], "001")
+        self.assertEqual(los[0]["role_at_intro"], "Ingenieur")  # Stand der Einfuehrung, kein Spoiler
+        gussew = next(c for c in bible["characters"] if "Gussew" in c["name"])
+        self.assertEqual(gussew["role_at_intro"], "Rotarmist und Begleiter von Los")
+
+    def test_begriffe_nur_beim_ersten_auftreten(self) -> None:
+        bible = ba.merge_bible(book_id="aelita", style="stil", analyses=self.analyses(), entries=ENTRIES)
+        werst = [t for t in bible["terms"] if t["term"] == "Werst"]
+        self.assertEqual(len(werst), 1)
+        self.assertEqual((werst[0]["first_chapter"], werst[0]["first_paragraph"]), ("001", 2))
+
+    def test_kanten_dedupliziert(self) -> None:
+        bible = ba.merge_bible(book_id="aelita", style="stil", analyses=self.analyses(), entries=ENTRIES)
+        self.assertEqual(len(bible["relations"]), 1)
+        self.assertEqual(bible["relations"][0]["chapter"], "001")
+
+    def test_orte_und_kartenempfehlung(self) -> None:
+        bible = ba.merge_bible(book_id="aelita", style="stil", analyses=self.analyses(), entries=ENTRIES)
+        self.assertEqual({p["name"] for p in bible["places"]}, {"Petrowski-Insel", "Mars"})
+        self.assertFalse(bible["map_recommended"])
+
+    def test_struktur(self) -> None:
+        bible = ba.merge_bible(book_id="aelita", style="stil", analyses=self.analyses(), entries=ENTRIES)
+        self.assertEqual(bible["version"], ba.BIBLE_VERSION)
+        self.assertEqual(bible["book_id"], "aelita")
+        self.assertEqual(set(bible["chapters"]), {"001", "005"})
+        self.assertEqual(bible["chapters"]["001"]["text_sha256"], "abc")
+        for char in bible["characters"]:
+            self.assertTrue(char["id"])
+
+    def test_deterministisch(self) -> None:
+        one = ba.merge_bible(book_id="a", style="s", analyses=self.analyses(), entries=ENTRIES)
+        two = ba.merge_bible(book_id="a", style="s", analyses=dict(reversed(list(self.analyses().items()))), entries=ENTRIES)
+        one.pop("generated_at", None)
+        two.pop("generated_at", None)
+        self.assertEqual(one, two)
+
+
+class NamesSyncTests(unittest.TestCase):
+    def bible(self) -> dict:
+        return ba.merge_bible(book_id="a", style="s", analyses={"001": parse(payload())}, entries=ENTRIES)
+
+    def test_leeres_visual_wird_vorgeschlagen_vorhandenes_nie(self) -> None:
+        actions = ba.plan_names_sync(ENTRIES, self.bible(), same_language=True)
+        kinds = {a.name: a.kind for a in actions}
+        self.assertEqual(kinds["Alexei Iwanowitsch Gussew"], ba.VISUAL)
+        self.assertNotIn("Mstislaw Sergejewitsch Los", kinds)  # visual vorhanden -> nichts
+        result = apply_sync(ENTRIES, actions)
+        self.assertEqual(result[1]["visual"], "Rotarmist mit schwarzem Haar")
+        self.assertEqual(result[0]["visual"], "ingenieur mit mütze")
+
+    def test_neue_figur_wird_draft(self) -> None:
+        bible = ba.merge_bible(
+            book_id="a",
+            style="s",
+            analyses={"001": parse(payload(characters=[{"name": "Skyles", "role_at_intro": "Korrespondent", "evidence": []}], relations=[]))},
+            entries=ENTRIES,
+        )
+        actions = ba.plan_names_sync(ENTRIES, bible, same_language=True)
+        self.assertEqual([a.kind for a in actions], [ba.NEW_CHARACTER])
+        fields = actions[0].fields
+        self.assertEqual((fields["source"], fields["target"], fields["status"], fields["type"]), ("Skyles", "Skyles", "draft", "person"))
+        self.assertIn("Korrespondent", fields["note"])
+
+    def test_plan_aendert_die_eingabe_nicht(self) -> None:
+        before = json.dumps(ENTRIES, sort_keys=True)
+        ba.plan_names_sync(ENTRIES, self.bible(), same_language=True)
+        self.assertEqual(json.dumps(ENTRIES, sort_keys=True), before)
+
+    def test_fremdsprachiges_buch_laesst_target_leer(self) -> None:
+        bible = ba.merge_bible(
+            book_id="a",
+            style="s",
+            analyses={"001": parse(payload(characters=[{"name": "Skyles", "evidence": []}], relations=[]))},
+            entries=ENTRIES,
+        )
+        action = ba.plan_names_sync(ENTRIES, bible, same_language=False)[0]
+        self.assertEqual(action.fields["target"], "")
+
+
+class OrchestrationTests(unittest.TestCase):
+    def make_book(self, root: Path) -> dict:
+        work = root / "books" / "b" / "work"
+        for number in ("001", "002"):
+            scene = work / "scenes" / "de" / "stil" / number
+            scene.mkdir(parents=True)
+            (scene / "scene-01.md").write_text("## Szene 1\n\n" + "\n\n".join(PARAS) + "\n", encoding="utf-8")
+        return {"id": "b", "work_dir": "books/b/work", "style_mode": "stil", "source_lang": "de"}
+
+    def test_kapitelliste_und_text(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            book = self.make_book(root)
+            output_root = root / "books" / "b" / "work"
+            self.assertEqual(ba.chapter_ids(output_root, "stil"), ["001", "002"])
+            self.assertEqual(ba.chapter_paragraphs(output_root, "stil", "001"), PARAS)
+
+    def test_dry_run_schreibt_nichts_und_ruft_nichts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            book = self.make_book(root)
+            client = FakeClient([])
+            report = ba.analyze_book(repo_root=root, book=book, style="stil", provider="openrouter", dry_run=True, client=client)
+            self.assertEqual(client.calls, [])
+            self.assertFalse((root / "books" / "b" / "work" / "bible").exists())
+            self.assertEqual([row["chapter"] for row in report["chapters"]], ["001", "002"])
+            self.assertTrue(all(row["action"] == "openrouter" for row in report["chapters"]))
+            self.assertGreater(report["estimated_input_tokens"], 0)
+
+    def test_heuristik_lauf_schreibt_cache_und_bible(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            book = self.make_book(root)
+            names = root / "books" / "b" / "names.yaml"
+            names.write_text("entries:\n- source: Los\n  target: Los\n  aliases: []\n  type: person\n", encoding="utf-8")
+            book["names_file"] = "books/b/names.yaml"
+            report = ba.analyze_book(repo_root=root, book=book, style="stil", provider="none")
+            work = root / "books" / "b" / "work" / "bible"
+            self.assertTrue((work / "chapters" / "001.json").exists())
+            bible = json.loads((work / "book_bible.json").read_text(encoding="utf-8"))
+            self.assertEqual(bible["characters"][0]["name"], "Los")
+            self.assertEqual(bible["chapters"]["002"]["source"], "heuristic")
+            self.assertEqual(report["written"], 2)
+
+    def test_cache_wird_wiederverwendet_und_veraltung_gemeldet(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            book = self.make_book(root)
+            client = FakeClient([json.dumps(payload()), json.dumps(payload())])
+            ba.analyze_book(repo_root=root, book=book, style="stil", provider="openrouter", client=client)
+            self.assertEqual(len(client.calls), 2)
+            ba.analyze_book(repo_root=root, book=book, style="stil", provider="openrouter", client=client)
+            self.assertEqual(len(client.calls), 2)  # aus dem Cache
+            scene = root / "books" / "b" / "work" / "scenes" / "de" / "stil" / "001" / "scene-01.md"
+            scene.write_text(scene.read_text(encoding="utf-8") + "\nNeuer Absatz.\n", encoding="utf-8")
+            report = ba.analyze_book(repo_root=root, book=book, style="stil", provider="openrouter", client=client)
+            self.assertEqual(report["stale"], ["001"])
+            self.assertEqual(len(client.calls), 2)  # nichts ueberschrieben
+            ba.analyze_book(repo_root=root, book=book, style="stil", provider="openrouter", client=FakeClient([json.dumps(payload())]), overwrite=True, chapters=["001"])
+
+    def test_unbekannter_provider(self) -> None:
+        with self.assertRaises(ba.AnalysisError):
+            ba.normalize_provider("gpt")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -38,13 +38,13 @@ Stand: 2026-12-03. Zielort im Repo: `docs/plan-editions-checkliste.md`. Der Deta
 
 | Nr. | Unterpunkt | Ergebnis / Abnahme | Status |
 |---|---|---|---|
-| 2.1 | Schema `work/bible/book_bible.json` | Version, Kapitelhashes, Figuren, Orte, Begriffe, Kanten | offen |
-| 2.2 | `tools/lib/book_analysis.py`: Extraktion je Kapitel per LLM | JSON-Parser, Retry, Cache je Kapitel | offen |
-| 2.3 | Heuristik ohne API (Namenszählung aus `names.yaml`) | Lauf mit `--provider none` funktioniert | offen |
-| 2.4 | Deterministischer Merge im Code | Erstkapitel je Figur/Begriff, Kanten dedupliziert | offen |
-| 2.5 | Abgleich mit `names.yaml` (Plan zeigen, dann anwenden) | Muster `rf_characters.plan_sync`; `visual` aus Textbelegen vorgeschlagen | offen |
+| 2.1 | Schema `work/bible/book_bible.json` | Version, Kapitelhashes, Figuren, Orte, Begriffe, Kanten | erledigt (Schema in book_analysis.merge_bible; Detailplan Datenformate) |
+| 2.2 | `tools/lib/book_analysis.py`: Extraktion je Kapitel per LLM | JSON-Parser, Retry, Cache je Kapitel | erledigt (build_llm_chapter, Retry 1x, Cache je Kapitel; echter Lauf noch nicht) |
+| 2.3 | Heuristik ohne API (Namenszählung aus `names.yaml`) | Lauf mit `--provider none` funktioniert | erledigt (build_heuristic_chapter, provider none) |
+| 2.4 | Deterministischer Merge im Code | Erstkapitel je Figur/Begriff, Kanten dedupliziert | erledigt (merge_bible deterministisch) |
+| 2.5 | Abgleich mit `names.yaml` (Plan zeigen, dann anwenden) | Muster `rf_characters.plan_sync`; `visual` aus Textbelegen vorgeschlagen | erledigt (plan_names_sync; Anwenden folgt mit CLI 2.6) |
 | 2.6 | CLI `tools/analyze_book.py` und Dashboard-Aktion `analyze_book` | Lauf über Job-Panel mit Log | offen |
-| 2.7 | Tests mit festen LLM-Antworten | `tests/test_book_analysis.py` | offen |
+| 2.7 | Tests mit festen LLM-Antworten | `tests/test_book_analysis.py` | erledigt (tests/test_book_analysis.py, 29 Tests ohne API) |
 | 2.8 | Probelauf Aelita und Stichprobe durch Sebastian | Figurenliste und `visual` geprüft | offen |
 
 ## Phase 3: Personenverzeichnis

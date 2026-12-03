@@ -51,9 +51,9 @@ Stand: 2026-12-03. Zielort im Repo: `docs/plan-editions-checkliste.md`. Der Deta
 
 | Nr. | Unterpunkt | Ergebnis / Abnahme | Status |
 |---|---|---|---|
-| 3.1 | Renderer `cast_list` aus Bible/`names.yaml`, gruppiert, spoilerfrei | Einzeiler je Figur nach Stand der Einführung | offen |
-| 3.2 | Einhängen: `render_front_matter_markdown`, `render_pdf_front_matter`, DOCX | Nur wenn `edition.cast_list.enabled` | offen |
-| 3.3 | Typografie EPUB (`write_epub_css`) und Print (`print_css.py`) als erkennbar redaktioneller Block | Eigene Schrift/Rahmen | offen |
+| 3.1 | Renderer `cast_list` aus Bible/`names.yaml`, gruppiert, spoilerfrei | Einzeiler je Figur nach Stand der Einführung | erledigt (tools/lib/cast_list.py; Bible vor names.yaml, nur role_at_intro, Fallback nur mit spoiler_free: true) |
+| 3.2 | Einhängen: `render_front_matter_markdown`, `render_pdf_front_matter`, DOCX | Nur wenn `edition.cast_list.enabled` | erledigt (EPUB-Markdown, PDF-HTML, DOCX; nur scope book und Modul an; vor den Kapiteln, nach Titelei und Inhalt) |
+| 3.3 | Typografie EPUB (`write_epub_css`) und Print (`print_css.py`) als erkennbar redaktioneller Block | Eigene Schrift/Rahmen | erledigt (CSS fuer EPUB, A5-PDF und Paperback; Optik nach Sichtprobe anpassbar) |
 | 3.4 | Tests und Probe-Export Aelita (EPUB und PDF) | Verzeichnis sichtbar, Gate ohne neue ERROR | offen |
 
 ## Phase 4: Fußnoten

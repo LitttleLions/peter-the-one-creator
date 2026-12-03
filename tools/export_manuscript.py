@@ -43,7 +43,8 @@ import yaml
 from lib.asset_images import MASTER_DIRNAME
 from lib.book_project import find_book as find_book_project
 from lib.credits import apply_editor_credit, publisher_label
-from lib.edition import load_edition
+from lib.cast_list import DEFAULT_HEADING as CAST_HEADING, cast_html, cast_markdown, cast_plain_rows, load_cast
+from lib.edition import load_edition, module_enabled
 from lib.print_pdf import count_pdf_pages, export_paperback_interior, write_print_report
 from lib.print_spec import (
     CHAPTER_START_MODES,
@@ -948,6 +949,20 @@ def render_frontmatter_page_html(
     ]
 
 
+def cast_list_for_export(meta: dict[str, Any], scope: str):
+    """Personenverzeichnis fuer den Buchexport, sonst None (Modul aus, Kapitelexport, leer)."""
+    if scope != "book" or not module_enabled(meta, "cast_list"):
+        return None
+    cast = load_cast(meta)
+    for warning in cast.warnings:
+        print(f"Hinweis Personenverzeichnis: {warning}", file=sys.stderr)
+    return cast if cast.groups else None
+
+
+def cast_heading(meta: dict[str, Any]) -> str:
+    return str(front_matter_config(meta).get("cast_heading") or CAST_HEADING)
+
+
 def render_front_matter_markdown(
     meta: dict[str, Any],
     title: str,
@@ -1096,6 +1111,9 @@ def render_export_markdown(
                     prefix = "- "
                 lines.append(f"{prefix}[{display_chapter_title(chapter, meta)}](#kapitel-{chapter.chapter_id})")
             lines.append("")
+    cast = cast_list_for_export(meta, scope)
+    if cast:
+        lines.extend(cast_markdown(cast, cast_heading(meta)))
     page_break_before_chapter = bool(meta.get("output", {}).get("page_break_before_chapter", True))
     last_group_id = None
     has_groups = bool(meta.get("structure_groups"))
@@ -1398,6 +1416,10 @@ def render_pdf_html(
             lines.append("</ol></li>")
           lines.extend(["</ol>", "</section>"])
 
+    cast = cast_list_for_export(meta, scope)
+    if cast:
+        lines.extend(cast_html(cast, cast_heading(meta)))
+
     last_group_id = None
     has_groups = bool(meta.get("structure_groups"))
     scene_cfg = (display_config(meta).get("scenes") or {})
@@ -1588,6 +1610,20 @@ def write_pdf_css(path: Path) -> Path:
         "\n"
         ".imprintpage { padding-top: 12mm; }\n"
         ".imprintpage p { margin: 0 0 0.8em; text-indent: 0; }\n"
+        "\n"
+        ".castpage { text-align: left; }\n"
+        ".castpage h1 { padding-bottom: 4mm; border-bottom: 0.5pt solid #444; }\n"
+        ".cast-group {\n"
+        "  margin: 7mm 0 2mm;\n"
+        "  font-size: 0.8em;\n"
+        "  letter-spacing: 0.14em;\n"
+        "  text-transform: uppercase;\n"
+        "  text-indent: 0;\n"
+        "  color: #444;\n"
+        "  break-after: avoid;\n"
+        "}\n"
+        ".castpage .cast-item { margin: 0 0 1.6mm 4mm; text-indent: -4mm; font-size: 0.95em; line-height: 1.3; }\n"
+        ".cast-name { font-weight: bold; }\n"
         ".imprint-title { font-size: 16pt; }\n"
         ".imprint-author { font-size: 12pt; margin-bottom: 1.5em; }\n"
         ".imprint-subtitle { font-size: 10.5pt; margin-bottom: 1.8em; }\n"
@@ -1897,6 +1933,22 @@ def write_docx(
                     document.add_paragraph(display_chapter_title(chapter, meta), style=None)
         document.add_page_break()
 
+    cast = cast_list_for_export(meta, scope)
+    if cast:
+        document.add_heading(cast_heading(meta), 1)
+        for kind, text in cast_plain_rows(cast):
+            if kind == "group":
+                group_par = document.add_paragraph()
+                group_run = group_par.add_run(text)
+                group_run.bold = True
+                group_par.paragraph_format.space_before = Pt(10)
+                group_par.paragraph_format.space_after = Pt(4)
+            else:
+                person_par = document.add_paragraph(text)
+                person_par.paragraph_format.space_after = Pt(4)
+                person_par.paragraph_format.line_spacing = 1.12
+        document.add_page_break()
+
     page_break_before_chapter = bool(meta.get("output", {}).get("page_break_before_chapter", True))
     last_group_id = None
     for cidx, chapter in enumerate(chapters):
@@ -2148,6 +2200,35 @@ def write_epub_css(path: Path) -> Path:
         "  text-indent: 0;\n"
         "  margin: 0 0 0.95em;\n"
         "  line-height: 1.38;\n"
+        "}\n"
+        "\n"
+        ".cast-list {\n"
+        "  margin: 1.2em 0 0;\n"
+        "}\n"
+        "\n"
+        ".cast-list p {\n"
+        "  margin: 0 0 0.45em 1.1em;\n"
+        "  text-indent: -1.1em;\n"
+        "  text-align: left;\n"
+        "  hyphens: none;\n"
+        "  font-size: 0.95em;\n"
+        "  line-height: 1.35;\n"
+        "}\n"
+        "\n"
+        ".cast-group p {\n"
+        "  margin: 1.5em 0 0.5em;\n"
+        "  padding-bottom: 0.2em;\n"
+        "  text-indent: 0;\n"
+        "  font-size: 0.8em;\n"
+        "  letter-spacing: 0.14em;\n"
+        "  text-transform: uppercase;\n"
+        "  color: #56515f;\n"
+        "  border-bottom: 0.5pt solid #bbb;\n"
+        "  page-break-after: avoid;\n"
+        "}\n"
+        "\n"
+        ".cast-name {\n"
+        "  font-weight: bold;\n"
         "}\n"
         "\n"
         ".imprintpage .imprint-title {\n"

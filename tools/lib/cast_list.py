@@ -64,10 +64,17 @@ def _from_bible(bible: dict[str, Any]) -> CastList:
     cast = CastList()
     grouped: dict[str, list[tuple[str, CastItem]]] = {}
     without_role: list[str] = []
+    pending = 0
     for char in bible.get("characters") or []:
         name = _clean(char.get("name"))
         role = _clean(char.get("role_at_intro"))
         if not name:
+            continue
+        status = char.get("status") or "proposed"
+        if status == "rejected":
+            continue
+        if status != "approved":
+            pending += 1
             continue
         if not role:
             without_role.append(name)
@@ -77,6 +84,11 @@ def _from_bible(bible: dict[str, Any]) -> CastList:
     if without_role:
         cast.warnings.append(
             "Figuren ohne Rolle im Personenverzeichnis ausgelassen: " + ", ".join(without_role)
+        )
+    if pending:
+        cast.warnings.append(
+            f"{pending} Figuren noch nicht freigegeben und ausgelassen "
+            "(prüfen mit tools/analyze_book.py --characters list, freigeben mit --characters approve)."
         )
     return _finish(cast, grouped)
 

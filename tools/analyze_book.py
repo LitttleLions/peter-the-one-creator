@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import json
 import sys
 from pathlib import Path
 
@@ -33,8 +34,10 @@ from lib.book_analysis import (  # noqa: E402
     analyze_book,
     apply_names_sync,
     chapter_ids,
+    bible_path,
     load_bible,
     plan_names_sync,
+    set_character_status,
 )
 from lib.book_project import find_book as find_book_project  # noqa: E402
 from lib.name_registry import load_names, write_names  # noqa: E402
@@ -55,6 +58,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--model", help="OpenRouter-Modell")
     parser.add_argument("--dry-run", action="store_true", help="nichts schreiben, keine API-Aufrufe; zeigt Plan und Schaetzung")
     parser.add_argument("--overwrite", action="store_true", help="vorhandene Kapitel-Analysen neu erzeugen")
+    parser.add_argument("--characters", choices=("list", "approve", "reject"), help="Figuren der Bible auflisten oder freigeben/ablehnen (nur freigegebene kommen ins Personenverzeichnis)")
+    parser.add_argument("--ids", help="Figuren-IDs, mit Komma getrennt (fuer --characters approve|reject)")
+    parser.add_argument("--all", action="store_true", dest="all_proposed", help="mit --characters approve: alle noch nicht entschiedenen Figuren freigeben")
     parser.add_argument("--names", choices=("plan", "apply"), help="names.yaml aus der Bible ergaenzen: plan zeigt, apply schreibt")
     return parser.parse_args(argv)
 
@@ -67,6 +73,27 @@ def select_chapters(all_ids: list[str], args: argparse.Namespace) -> list[str] |
         high = args.end or all_ids[-1]
         return [c for c in all_ids if low <= c <= high]
     return None
+
+
+def run_characters(book: dict, args: argparse.Namespace) -> int:
+    path = bible_path(book_output_root(REPO_ROOT, book))
+    bible = load_bible(book_output_root(REPO_ROOT, book))
+    if args.characters == "list":
+        for char in bible.get("characters") or []:
+            print(f"{char.get('status', 'proposed'):<9} {char['id']:<28} {char['first_chapter']}  {char['name']} - {char.get('role_at_intro') or '(keine Rolle)'}")
+        return 0
+    ids = [part.strip() for part in (args.ids or "").split(",") if part.strip()]
+    if args.characters == "reject" and args.all_proposed:
+        print("--all gilt nur fuer approve.", file=sys.stderr)
+        return 1
+    if not ids and not args.all_proposed:
+        print("Bitte --ids oder (bei approve) --all angeben.", file=sys.stderr)
+        return 1
+    status = "approved" if args.characters == "approve" else "rejected"
+    changed = set_character_status(bible, ids, status, all_proposed=args.all_proposed and status == "approved")
+    path.write_text(json.dumps(bible, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"{len(changed)} Figur(en) auf {status} gesetzt." + (": " + ", ".join(changed) if changed else ""))
+    return 0
 
 
 def run_names(book: dict, args: argparse.Namespace) -> int:
@@ -100,6 +127,12 @@ def main(argv: list[str] | None = None) -> int:
     if not style:
         print("Kein Stil angegeben und kein style_mode im Buch.", file=sys.stderr)
         return 1
+    if args.characters:
+        try:
+            return run_characters(book, args)
+        except AnalysisError as exc:
+            print(f"Fehler: {exc}", file=sys.stderr)
+            return 1
     if args.names:
         try:
             return run_names(book, args)

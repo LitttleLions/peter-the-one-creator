@@ -94,6 +94,15 @@ class ParseTests(unittest.TestCase):
         data = payload(relations=[{"from": "Gussew", "to": "Fremder", "type": "kennt"}, {"from": "Gussew", "to": "Los", "type": "begleitet"}])
         self.assertEqual(parse(data).relations, [{"from": "Gussew", "to": "Los", "type": "begleitet"}])
 
+    def test_funktionsbezeichnung_als_name_faellt_raus(self) -> None:
+        chars = [
+            {"name": "Arbeiter", "role_at_intro": "Arbeiter in der Werkstatt", "evidence": []},
+            {"name": "Soldat", "role_at_intro": "Soldat, spricht mit Skyles", "evidence": []},
+            {"name": "Mascha", "role_at_intro": "Junge Frau", "evidence": []},
+        ]
+        result = parse(payload(characters=chars, relations=[]))
+        self.assertEqual([c["name"] for c in result.characters], ["Mascha"])
+
     def test_grenzen(self) -> None:
         many = [{"name": f"Figur {i}", "evidence": []} for i in range(40)]
         self.assertEqual(len(parse(payload(characters=many, relations=[])).characters), ba.MAX_CHARACTERS)
@@ -238,6 +247,70 @@ class MergeTests(unittest.TestCase):
         self.assertIn("Eigennamen", prompt)
         self.assertIn("keine Orte", prompt)
 
+    def test_alter_cache_mit_funktionsbezeichnung_wird_beim_merge_gefiltert(self) -> None:
+        old = ba.ChapterAnalysis(
+            chapter="001", style="s", text_sha256="x", source="openrouter",
+            characters=[
+                {"name": "Soldat", "aliases": [], "group": "", "role_at_intro": "Soldat, spricht", "appearance": "", "evidence": []},
+                {"name": "Mascha", "aliases": [], "group": "", "role_at_intro": "Junge Frau", "appearance": "", "evidence": []},
+            ],
+        )
+        bible = ba.merge_bible(book_id="a", style="s", analyses={"001": old}, entries=[])
+        self.assertEqual([c["name"] for c in bible["characters"]], ["Mascha"])
+
+    def test_neue_figuren_sind_vorgeschlagen(self) -> None:
+        bible = ba.merge_bible(book_id="a", style="s", analyses=self.analyses(), entries=ENTRIES)
+        self.assertTrue(all(c["status"] == "proposed" for c in bible["characters"]))
+
+    def test_status_bleibt_bei_neuer_analyse_erhalten(self) -> None:
+        first = ba.merge_bible(book_id="a", style="s", analyses=self.analyses(), entries=ENTRIES)
+        for char in first["characters"]:
+            char["status"] = "approved" if "Los" in char["name"] else "rejected"
+        again = ba.merge_bible(book_id="a", style="s", analyses=self.analyses(), entries=ENTRIES, previous=first)
+        by_name = {c["name"]: c["status"] for c in again["characters"]}
+        self.assertEqual(by_name["Mstislaw Sergejewitsch Los"], "approved")
+        self.assertEqual(by_name["Alexei Iwanowitsch Gussew"], "rejected")
+
+    def test_geaenderte_rolle_setzt_freigabe_zurueck_ablehnung_bleibt(self) -> None:
+        first = ba.merge_bible(book_id="a", style="s", analyses=self.analyses(), entries=ENTRIES)
+        for char in first["characters"]:
+            char["status"] = "approved" if "Los" in char["name"] else "rejected"
+            if "Los" in char["name"]:
+                char["role_at_intro"] = "Alte Rolle"
+        again = ba.merge_bible(book_id="a", style="s", analyses=self.analyses(), entries=ENTRIES, previous=first)
+        by_name = {c["name"]: c["status"] for c in again["characters"]}
+        self.assertEqual(by_name["Mstislaw Sergejewitsch Los"], "proposed")
+        self.assertEqual(by_name["Alexei Iwanowitsch Gussew"], "rejected")
+
+    def test_einzelner_name_wird_dem_eindeutigen_vollnamen_zugeordnet(self) -> None:
+        first = parse(payload(characters=[{"name": "Archibald Skyles", "role_at_intro": "Korrespondent", "evidence": []}], relations=[]), "001")
+        later = parse(payload(characters=[{"name": "Skyles", "role_at_intro": "Journalist", "evidence": []}], relations=[]), "029")
+        bible = ba.merge_bible(book_id="a", style="s", analyses={"001": first, "029": later}, entries=[])
+        self.assertEqual([c["name"] for c in bible["characters"]], ["Archibald Skyles"])
+        self.assertEqual(bible["characters"][0]["role_at_intro"], "Korrespondent")
+        self.assertIn("Skyles", bible["characters"][0]["aliases"])
+
+    def test_mehrdeutiger_einzelname_wird_nicht_zugeordnet(self) -> None:
+        analyses = {
+            "001": parse(
+                payload(
+                    characters=[
+                        {"name": "Iwan Petrow", "evidence": []},
+                        {"name": "Iwan Sidorow", "evidence": []},
+                        {"name": "Iwan", "evidence": []},
+                    ],
+                    relations=[],
+                )
+            )
+        }
+        bible = ba.merge_bible(book_id="a", style="s", analyses=analyses, entries=[])
+        self.assertEqual(len(bible["characters"]), 3)
+
+    def test_prompt_schliesst_tiere_gestirne_und_sagenfiguren_aus(self) -> None:
+        prompt = ba._user_prompt(chapter_id="001", paragraph_list=PARAS, entries=ENTRIES)
+        for word in ("Tiere", "Gestirne", "Sagen"):
+            self.assertIn(word, prompt)
+
     def test_kanten_dedupliziert(self) -> None:
         bible = ba.merge_bible(book_id="aelita", style="stil", analyses=self.analyses(), entries=ENTRIES)
         self.assertEqual(len(bible["relations"]), 1)
@@ -277,6 +350,16 @@ class NamesSyncTests(unittest.TestCase):
         result = ba.apply_names_sync(ENTRIES, actions)
         self.assertEqual(result[1]["visual"], "Rotarmist mit schwarzem Haar")
         self.assertEqual(result[0]["visual"], "ingenieur mit mütze")
+
+    def test_abgelehnte_figuren_werden_nicht_vorgeschlagen(self) -> None:
+        bible = ba.merge_bible(
+            book_id="a",
+            style="s",
+            analyses={"001": parse(payload(characters=[{"name": "Skyles", "role_at_intro": "Korrespondent", "evidence": []}], relations=[]))},
+            entries=ENTRIES,
+        )
+        bible["characters"][0]["status"] = "rejected"
+        self.assertEqual(ba.plan_names_sync(ENTRIES, bible, same_language=True), [])
 
     def test_neue_figur_wird_draft(self) -> None:
         bible = ba.merge_bible(
@@ -438,6 +521,35 @@ class CliTests(unittest.TestCase):
         entries = yaml.safe_load((self.root / "books" / "b" / "names.yaml").read_text(encoding="utf-8"))["entries"]
         self.assertEqual([e["source"] for e in entries], ["Los", "Skyles"])
         self.assertEqual(entries[1]["status"], "draft")
+
+    def test_characters_list_approve_reject(self) -> None:
+        self.assertEqual(self.run_cli("--provider", "none"), 0)
+        bible_file = self.root / "books" / "b" / "work" / "bible" / "book_bible.json"
+        bible = json.loads(bible_file.read_text(encoding="utf-8"))
+        bible["characters"].extend(
+            [
+                {"id": "a", "name": "Anna", "aliases": [], "group": "", "first_chapter": "001", "role_at_intro": "Ärztin", "status": "proposed"},
+                {"id": "b", "name": "Berta", "aliases": [], "group": "", "first_chapter": "001", "role_at_intro": "Wirtin", "status": "proposed"},
+            ]
+        )
+        bible_file.write_text(json.dumps(bible), encoding="utf-8")
+
+        def statuses() -> dict:
+            data = json.loads(bible_file.read_text(encoding="utf-8"))
+            return {c["id"]: c["status"] for c in data["characters"] if c["id"] in ("a", "b")}
+
+        self.assertEqual(self.run_cli("--characters", "list"), 0)
+        self.assertEqual(statuses(), {"a": "proposed", "b": "proposed"})  # list schreibt nie
+        self.assertEqual(self.run_cli("--characters", "approve", "--ids", "a"), 0)
+        self.assertEqual(statuses(), {"a": "approved", "b": "proposed"})
+        self.assertEqual(self.run_cli("--characters", "reject", "--ids", "b"), 0)
+        self.assertEqual(statuses(), {"a": "approved", "b": "rejected"})
+        self.assertEqual(self.run_cli("--characters", "approve", "--all"), 0)  # lehnt Abgelehntes nie von selbst frei
+        self.assertEqual(statuses(), {"a": "approved", "b": "rejected"})
+
+    def test_characters_unbekannte_id_ist_fehler(self) -> None:
+        self.assertEqual(self.run_cli("--provider", "none"), 0)
+        self.assertEqual(self.run_cli("--characters", "approve", "--ids", "gibtsnicht"), 1)
 
     def test_chapter_bereich(self) -> None:
         import argparse

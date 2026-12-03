@@ -27,6 +27,27 @@ BIBLE = {
 }
 
 
+for _char in BIBLE["characters"]:
+    _char.setdefault("status", "approved")
+
+
+class ApprovalTests(unittest.TestCase):
+    def test_nur_freigegebene_figuren(self) -> None:
+        chars = [dict(c) for c in BIBLE["characters"]]
+        chars[0]["status"] = "proposed"  # Gussew
+        chars[1]["status"] = "rejected"  # Los
+        cast = cl.build_cast({"characters": chars}, [])
+        names = [i.name for g in cast.groups for i in g.items]
+        self.assertEqual(names, ["Aëlita"])
+        self.assertTrue(any("nicht freigegeben" in w and "1" in w for w in cast.warnings))
+
+    def test_fehlender_status_gilt_nicht_als_freigegeben(self) -> None:
+        chars = [{k: v for k, v in c.items() if k != "status"} for c in BIBLE["characters"]]
+        cast = cl.build_cast({"characters": chars}, [])
+        self.assertEqual(cast.groups, [])
+        self.assertTrue(any("--characters approve" in w for w in cast.warnings))
+
+
 class BuildCastTests(unittest.TestCase):
     def test_gruppen_nach_erstem_auftreten_und_figuren_nach_kapitel(self) -> None:
         cast = cl.build_cast(BIBLE, [])
@@ -91,7 +112,7 @@ class RenderTests(unittest.TestCase):
         self.assertLess(text.index("Erdenmenschen"), text.index("Marsianer"))
 
     def test_markdown_maskiert_sonderzeichen(self) -> None:
-        bible = {"characters": [{"id": "x", "name": "A*B_[C]", "aliases": [], "group": "", "first_chapter": "001", "role_at_intro": "sagt <b> & #1"}]}
+        bible = {"characters": [{"id": "x", "name": "A*B_[C]", "aliases": [], "group": "", "first_chapter": "001", "role_at_intro": "sagt <b> & #1", "status": "approved"}]}
         text = "\n".join(cl.cast_markdown(cl.build_cast(bible, []), "P"))
         self.assertIn("A\\*B\\_\\[C\\]", text)
         self.assertIn("sagt \\<b\\> & \\#1", text)
@@ -104,7 +125,7 @@ class RenderTests(unittest.TestCase):
         self.assertIn('<span class="cast-name">Aëlita</span>', text)
 
     def test_html_escaped(self) -> None:
-        bible = {"characters": [{"id": "x", "name": "A<B>", "aliases": [], "group": "", "first_chapter": "001", "role_at_intro": "x & y"}]}
+        bible = {"characters": [{"id": "x", "name": "A<B>", "aliases": [], "group": "", "first_chapter": "001", "role_at_intro": "x & y", "status": "approved"}]}
         text = "\n".join(cl.cast_html(cl.build_cast(bible, []), "P"))
         self.assertIn("A&lt;B&gt;", text)
         self.assertIn("x &amp; y", text)

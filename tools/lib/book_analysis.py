@@ -47,6 +47,7 @@ MAX_BIBLE_EVIDENCE = 5
 MAP_MOVEMENT_PLACES = 3
 TERM_KINDS = ("unit", "foreign", "archaic", "history", "culture", "other")
 
+STATUSES = ("proposed", "approved", "rejected")
 NEW_CHARACTER = "ki-neu"
 VISUAL = "ki-visual"
 
@@ -156,6 +157,12 @@ def _paragraph(paragraph_list: list[str], number: Any) -> str:
     return paragraph_list[index] if 0 <= index < len(paragraph_list) else ""
 
 
+def _is_function_label(name: Any, role: Any) -> bool:
+    """True, wenn der "Name" nur ein Berufswort ist ("Arbeiter" / "Arbeiter in der Werkstatt")."""
+    words = re.findall(r"\w+", _clean(role))
+    return bool(words) and _norm(_clean(name)) == words[0].casefold()
+
+
 def _parse_evidence(value: Any, paragraph_list: list[str]) -> list[dict[str, Any]]:
     result: list[dict[str, Any]] = []
     for item in value if isinstance(value, list) else []:
@@ -189,6 +196,8 @@ def parse_chapter_payload(
         if not isinstance(item, dict) or not _clean(item.get("name")):
             continue
         evidence = _parse_evidence(item.get("evidence"), paragraph_list)
+        if _is_function_label(item["name"], item.get("role_at_intro")):
+            continue
         aliases = [
             _clean(alias, 60)
             for alias in (item.get("aliases") or [])
@@ -364,7 +373,7 @@ def _user_prompt(
     return f"""Kapitel {chapter_id}.{retry}
 
 Regeln:
-1. "characters": höchstens {MAX_CHARACTERS}, nur Figuren mit Eigennamen, die im Kapitel auftreten. Keine Funktionsbezeichnungen wie Arbeiter, Soldat, Junge, Wirt: wer keinen Namen trägt, gehört nicht hinein. "name" in der Schreibweise des Glossars. "aliases": im Text vorkommende Kurz- oder Kosenamen.
+1. "characters": höchstens {MAX_CHARACTERS}, nur Personen und personenhafte Wesen mit Eigennamen, die in der Handlung auftreten oder handeln. Keine Funktionsbezeichnungen wie Arbeiter, Soldat, Junge, Marsianer, Wirt: wer keinen Namen trägt, gehört nicht hinein. Keine Tiere, Gestirne, Monde, Gegenstände oder Götter-/Sagenfiguren, die nur in erzählten Sagen, Legenden, Liedern oder Geschichtsabrissen vorkommen. "name" in der Schreibweise des Glossars. "aliases": im Text vorkommende Kurz- oder Kosenamen.
 2. "role_at_intro": eine kurze Nominalphrase ohne ganzen Satz (höchstens {MAX_ROLE_CHARS} Zeichen, besser unter 90), z. B. "Ingenieur und Erfinder des Raumschiffs" oder "Rotarmist und Kriegsveteran", mit dem, was der Leser in DIESEM Kapitel über die Figur weiß. Keine Spoiler, nichts Späteres.
 3. "appearance" nur, wenn der Text das Aussehen beschreibt (höchstens {MAX_APPEARANCE_CHARS} Zeichen), und dann "evidence" mit "paragraph" (Absatznummer) und "quote" (WÖRTLICHES Zitat aus genau diesem Absatz, höchstens {MAX_QUOTE_CHARS} Zeichen). Ohne Beleg kein Aussehen.
 4. "group": kurze Gruppenbezeichnung (z. B. Familie, Mannschaft, Hof) oder "".
@@ -460,16 +469,41 @@ def merge_bible(
     style: str,
     analyses: dict[str, ChapterAnalysis],
     entries: Iterable[dict[str, Any]] | None,
+    previous: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     entry_list = list(entries or [])
+    earlier = {c.get("id"): c for c in (previous or {}).get("characters") or []}
     person_index = _alias_index(entry_list, ("person",))
     place_index = _alias_index(entry_list, ("place",))
 
-    def resolve_person(name: str, aliases: list[str]) -> str:
+    def indexed_person(name: str, aliases: list[str]) -> str | None:
         for candidate in [name, *aliases]:
             hit = person_index.get(_norm(candidate))
             if hit:
                 return hit
+        return None
+
+    # Vollnamen (mehrere Woerter) des ganzen Buchs: ein einzelner Name, der in
+    # genau einem davon als Wort vorkommt, ist dieselbe Figur ("Skyles").
+    full_names: dict[str, str] = {}
+    for analysis in analyses.values():
+        for item in analysis.characters:
+            label = indexed_person(item["name"], list(item.get("aliases") or [])) or item["name"]
+            if " " in label.strip():
+                full_names.setdefault(_norm(label), label)
+
+    def resolve_person(name: str, aliases: list[str]) -> str:
+        hit = indexed_person(name, aliases)
+        if hit:
+            return hit
+        if " " not in name.strip():
+            matches = [
+                full
+                for full in full_names.values()
+                if _norm(name) in _norm(full).split()
+            ]
+            if len(matches) == 1:
+                return matches[0]
         return name
 
     characters: dict[str, dict[str, Any]] = {}
@@ -487,6 +521,8 @@ def merge_bible(
             "model": analysis.model,
         }
         for item in analysis.characters:
+            if _is_function_label(item["name"], item.get("role_at_intro")):
+                continue  # auch fuer aeltere Caches ohne diesen Filter
             label = resolve_person(item["name"], list(item.get("aliases") or []))
             for alias in [item["name"], *(item.get("aliases") or [])]:
                 name_to_label.setdefault(_norm(alias), label)
@@ -501,6 +537,7 @@ def merge_bible(
                     "role_at_intro": "",
                     "appearance": "",
                     "appearance_evidence": [],
+                    "status": "proposed",
                 }
                 characters[_norm(label)] = record
             for alias in [item["name"], *(item.get("aliases") or [])]:
@@ -545,6 +582,17 @@ def merge_bible(
                 key,
                 {"from": start_id, "to": end_id, "type": item["type"], "chapter": chapter_id},
             )
+
+    # Freigaben aus der alten Bibel uebernehmen: Ablehnung bleibt, eine Freigabe
+    # gilt nur, solange sich die Rolle nicht geaendert hat.
+    for record in characters.values():
+        old = earlier.get(record["id"])
+        if not old:
+            continue
+        if old.get("status") == "rejected":
+            record["status"] = "rejected"
+        elif old.get("status") == "approved" and old.get("role_at_intro") == record["role_at_intro"]:
+            record["status"] = "approved"
 
     # Orte und Figuren sind keine erklaerungsbeduerftigen Begriffe.
     taken = set(characters) | set(places)
@@ -592,6 +640,8 @@ def plan_names_sync(
             index.setdefault(_norm(name), position)
     actions: list[Action] = []
     for char in bible.get("characters") or []:
+        if char.get("status") == "rejected":
+            continue
         names = [char["name"], *(char.get("aliases") or [])]
         position = next((index[_norm(n)] for n in names if _norm(n) in index), None)
         if position is None:
@@ -613,6 +663,31 @@ def plan_names_sync(
             detail = f"visual aus Kapitel {quote['chapter']} Absatz {quote['paragraph']}: \"{quote['quote']}\""
             actions.append(Action(VISUAL, char["id"], char["name"], detail, position, {"visual": char["appearance"]}))
     return actions
+
+
+def set_character_status(
+    bible: dict[str, Any],
+    ids: list[str] | None,
+    status: str,
+    *,
+    all_proposed: bool = False,
+) -> list[str]:
+    """Setzt den Status von Figuren (nach id); gibt die geaenderten ids zurueck."""
+    if status not in STATUSES:
+        raise AnalysisError(f"Unbekannter Status: {status!r}")
+    characters = {c["id"]: c for c in bible.get("characters") or []}
+    unknown = [i for i in ids or [] if i not in characters]
+    if unknown:
+        raise AnalysisError("Unbekannte Figuren-IDs: " + ", ".join(unknown))
+    targets = list(ids or [])
+    if all_proposed:
+        targets += [cid for cid, c in characters.items() if c.get("status", "proposed") == "proposed"]
+    changed: list[str] = []
+    for cid in dict.fromkeys(targets):
+        if characters[cid].get("status") != status:
+            characters[cid]["status"] = status
+            changed.append(cid)
+    return changed
 
 
 def apply_names_sync(entries: list[dict[str, Any]], actions: list[Action]) -> list[dict[str, Any]]:
@@ -772,7 +847,15 @@ def analyze_book(
     if dry_run:
         return report
     if analyses:
-        bible = merge_bible(book_id=str(book.get("id")), style=style, analyses=analyses, entries=entries)
+        previous = None
+        if bible_path(output_root).exists():
+            try:
+                previous = json.loads(bible_path(output_root).read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                previous = None
+        bible = merge_bible(
+            book_id=str(book.get("id")), style=style, analyses=analyses, entries=entries, previous=previous
+        )
         _write_json(bible_path(output_root), bible)
         report["bible"] = str(bible_path(output_root))
     return report

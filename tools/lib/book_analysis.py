@@ -492,10 +492,27 @@ def merge_bible(
             if " " in label.strip():
                 full_names.setdefault(_norm(label), label)
 
+    # Ein Alias, der genau dem Namen einer anderen Figur entspricht, macht beide
+    # zu einer ("Icha" mit Alias "Ichoschka" und eigener Eintrag "Ichoschka").
+    primary = {_norm(label) for label in full_names.values()}
+    primary.update(_norm(item["name"]) for a in analyses.values() for item in a.characters)
+    alias_target: dict[str, str] = {}
+    for chapter_id in sorted(analyses):
+        for item in analyses[chapter_id].characters:
+            label = indexed_person(item["name"], list(item.get("aliases") or [])) or item["name"]
+            if _norm(label) in alias_target:
+                continue
+            for alias in item.get("aliases") or []:
+                key = _norm(alias)
+                if key in primary and key != _norm(label) and key not in alias_target:
+                    alias_target[key] = label
+
     def resolve_person(name: str, aliases: list[str]) -> str:
         hit = indexed_person(name, aliases)
         if hit:
             return hit
+        if _norm(name) in alias_target:
+            return alias_target[_norm(name)]
         if " " not in name.strip():
             matches = [
                 full

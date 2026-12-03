@@ -65,6 +65,11 @@ class BuildCastTests(unittest.TestCase):
         los = cast.groups[0].items[0]
         self.assertEqual(los.aliases, ["Los", "Mstislaw"])
 
+    def test_beinamen_und_zu_viele_kosenamen_werden_nicht_gelistet(self) -> None:
+        bible = {"characters": [dict(BIBLE["characters"][0], aliases=["Aljoscha", "kahler Begleiter", "aus dem Licht Geborene", "Gussew", "Alexei", "Lexa"])]}
+        item = cl.build_cast(bible, []).groups[0].items[0]
+        self.assertEqual(item.aliases, ["Aljoscha", "Gussew"])
+
     def test_ohne_gruppen_eine_namenlose_gruppe(self) -> None:
         bible = {"characters": [dict(BIBLE["characters"][1], group=""), dict(BIBLE["characters"][2], group="")]}
         cast = cl.build_cast(bible, [])

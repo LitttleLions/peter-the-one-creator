@@ -258,6 +258,13 @@ class MergeTests(unittest.TestCase):
         bible = ba.merge_bible(book_id="a", style="s", analyses={"001": old}, entries=[])
         self.assertEqual([c["name"] for c in bible["characters"]], ["Mascha"])
 
+    def test_alias_der_einem_anderen_namen_entspricht_fuehrt_zusammen(self) -> None:
+        first = parse(payload(characters=[{"name": "Icha", "aliases": ["Ichoschka"], "role_at_intro": "Marsianer", "evidence": []}], relations=[]), "014")
+        later = parse(payload(characters=[{"name": "Ichoschka", "role_at_intro": "Begleiter", "evidence": []}], relations=[]), "023")
+        bible = ba.merge_bible(book_id="a", style="s", analyses={"014": first, "023": later}, entries=[])
+        self.assertEqual([c["name"] for c in bible["characters"]], ["Icha"])
+        self.assertEqual(bible["characters"][0]["role_at_intro"], "Marsianer")
+
     def test_neue_figuren_sind_vorgeschlagen(self) -> None:
         bible = ba.merge_bible(book_id="a", style="s", analyses=self.analyses(), entries=ENTRIES)
         self.assertTrue(all(c["status"] == "proposed" for c in bible["characters"]))

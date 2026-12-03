@@ -47,13 +47,23 @@ def _clean(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value or "")).strip()
 
 
+MAX_ALIASES = 2
+
+
 def _aliases(name: str, aliases: Any) -> list[str]:
+    """Kose- und Kurznamen; Beinamen ("kahler Begleiter") und Aufzaehlungen fallen weg."""
     result: list[str] = []
     for alias in aliases or []:
         text = _clean(alias)
-        if text and text.casefold() != name.casefold() and text not in result:
+        if (
+            text
+            and text[0].isupper()
+            and len(text.split()) <= 2
+            and text.casefold() != name.casefold()
+            and text not in result
+        ):
             result.append(text)
-    return result
+    return result[:MAX_ALIASES]
 
 
 def _group(groups: dict[str, list[tuple[str, CastItem]]], name: str, chapter: str, item: CastItem) -> None:

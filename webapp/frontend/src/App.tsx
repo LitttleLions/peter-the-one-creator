@@ -10,6 +10,7 @@ import {
   Image,
   ImageDown,
   Languages,
+  Library,
   ListChecks,
   Menu,
   NotebookTabs,
@@ -25,6 +26,7 @@ import {
   getBooks,
   getBookNames,
   getBookStyles,
+  getBookEdition,
   getBookWebsite,
   getChapters,
   getExportInfo,
@@ -48,6 +50,7 @@ import {
   saveIllustrationSetting,
   getBookGitignore,
   saveBookGitignore,
+  saveBookEdition,
   saveBookWebsite,
   startActionJob,
   startBuildShelfWebsiteJob,
@@ -63,7 +66,8 @@ import {
   stopJob
 } from "./api";
 import { buildReviewPayload } from "./reviewPayload";
-import type { BookSummary, BuildShelfWebsiteRequest, BuildWebpageDistRequest, ChapterRow, ExportJobRequest, ExtractChaptersRequest, IllustrationBatchRequest, InitBookRequest, JobDetail, LogItem, MarketingContext, MarketingJobRequest, MarketingMissingItem, NameRow, OptimizeAssetsRequest, ReviewFixRequest, ReviewJobRequest, TranslateBatchRequest, WebsiteSettings, XClipJobRequest } from "./types";
+import { EDITION_MODULES, FOOTNOTE_INTENSITIES, editionYamlPreview, setModuleOption, toggleModule } from "./edition";
+import type { BookSummary, BuildShelfWebsiteRequest, BuildWebpageDistRequest, ChapterRow, EditionModules, ExportJobRequest, ExtractChaptersRequest, IllustrationBatchRequest, InitBookRequest, JobDetail, LogItem, MarketingContext, MarketingJobRequest, MarketingMissingItem, NameRow, OptimizeAssetsRequest, ReviewFixRequest, ReviewJobRequest, TranslateBatchRequest, WebsiteSettings, XClipJobRequest } from "./types";
 import type { WorkspaceSettings } from "./types";
 
 const navItems = [
@@ -72,6 +76,7 @@ const navItems = [
   { label: "Stiltest", path: "style-test", icon: Activity },
   { label: "Review", path: "review", icon: ListChecks },
   { label: "Export", path: "export", icon: FileText },
+  { label: "Edition", path: "edition", icon: Library },
   { label: "Bilder", path: "images", icon: Image },
   { label: "Namen", path: "names", icon: NotebookTabs },
   { label: "Logs", path: "logs", icon: ScrollText },
@@ -274,6 +279,7 @@ function AppShell({
           <Route path="style-test" element={<StyleTestPage book={activeBook} settings={settings} />} />
           <Route path="review" element={<ReviewPage book={activeBook} settings={settings} />} />
           <Route path="export" element={<ExportPage book={activeBook} settings={settings} />} />
+          <Route path="edition" element={<EditionPage book={activeBook} />} />
           <Route path="images" element={<ImagesPage book={activeBook} settings={settings} />} />
           <Route path="names" element={<NamesPage book={activeBook} settings={settings} />} />
           <Route path="logs" element={<LogsPage book={activeBook} settings={settings} />} />
@@ -4406,6 +4412,161 @@ function SettingsPage({
         <div>
           <h2>Wo diese Settings wirken</h2>
           <p>Uebersicht, Uebersetzen, Review und Export verwenden den Arbeitskontext lokal. Der book.yaml-Speichern-Button schreibt Produktionsdefaults; Website-Felder gehoeren in export.yaml und steuern die Seite Website / den Shelf-Katalog.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function EditionPage({ book }: { book?: BookSummary }) {
+  const queryClient = useQueryClient();
+  const editionQuery = useQuery({
+    queryKey: ["edition", book?.id],
+    queryFn: () => getBookEdition(book!.id),
+    enabled: Boolean(book)
+  });
+  const [profile, setProfile] = useState<string | null>(null);
+  const [modules, setModules] = useState<EditionModules>({});
+  useEffect(() => {
+    if (!editionQuery.data) {
+      return;
+    }
+    setProfile(editionQuery.data.profile);
+    setModules(editionQuery.data.modules);
+  }, [editionQuery.data]);
+  const saveMutation = useMutation({
+    mutationFn: () => saveBookEdition(book!.id, { profile, modules }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["edition", book?.id] });
+    }
+  });
+
+  if (!book) {
+    return <div className="boot-screen">Kein Buch geladen.</div>;
+  }
+  const hasModules = Object.keys(modules).length > 0;
+  const footnotes = modules.footnotes;
+
+  return (
+    <section className="page-stack">
+      <PageHeader
+        title="Edition"
+        description="Schaltbare Zusatzmodule fuer dieses Buch. Speichern schreibt nur den edition:-Block in export.yaml; der Originaltext bleibt unveraendert."
+      />
+      <div className="panel stack-panel">
+        <div className="panel-header">
+          <div>
+            <h2>Module</h2>
+            <p>Standard ist aus, ausser dem Kapitelbild. Mit einem Profil starten, dann einzelne Module anpassen.</p>
+          </div>
+          <Library size={22} />
+        </div>
+
+        {editionQuery.isLoading && <div className="table-state">Edition wird geladen...</div>}
+        {editionQuery.isError && <div className="error-box">{String(editionQuery.error.message)}</div>}
+
+        <div className="form-grid">
+          <label className="form-field">
+            <span>Profil</span>
+            <select
+              value={profile ?? ""}
+              onChange={(event) => {
+                const next = event.target.value === "" ? null : event.target.value;
+                setProfile(next);
+                const preset = next ? editionQuery.data?.profiles[next] : undefined;
+                if (preset) {
+                  setModules(preset);
+                }
+              }}
+            >
+              <option value="">Kein Profil</option>
+              {Object.keys(editionQuery.data?.profiles ?? {}).map((name) => (
+                <option key={name} value={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <p className="hint">
+          Ein Profil setzt die Module unten auf seine Startwerte; danach lassen sie sich einzeln anpassen. Gespeichert werden alle Werte.
+        </p>
+
+        {hasModules && EDITION_MODULES.map((info) => {
+          const config = modules[info.id];
+          if (!config) {
+            return null;
+          }
+          return (
+            <div className="toggle-row" key={info.id}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={config.enabled}
+                  onChange={(event) => setModules((current) => toggleModule(current, info.id, event.target.checked))}
+                />
+                <span><strong>{info.label}</strong> - {info.help}</span>
+              </label>
+            </div>
+          );
+        })}
+
+        {hasModules && footnotes && (
+          <div className="form-grid">
+            <label className="form-field">
+              <span>Fussnoten-Intensitaet</span>
+              <select
+                value={footnotes.intensity ?? "medium"}
+                disabled={!footnotes.enabled}
+                onChange={(event) => setModules((current) => setModuleOption(current, "footnotes", "intensity", event.target.value as "light" | "medium" | "dense"))}
+              >
+                {FOOTNOTE_INTENSITIES.map((item) => (
+                  <option key={item.id} value={item.id}>{item.label}</option>
+                ))}
+              </select>
+            </label>
+            <label className="form-field">
+              <span>Glossar am Buchende</span>
+              <select
+                value={footnotes.glossary ? "yes" : "no"}
+                disabled={!footnotes.enabled}
+                onChange={(event) => setModules((current) => setModuleOption(current, "footnotes", "glossary", event.target.value === "yes"))}
+              >
+                <option value="no">Nein</option>
+                <option value="yes">Ja</option>
+              </select>
+            </label>
+          </div>
+        )}
+
+        {hasModules && (
+          <div className="command-preview">
+            <pre>{editionYamlPreview(profile, modules)}</pre>
+          </div>
+        )}
+
+        {saveMutation.isError && <div className="error-box">{String(saveMutation.error.message)}</div>}
+        {saveMutation.isSuccess && (
+          <div className="success-box">Gespeichert in `books/{book.id}/export.yaml` (Block edition:).</div>
+        )}
+
+        <div className="action-row">
+          <button className="button primary" type="button" disabled={saveMutation.isPending || !hasModules} onClick={() => saveMutation.mutate()}>
+            <FileText size={16} />
+            In export.yaml speichern
+          </button>
+          <button
+            className="button secondary"
+            type="button"
+            disabled={!editionQuery.data}
+            onClick={() => {
+              if (editionQuery.data) {
+                setProfile(editionQuery.data.profile);
+                setModules(editionQuery.data.modules);
+              }
+            }}
+          >
+            <RefreshCw size={16} />
+            Zuruecksetzen
+          </button>
         </div>
       </div>
     </section>

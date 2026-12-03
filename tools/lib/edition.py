@@ -117,8 +117,15 @@ def load_edition(
     return {"profile": profile, "modules": modules}
 
 
-def available_profiles(profiles_path: Path | None = None) -> list[str]:
-    return sorted(_load_profiles(profiles_path or DEFAULT_PROFILES_PATH))
+def available_profiles(
+    profiles_path: Path | None = None,
+) -> dict[str, dict[str, dict[str, Any]]]:
+    """Profilname -> vollstaendig aufgeloeste Modul-Werte (fuer die Oberflaeche)."""
+    path = profiles_path or DEFAULT_PROFILES_PATH
+    return {
+        name: load_edition({"profile": name}, path)["modules"]
+        for name in sorted(_load_profiles(path))
+    }
 
 
 def read_edition_raw(text: str) -> Any:

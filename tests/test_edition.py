@@ -198,7 +198,12 @@ class ReplaceBlockTests(unittest.TestCase):
 
 class ProfileListTests(unittest.TestCase):
     def test_repo_profile_gelistet(self) -> None:
-        self.assertIn("klassiker-standard", available_profiles())
+        profiles = available_profiles()
+        self.assertIn("klassiker-standard", profiles)
+        modules = profiles["klassiker-standard"]
+        self.assertTrue(modules["footnotes"]["enabled"])
+        self.assertTrue(modules["chapter_image"]["enabled"])
+        self.assertFalse(modules["relation_map"]["enabled"])
 
 
 class RepoProfileTests(unittest.TestCase):

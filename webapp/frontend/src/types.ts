@@ -528,3 +528,20 @@ export type LogDetailResponse = {
 export type JobStartResponse = JobResponse & {
   command: string[];
 };
+
+export type EditionModuleConfig = {
+  enabled: boolean;
+  intensity?: "light" | "medium" | "dense";
+  print_mode?: "chapter_end";
+  glossary?: boolean;
+};
+
+export type EditionModules = Record<string, EditionModuleConfig>;
+
+export type EditionSettings = {
+  book_id: string;
+  profile: string | null;
+  modules: EditionModules;
+  profiles: Record<string, EditionModules>;
+  saved?: boolean;
+};

@@ -1,0 +1,50 @@
+import type { EditionModuleConfig, EditionModules } from "./types";
+
+export type EditionModuleInfo = { id: string; label: string; help: string };
+
+export const EDITION_MODULES: EditionModuleInfo[] = [
+  { id: "chapter_image", label: "Kapitelbild", help: "Bild zu Beginn jedes Kapitels (wie bisher)." },
+  { id: "footnotes", label: "Fussnoten", help: "Erklaerungen zu Fremdwoertern, alten Massen, Personen und Anspielungen. Im EPUB als Pop-up, im PDF am Kapitelende." },
+  { id: "cast_list", label: "Personenverzeichnis", help: "Gruppierte Liste der Figuren hinter der Titelei, spoilerfrei." },
+  { id: "relation_map", label: "Beziehungskarte", help: "Grafik der Beziehungen zwischen den Figuren beim Personenverzeichnis." },
+  { id: "character_cards", label: "Figurenkarten", help: "Referenzbilder je Figur fuer gleichbleibendes Aussehen in den Kapitelbildern." },
+  { id: "epigraph", label: "Zeit-Zitat", help: "Kuratiertes Zitat vor der Kapitelueberschrift." },
+  { id: "context_page", label: "Kontextseite", help: "Kurze Einordnung zum Kapitel auf eigener Seite." },
+  { id: "map", label: "Karte", help: "Landkarte, wenn die Handlung Orte bewegt." }
+];
+
+export const FOOTNOTE_INTENSITIES: { id: "light" | "medium" | "dense"; label: string }[] = [
+  { id: "light", label: "Leicht (ca. 1 je 1000 Woerter)" },
+  { id: "medium", label: "Mittel (ca. 3 je 1000 Woerter)" },
+  { id: "dense", label: "Dicht (ca. 6 je 1000 Woerter)" }
+];
+
+export function toggleModule(modules: EditionModules, id: string, enabled: boolean): EditionModules {
+  return { ...modules, [id]: { ...modules[id], enabled } };
+}
+
+export function setModuleOption<K extends keyof EditionModuleConfig>(
+  modules: EditionModules,
+  id: string,
+  key: K,
+  value: EditionModuleConfig[K]
+): EditionModules {
+  return { ...modules, [id]: { ...modules[id], [key]: value } };
+}
+
+export function editionYamlPreview(profile: string | null, modules: EditionModules): string {
+  const lines = ["edition:"];
+  if (profile) {
+    lines.push(`  profile: ${profile}`);
+  }
+  lines.push("  modules:");
+  for (const info of EDITION_MODULES) {
+    const config = modules[info.id];
+    if (!config) {
+      continue;
+    }
+    const entries = Object.entries(config).map(([key, value]) => `${key}: ${String(value)}`);
+    lines.push(`    ${info.id}: { ${entries.join(", ")} }`);
+  }
+  return lines.join("\n");
+}

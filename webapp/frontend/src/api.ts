@@ -9,6 +9,8 @@ import type {
   BuildShelfWebsiteRequest,
   BuildWebpageDistRequest,
   ChaptersResponse,
+  EditionModules,
+  EditionSettings,
   GitignoreSettings,
   ExportInfoResponse,
   ExportJobRequest,
@@ -125,6 +127,20 @@ export function saveBookWebsite(
   settings: { enabled: boolean; amazon_url: string; sort_order: number | null }
 ): Promise<WebsiteSettings> {
   return requestJson<WebsiteSettings>(`/api/books/${encodeURIComponent(bookId)}/website`, {
+    method: "PUT",
+    body: JSON.stringify(settings)
+  });
+}
+
+export function getBookEdition(bookId: string): Promise<EditionSettings> {
+  return requestJson<EditionSettings>(`/api/books/${encodeURIComponent(bookId)}/edition`);
+}
+
+export function saveBookEdition(
+  bookId: string,
+  settings: { profile: string | null; modules: EditionModules }
+): Promise<EditionSettings> {
+  return requestJson<EditionSettings>(`/api/books/${encodeURIComponent(bookId)}/edition`, {
     method: "PUT",
     body: JSON.stringify(settings)
   });

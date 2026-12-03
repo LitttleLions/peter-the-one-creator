@@ -32,7 +32,7 @@ Stand: 2026-12-03. Zielort im Repo: `docs/plan-editions-checkliste.md`. Der Deta
 | 1.3 | `load_export_config` reicht `edition` in `meta` durch | Export-Pfade können Flags lesen | erledigt |
 | 1.4 | Tests `tests/test_edition.py` | Defaults, ungültige Werte, fehlender Block | erledigt |
 | 1.5 | Backend: `GET/PUT /api/books/{id}/edition` | Schreiben erhält Kommentare in `export.yaml` | erledigt (Backend; 2 vorhandene Fehlschlaege in test_backend_api: translate_batch, auch ohne meine Aenderung) |
-| 1.6 | Frontend: Seite "Edition" (Route, `navItems`, `types.ts`, `api.ts`) | Schalter je Modul, Fußnoten-Intensität, Speichern | offen |
+| 1.6 | Frontend: Seite "Edition" (Route, `navItems`, `types.ts`, `api.ts`) | Schalter je Modul, Fußnoten-Intensität, Speichern | erledigt (Seite, Typen, API, 5 vitest-Tests; Abnahme ueber API an aelita, Block geschrieben, Rest unveraendert, danach zurueckgesetzt. Sichtprobe im Browser steht aus: Zugriff auf 127.0.0.1:8000 wurde nicht freigegeben) |
 
 ## Phase 2: Buch-Analyse
 

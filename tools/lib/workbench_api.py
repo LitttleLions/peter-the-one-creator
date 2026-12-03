@@ -140,6 +140,20 @@ class IllustrationBatchOptions:
 
 
 @dataclass(frozen=True)
+class AnalyzeBookOptions:
+    book_id: str
+    style: str
+    provider: str = "none"
+    model: str | None = None
+    scope: str = "book"
+    chapter: str | None = None
+    start_chapter: str | None = None
+    end_chapter: str | None = None
+    overwrite: bool = False
+    dry_run: bool = False
+
+
+@dataclass(frozen=True)
 class OptimizeAssetsOptions:
     book_id: str
     scope: str = "all"
@@ -538,6 +552,35 @@ def build_illustration_batch_command(options: IllustrationBatchOptions) -> list[
         cmd.append("--no-reference")
     if options.allow_paid_generation:
         cmd.append("--allow-paid-generation")
+    return cmd
+
+
+def build_analyze_book_command(options: AnalyzeBookOptions) -> list[str]:
+    provider = str(options.provider or "none").strip().lower()
+    if provider not in {"auto", "none", "openrouter"}:
+        raise ValueError(f"Unbekannter Analyse-Provider: {options.provider}")
+    cmd = [
+        "tools/analyze_book.py",
+        "--book", options.book_id,
+        "--style", options.style,
+        "--provider", provider,
+    ]
+    if options.scope == "chapter":
+        if not options.chapter:
+            raise ValueError("chapter ist fuer Analyse-Scope 'chapter' erforderlich.")
+        cmd.extend(["--chapter", options.chapter])
+    elif options.scope == "range":
+        if not options.start_chapter:
+            raise ValueError("start_chapter ist fuer Analyse-Scope 'range' erforderlich.")
+        cmd.extend(["--from", options.start_chapter])
+        if options.end_chapter:
+            cmd.extend(["--to", options.end_chapter])
+    if options.model:
+        cmd.extend(["--model", options.model])
+    if options.overwrite:
+        cmd.append("--overwrite")
+    if options.dry_run:
+        cmd.append("--dry-run")
     return cmd
 
 

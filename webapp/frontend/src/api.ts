@@ -1,5 +1,6 @@
 import type {
   ActionPlanResponse,
+  AnalyzeBookRequest,
   BookStylesResponse,
   BookNamesResponse,
   BookSettingsSaveRequest,
@@ -236,7 +237,7 @@ export function startTranslateBatchJob(payload: TranslateBatchRequest): Promise<
   });
 }
 
-export function planAction(payload: TranslateBatchRequest | ReviewJobRequest | ReviewFixRequest | ExportJobRequest | MarketingJobRequest | XClipJobRequest | IllustrationBatchRequest | OptimizeAssetsRequest | InitBookRequest | ExtractChaptersRequest | BuildShelfWebsiteRequest | BuildWebpageDistRequest): Promise<ActionPlanResponse> {
+export function planAction(payload: TranslateBatchRequest | ReviewJobRequest | ReviewFixRequest | ExportJobRequest | MarketingJobRequest | XClipJobRequest | IllustrationBatchRequest | OptimizeAssetsRequest | AnalyzeBookRequest | InitBookRequest | ExtractChaptersRequest | BuildShelfWebsiteRequest | BuildWebpageDistRequest): Promise<ActionPlanResponse> {
   return requestJson<ActionPlanResponse>("/api/actions/plan", {
     method: "POST",
     body: JSON.stringify(payload)
@@ -272,6 +273,13 @@ export function startIllustrationBatchJob(payload: IllustrationBatchRequest): Pr
 }
 
 export function startOptimizeAssetsJob(payload: OptimizeAssetsRequest): Promise<JobStartResponse> {
+  return requestJson<JobStartResponse>("/api/jobs", {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
+}
+
+export function startAnalyzeBookJob(payload: AnalyzeBookRequest): Promise<JobStartResponse> {
   return requestJson<JobStartResponse>("/api/jobs", {
     method: "POST",
     body: JSON.stringify(payload)

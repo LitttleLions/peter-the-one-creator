@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { formatProgress, getBookNames, getBookWebsite, getLog, getLogs, getWebsiteBooks, jobEventsUrl, parseSseJobPayload, planAction, saveBookSettings, saveBookWebsite, startBuildShelfWebsiteJob, startBuildWebpageDistJob, startExportJob, startReviewJob, startTranslateBatchJob } from "./api";
+import { formatProgress, getBookEdition, getBookNames, getBookWebsite, getLog, getLogs, getWebsiteBooks, jobEventsUrl, parseSseJobPayload, planAction, saveBookEdition, saveBookSettings, saveBookWebsite, startAnalyzeBookJob, startBuildShelfWebsiteJob, startBuildWebpageDistJob, startExportJob, startReviewJob, startTranslateBatchJob } from "./api";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -338,5 +338,36 @@ describe("api helpers", () => {
     expect(detail.content).toBe("line");
     expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/logs?limit=10&book_id=pharao", expect.any(Object));
     expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/logs/abc?lines=5", expect.any(Object));
+  });
+  it("starts book analysis jobs through the backend", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => ({ job: { job_id: "an-1", status: "running", running: true, progress: { done: null, total: null } } })
+    } as Response);
+    const result = await startAnalyzeBookJob({
+      action: "analyze_book",
+      book_id: "aelita",
+      style: "stil-03-branderson",
+      provider: "none"
+    });
+    expect(result.job.job_id).toBe("an-1");
+    expect(fetchMock).toHaveBeenCalledWith("/api/jobs", expect.objectContaining({
+      method: "POST",
+      body: expect.stringContaining('"action":"analyze_book"')
+    }));
+  });
+  it("reads and writes the edition block per book", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => ({ book_id: "aelita", profile: null, modules: { footnotes: { enabled: true } }, profiles: {} })
+    } as Response);
+    const got = await getBookEdition("aelita");
+    expect(got.modules.footnotes.enabled).toBe(true);
+    expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/books/aelita/edition", expect.any(Object));
+    await saveBookEdition("aelita", { profile: "klassiker-standard", modules: { cast_list: { enabled: true } } });
+    expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/books/aelita/edition", expect.objectContaining({
+      method: "PUT",
+      body: expect.stringContaining('"profile":"klassiker-standard"')
+    }));
   });
 });

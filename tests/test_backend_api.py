@@ -407,6 +407,46 @@ class BackendApiTests(unittest.TestCase):
         self.assertIn("Unbekannte Action", unknown.json()["detail"])
         self.assertEqual(missing_book.status_code, 404)
 
+    def test_action_plan_analyze_book(self) -> None:
+        response = self.client.post(
+            "/api/actions/plan",
+            json={
+                "action": "analyze_book",
+                "book_id": "sample",
+                "style": "stil",
+                "provider": "openrouter",
+                "scope": "chapter",
+                "chapter": "001",
+                "dry_run": True,
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        command = response.json()["command"]
+        self.assertEqual(command[0], "tools/analyze_book.py")
+        self.assertIn("--dry-run", command)
+        self.assertEqual(command[command.index("--chapter") + 1], "001")
+
+    def test_job_start_allows_analyze_book(self) -> None:
+        with patch("webapp.backend.main.dashboard_jobs.start_job") as start_job:
+            start_job.return_value = {
+                "job_id": "job-an",
+                "status": "running",
+                "book_id": "sample",
+                "style": "stil",
+                "provider": "none",
+                "kind": "analyze_book",
+                "started_at": "2026-12-03T12:00:00",
+                "log_path": "var/dashboard-jobs/job-an.log",
+            }
+            response = self.client.post(
+                "/api/jobs",
+                json={"action": "analyze_book", "book_id": "sample", "style": "stil", "provider": "none"},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["job"]["kind"], "analyze_book")
+        self.assertEqual(start_job.call_args.kwargs["kind"], "analyze_book")
+        self.assertEqual(start_job.call_args.kwargs["provider"], "none")
+
     def test_job_start_allows_translate_batch(self) -> None:
         with patch("webapp.backend.main.dashboard_jobs.start_job") as start_job:
             start_job.return_value = {

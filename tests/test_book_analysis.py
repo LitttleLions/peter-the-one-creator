@@ -11,7 +11,6 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
 from lib import book_analysis as ba  # noqa: E402
-from lib.rf_characters import apply_sync  # noqa: E402
 
 PARAS = [
     "Los stand am Tor. Seine Pfeife war erloschen.",
@@ -231,7 +230,7 @@ class NamesSyncTests(unittest.TestCase):
         kinds = {a.name: a.kind for a in actions}
         self.assertEqual(kinds["Alexei Iwanowitsch Gussew"], ba.VISUAL)
         self.assertNotIn("Mstislaw Sergejewitsch Los", kinds)  # visual vorhanden -> nichts
-        result = apply_sync(ENTRIES, actions)
+        result = ba.apply_names_sync(ENTRIES, actions)
         self.assertEqual(result[1]["visual"], "Rotarmist mit schwarzem Haar")
         self.assertEqual(result[0]["visual"], "ingenieur mit mütze")
 
@@ -247,6 +246,12 @@ class NamesSyncTests(unittest.TestCase):
         fields = actions[0].fields
         self.assertEqual((fields["source"], fields["target"], fields["status"], fields["type"]), ("Skyles", "Skyles", "draft", "person"))
         self.assertIn("Korrespondent", fields["note"])
+
+    def test_apply_ueberschreibt_nie_vorhandenes_visual(self) -> None:
+        actions = ba.plan_names_sync(ENTRIES, self.bible(), same_language=True)
+        filled = [dict(e) for e in ENTRIES]
+        filled[1]["visual"] = "von Hand"  # nach dem Plan von Hand befuellt
+        self.assertEqual(ba.apply_names_sync(filled, actions)[1]["visual"], "von Hand")
 
     def test_plan_aendert_die_eingabe_nicht(self) -> None:
         before = json.dumps(ENTRIES, sort_keys=True)
@@ -327,6 +332,74 @@ class OrchestrationTests(unittest.TestCase):
     def test_unbekannter_provider(self) -> None:
         with self.assertRaises(ba.AnalysisError):
             ba.normalize_provider("gpt")
+
+
+class CliTests(unittest.TestCase):
+    def setUp(self) -> None:
+        import analyze_book
+        from lib.book_project import write_yaml
+
+        self.cli = analyze_book
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        book_root = self.root / "books" / "b"
+        write_yaml(
+            book_root / "book.yaml",
+            {
+                "id": "b", "title": "B", "author": "A", "source_path": "source/x.md",
+                "source_lang": "de", "target_lang": "de", "style_mode": "stil",
+            },
+        )
+        scene = book_root / "work" / "scenes" / "de" / "stil" / "001"
+        scene.mkdir(parents=True)
+        (scene / "scene-01.md").write_text("\n\n".join(PARAS) + "\n", encoding="utf-8")
+        (book_root / "names.yaml").write_text(
+            "entries:\n- source: Los\n  target: Los\n  aliases: []\n  type: person\n  visual: ''\n", encoding="utf-8"
+        )
+
+    def run_cli(self, *argv: str) -> int:
+        from unittest.mock import patch
+
+        with patch.object(self.cli, "REPO_ROOT", self.root):
+            return self.cli.main(["--book", "b", *argv])
+
+    def test_dry_run_openrouter_schreibt_nichts(self) -> None:
+        self.assertEqual(self.run_cli("--provider", "openrouter", "--dry-run"), 0)
+        self.assertFalse((self.root / "books" / "b" / "work" / "bible").exists())
+
+    def test_heuristik_lauf_und_names_plan_apply(self) -> None:
+        self.assertEqual(self.run_cli("--provider", "none"), 0)
+        bible = self.root / "books" / "b" / "work" / "bible" / "book_bible.json"
+        self.assertTrue(bible.exists())
+        names = self.root / "books" / "b" / "names.yaml"
+        before = names.read_text(encoding="utf-8")
+        self.assertEqual(self.run_cli("--names", "plan"), 0)
+        self.assertEqual(names.read_text(encoding="utf-8"), before)  # Plan schreibt nie
+        self.assertEqual(self.run_cli("--names", "apply"), 0)  # nichts zu ergaenzen, Datei bleibt
+        self.assertEqual(names.read_text(encoding="utf-8"), before)
+
+    def test_names_apply_ergaenzt_neue_figur_als_draft(self) -> None:
+        import yaml
+
+        self.assertEqual(self.run_cli("--provider", "none"), 0)
+        bible_file = self.root / "books" / "b" / "work" / "bible" / "book_bible.json"
+        bible = json.loads(bible_file.read_text(encoding="utf-8"))
+        bible["characters"].append(
+            {"id": "skyles", "name": "Skyles", "aliases": [], "group": "", "first_chapter": "001",
+             "role_at_intro": "Korrespondent", "appearance": "", "appearance_evidence": []}
+        )
+        bible_file.write_text(json.dumps(bible), encoding="utf-8")
+        self.assertEqual(self.run_cli("--names", "apply"), 0)
+        entries = yaml.safe_load((self.root / "books" / "b" / "names.yaml").read_text(encoding="utf-8"))["entries"]
+        self.assertEqual([e["source"] for e in entries], ["Los", "Skyles"])
+        self.assertEqual(entries[1]["status"], "draft")
+
+    def test_chapter_bereich(self) -> None:
+        import argparse
+
+        args = argparse.Namespace(chapter=None, start="002", end="003")
+        self.assertEqual(self.cli.select_chapters(["001", "002", "003", "004"], args), ["002", "003"])
 
 
 if __name__ == "__main__":

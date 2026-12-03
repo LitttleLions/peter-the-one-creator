@@ -258,6 +258,44 @@ class WorkbenchApiTests(unittest.TestCase):
         self.assertIn("--skip-existing", cmd)
         self.assertIn("--include-test", cmd)
 
+    def test_build_analyze_book_command(self) -> None:
+        from lib.workbench_api import AnalyzeBookOptions, build_analyze_book_command
+
+        cmd = build_analyze_book_command(
+            AnalyzeBookOptions(
+                book_id="aelita",
+                style="stil-03-branderson",
+                provider="openrouter",
+                model="google/gemini-2.5-flash-lite",
+                scope="range",
+                start_chapter="001",
+                end_chapter="003",
+                overwrite=True,
+                dry_run=True,
+            )
+        )
+        self.assertEqual(cmd[0], "tools/analyze_book.py")
+        self.assertEqual(cmd[cmd.index("--book") + 1], "aelita")
+        self.assertEqual(cmd[cmd.index("--style") + 1], "stil-03-branderson")
+        self.assertEqual(cmd[cmd.index("--provider") + 1], "openrouter")
+        self.assertEqual(cmd[cmd.index("--from") + 1], "001")
+        self.assertEqual(cmd[cmd.index("--to") + 1], "003")
+        self.assertIn("--overwrite", cmd)
+        self.assertIn("--dry-run", cmd)
+
+    def test_build_analyze_book_command_chapter_and_validation(self) -> None:
+        from lib.workbench_api import AnalyzeBookOptions, build_analyze_book_command
+
+        cmd = build_analyze_book_command(
+            AnalyzeBookOptions(book_id="aelita", style="s", scope="chapter", chapter="002")
+        )
+        self.assertEqual(cmd[cmd.index("--chapter") + 1], "002")
+        self.assertNotIn("--dry-run", cmd)
+        with self.assertRaises(ValueError):
+            build_analyze_book_command(AnalyzeBookOptions(book_id="aelita", style="s", scope="chapter"))
+        with self.assertRaises(ValueError):
+            build_analyze_book_command(AnalyzeBookOptions(book_id="aelita", style="s", provider="gpt"))
+
     def test_preserve_existing_jpeg_from_png(self) -> None:
         from lib.asset_images import ARCHIVE_JPEG_PROCESSING, alt_jpeg_path, preserve_existing_jpeg
         from PIL import Image

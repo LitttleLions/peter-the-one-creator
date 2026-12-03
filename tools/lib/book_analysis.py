@@ -597,6 +597,19 @@ def plan_names_sync(
     return actions
 
 
+def apply_names_sync(entries: list[dict[str, Any]], actions: list[Action]) -> list[dict[str, Any]]:
+    """Wendet einen Plan aus `plan_names_sync` auf eine Kopie der Eintraege an."""
+    result = [dict(entry) for entry in entries]
+    for action in actions:
+        if action.kind == NEW_CHARACTER:
+            result.append(dict(action.fields))
+        elif action.kind == VISUAL and action.entry_index is not None:
+            # Nie ein vorhandenes visual ueberschreiben, auch nicht bei veraltetem Plan.
+            if not _clean(result[action.entry_index].get("visual")):
+                result[action.entry_index]["visual"] = action.fields["visual"]
+    return result
+
+
 # ---------------------------------------------------------------------------
 # Ablage und Lauf
 # ---------------------------------------------------------------------------

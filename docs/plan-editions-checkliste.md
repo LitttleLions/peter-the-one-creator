@@ -42,10 +42,10 @@ Stand: 2026-12-03. Zielort im Repo: `docs/plan-editions-checkliste.md`. Der Deta
 | 2.2 | `tools/lib/book_analysis.py`: Extraktion je Kapitel per LLM | JSON-Parser, Retry, Cache je Kapitel | erledigt (build_llm_chapter, Retry 1x, Cache je Kapitel; echter Lauf noch nicht) |
 | 2.3 | Heuristik ohne API (Namenszählung aus `names.yaml`) | Lauf mit `--provider none` funktioniert | erledigt (build_heuristic_chapter, provider none) |
 | 2.4 | Deterministischer Merge im Code | Erstkapitel je Figur/Begriff, Kanten dedupliziert | erledigt (merge_bible deterministisch) |
-| 2.5 | Abgleich mit `names.yaml` (Plan zeigen, dann anwenden) | Muster `rf_characters.plan_sync`; `visual` aus Textbelegen vorgeschlagen | erledigt (plan_names_sync; Anwenden folgt mit CLI 2.6) |
-| 2.6 | CLI `tools/analyze_book.py` und Dashboard-Aktion `analyze_book` | Lauf über Job-Panel mit Log | offen |
-| 2.7 | Tests mit festen LLM-Antworten | `tests/test_book_analysis.py` | erledigt (tests/test_book_analysis.py, 29 Tests ohne API) |
-| 2.8 | Probelauf Aelita und Stichprobe durch Sebastian | Figurenliste und `visual` geprüft | offen |
+| 2.5 | Abgleich mit `names.yaml` (Plan zeigen, dann anwenden) | Muster `rf_characters.plan_sync`; `visual` aus Textbelegen vorgeschlagen | erledigt (plan_names_sync, apply_names_sync, nie vorhandenes visual ueberschreiben; CLI --names plan|apply) |
+| 2.6 | CLI `tools/analyze_book.py` und Dashboard-Aktion `analyze_book` | Lauf über Job-Panel mit Log | erledigt (tools/analyze_book.py, Backend-Aktion analyze_book, Panel auf der Edition-Seite mit Job-Panel; Sichtprobe im Browser steht aus) |
+| 2.7 | Tests mit festen LLM-Antworten | `tests/test_book_analysis.py` | erledigt (34 Tests ohne API in tests/test_book_analysis.py, dazu Workbench-/Backend-/vitest-Tests) |
+| 2.8 | Probelauf Aelita und Stichprobe durch Sebastian | Figurenliste und `visual` geprüft | blockiert (wartet auf Freigabe fuer den echten KI-Lauf; Schaetzung Aelita: 30 Aufrufe, ca. 101k Eingabetokens) |
 
 ## Phase 3: Personenverzeichnis
 

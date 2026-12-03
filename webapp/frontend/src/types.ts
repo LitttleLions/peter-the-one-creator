@@ -545,3 +545,16 @@ export type EditionSettings = {
   profiles: Record<string, EditionModules>;
   saved?: boolean;
 };
+
+export type AnalyzeBookRequest = {
+  action: "analyze_book";
+  book_id: string;
+  style: string;
+  provider: "none" | "openrouter";
+  scope?: "book" | "chapter" | "range";
+  chapter?: string;
+  start_chapter?: string;
+  end_chapter?: string;
+  overwrite?: boolean;
+  dry_run?: boolean;
+};

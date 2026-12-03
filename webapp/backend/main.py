@@ -43,6 +43,7 @@ from lib.output_paths import (  # noqa: E402
     source_scene_path,
 )
 from lib.workbench_api import (  # noqa: E402
+    AnalyzeBookOptions,
     ExportOptions,
     IllustrationBatchOptions,
     MarketingOptions,
@@ -52,6 +53,7 @@ from lib.workbench_api import (  # noqa: E402
     TranslateBatchOptions,
     TranslateRunOptions,
     XClipOptions,
+    build_analyze_book_command,
     build_assemble_chapter_command,
     build_export_command,
     build_extract_scenes_command,
@@ -644,6 +646,7 @@ def _validate_ollama_model(plan: ActionPlanRequest) -> None:
 def _build_action_command(plan: ActionPlanRequest, repo_root: Path) -> list[str]:
     action = plan.action.strip()
     allowed = [
+        "analyze_book",
         "assemble_chapter",
         "build_shelf_website",
         "build_webpage_dist",
@@ -791,6 +794,24 @@ def _build_action_command(plan: ActionPlanRequest, repo_root: Path) -> list[str]
                 allow_paid_generation=plan.allow_paid_generation,
             )
         )
+    if action == "analyze_book":
+        try:
+            return build_analyze_book_command(
+                AnalyzeBookOptions(
+                    book_id=_required(plan.book_id, "book_id"),
+                    style=_required(plan.style, "style"),
+                    provider=plan.provider or "none",
+                    model=plan.model,
+                    scope=plan.scope or ("chapter" if plan.chapter else "book"),
+                    chapter=plan.chapter,
+                    start_chapter=plan.start_chapter,
+                    end_chapter=plan.end_chapter,
+                    overwrite=plan.overwrite,
+                    dry_run=plan.dry_run,
+                )
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
     if action == "optimize_assets":
         return build_optimize_assets_command(
             OptimizeAssetsOptions(
@@ -918,6 +939,13 @@ def _background_job_metadata(plan: ActionPlanRequest) -> tuple[str, str, str, st
             "assets",
             "optimize_assets",
         )
+    if action == "analyze_book":
+        return (
+            _required(plan.book_id, "book_id"),
+            _required(plan.style, "style"),
+            plan.provider or "none",
+            "analyze_book",
+        )
     if action == "review_fixes":
         return (
             _required(plan.book_id, "book_id"),
@@ -957,7 +985,7 @@ def _background_job_metadata(plan: ActionPlanRequest) -> tuple[str, str, str, st
         status_code=400,
         detail=(
             "Als Hintergrundjob sind aktuell nur review, translate_batch, "
-            "translate_chapter, export, illustration_batch, optimize_assets, "
+            "translate_chapter, export, illustration_batch, optimize_assets, analyze_book, "
             "review_fixes, extract_chapters, init_book, build_shelf_website, "
             "build_webpage_dist und render_x_clip erlaubt."
         ),

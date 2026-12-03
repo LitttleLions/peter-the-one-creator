@@ -58,6 +58,7 @@ import {
   startExportJob,
   startIllustrationBatchJob,
   startMarketingJob,
+  startAnalyzeBookJob,
   startOptimizeAssetsJob,
   startReviewFixJob,
   startReviewJob,
@@ -279,7 +280,7 @@ function AppShell({
           <Route path="style-test" element={<StyleTestPage book={activeBook} settings={settings} />} />
           <Route path="review" element={<ReviewPage book={activeBook} settings={settings} />} />
           <Route path="export" element={<ExportPage book={activeBook} settings={settings} />} />
-          <Route path="edition" element={<EditionPage book={activeBook} />} />
+          <Route path="edition" element={<EditionPage book={activeBook} settings={settings} />} />
           <Route path="images" element={<ImagesPage book={activeBook} settings={settings} />} />
           <Route path="names" element={<NamesPage book={activeBook} settings={settings} />} />
           <Route path="logs" element={<LogsPage book={activeBook} settings={settings} />} />
@@ -4418,8 +4419,25 @@ function SettingsPage({
   );
 }
 
-function EditionPage({ book }: { book?: BookSummary }) {
+function EditionPage({ book, settings }: { book?: BookSummary; settings: WorkspaceSettings }) {
   const queryClient = useQueryClient();
+  const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
+  const [analysisProvider, setAnalysisProvider] = useState<"none" | "openrouter">("none");
+  const [analysisOverwrite, setAnalysisOverwrite] = useState(false);
+  const jobsQuery = useQuery({
+    queryKey: ["jobs"],
+    queryFn: () => getJobs(12),
+    refetchInterval: JOBS_REFETCH_INTERVAL_MS
+  });
+  const jobs = jobsQuery.data?.jobs ?? [];
+  const analysisPlanMutation = useMutation({ mutationFn: planAction });
+  const analysisStartMutation = useMutation({
+    mutationFn: startAnalyzeBookJob,
+    onSuccess: (data) => {
+      setSelectedJobId(data.job.job_id);
+      queryClient.invalidateQueries({ queryKey: ["jobs"] });
+    }
+  });
   const editionQuery = useQuery({
     queryKey: ["edition", book?.id],
     queryFn: () => getBookEdition(book!.id),
@@ -4568,6 +4586,77 @@ function EditionPage({ book }: { book?: BookSummary }) {
             Zuruecksetzen
           </button>
         </div>
+      </div>
+
+      <div className="panel stack-panel">
+        <div className="panel-header">
+          <div>
+            <h2>Buch-Analyse</h2>
+            <p>Zieht Figuren, Orte, Begriffe und Beziehungen aus den DE-Szenen nach <code>work/bible/</code>. Der Text bleibt unveraendert; <code>names.yaml</code> aendert sich nur mit <code>analyze_book.py --names apply</code>.</p>
+          </div>
+          <Library size={22} />
+        </div>
+        <div className="form-grid">
+          <label className="form-field">
+            <span>Verfahren</span>
+            <select value={analysisProvider} onChange={(event) => setAnalysisProvider(event.target.value as "none" | "openrouter")}>
+              <option value="none">Heuristik (kostenlos, nur Namenszaehlung)</option>
+              <option value="openrouter">OpenRouter (KI, kostet Tokens)</option>
+            </select>
+          </label>
+        </div>
+        <div className="toggle-row">
+          <label>
+            <input type="checkbox" checked={analysisOverwrite} onChange={(event) => setAnalysisOverwrite(event.target.checked)} />
+            <span>Vorhandene Kapitel-Analysen neu erzeugen</span>
+          </label>
+        </div>
+        {analysisPlanMutation.isError && <div className="error-box">{String(analysisPlanMutation.error.message)}</div>}
+        {analysisStartMutation.isError && <div className="error-box">{String(analysisStartMutation.error.message)}</div>}
+        {analysisPlanMutation.data && (
+          <div className="command-preview">
+            <span>Geplantes Kommando (Trockenlauf: schreibt nichts, ruft keine API auf)</span>
+            <pre className="log-tail compact">{analysisPlanMutation.data.command_text}</pre>
+          </div>
+        )}
+        <div className="action-row">
+          <button
+            className="button secondary"
+            type="button"
+            disabled={analysisPlanMutation.isPending}
+            onClick={() => analysisPlanMutation.mutate({
+              action: "analyze_book",
+              book_id: book.id,
+              style: settings.active_style,
+              provider: analysisProvider,
+              overwrite: analysisOverwrite,
+              dry_run: true
+            })}
+          >
+            Kommando zeigen
+          </button>
+          <button
+            className="button primary"
+            type="button"
+            disabled={analysisStartMutation.isPending}
+            onClick={() => analysisStartMutation.mutate({
+              action: "analyze_book",
+              book_id: book.id,
+              style: settings.active_style,
+              provider: analysisProvider,
+              overwrite: analysisOverwrite
+            })}
+          >
+            Analyse starten
+          </button>
+          <code>{settings.active_style} / {analysisProvider}</code>
+        </div>
+        <JobPanel
+          jobs={jobs}
+          loading={jobsQuery.isLoading}
+          selectedJobId={selectedJobId ?? jobs[0]?.job_id ?? null}
+          onSelectJob={setSelectedJobId}
+        />
       </div>
     </section>
   );

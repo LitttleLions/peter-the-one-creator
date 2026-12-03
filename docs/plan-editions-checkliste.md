@@ -31,7 +31,7 @@ Stand: 2026-12-03. Zielort im Repo: `docs/plan-editions-checkliste.md`. Der Deta
 | 1.2 | Reihen-Defaults in `config/edition.yaml` | Profil `klassiker-standard` definiert | erledigt |
 | 1.3 | `load_export_config` reicht `edition` in `meta` durch | Export-Pfade können Flags lesen | erledigt |
 | 1.4 | Tests `tests/test_edition.py` | Defaults, ungültige Werte, fehlender Block | erledigt |
-| 1.5 | Backend: `GET/PUT /api/books/{id}/edition` | Schreiben erhält Kommentare in `export.yaml` | offen |
+| 1.5 | Backend: `GET/PUT /api/books/{id}/edition` | Schreiben erhält Kommentare in `export.yaml` | erledigt (Backend; 2 vorhandene Fehlschlaege in test_backend_api: translate_batch, auch ohne meine Aenderung) |
 | 1.6 | Frontend: Seite "Edition" (Route, `navItems`, `types.ts`, `api.ts`) | Schalter je Modul, Fußnoten-Intensität, Speichern | offen |
 
 ## Phase 2: Buch-Analyse

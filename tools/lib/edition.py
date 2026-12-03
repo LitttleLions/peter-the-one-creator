@@ -7,6 +7,7 @@ aus `config/edition.yaml`; `modules:` im Block ueberschreibt sie.
 from __future__ import annotations
 
 import copy
+import re
 from pathlib import Path
 from typing import Any
 
@@ -114,6 +115,53 @@ def load_edition(
         _apply_modules(modules, profile_cfg.get("modules"), f"Profil '{profile}'")
     _apply_modules(modules, raw.get("modules"), "edition")
     return {"profile": profile, "modules": modules}
+
+
+def available_profiles(profiles_path: Path | None = None) -> list[str]:
+    return sorted(_load_profiles(profiles_path or DEFAULT_PROFILES_PATH))
+
+
+def read_edition_raw(text: str) -> Any:
+    """Rohblock `edition:` aus dem Text einer export.yaml (None, wenn er fehlt)."""
+    data = yaml.safe_load(text) if text.strip() else None
+    return (data or {}).get("edition")
+
+
+def replace_edition_block(
+    text: str, raw: Any, profiles_path: Path | None = None
+) -> str:
+    """Setzt den Block `edition:` in export.yaml-Text; alles andere bleibt unveraendert.
+
+    Der Block wird vorher validiert. Zeilenenden und abschliessender
+    Zeilenumbruch bleiben erhalten; Kommentare im alten Editionsblock gehen
+    verloren, alle anderen Zeilen nicht.
+    """
+    load_edition(raw, profiles_path)
+    block = yaml.safe_dump(
+        {"edition": raw}, allow_unicode=True, sort_keys=False, default_flow_style=False
+    ).splitlines()
+    newline = "\r\n" if "\r\n" in text else "\n"
+    had_trailing_newline = text.endswith(("\n", "\r\n")) if text else True
+    lines = text.splitlines()
+    start = next(
+        (i for i, line in enumerate(lines) if re.match(r"^edition\s*:", line)), None
+    )
+    if start is None:
+        if lines and lines[-1].strip():
+            lines.append("")
+        lines.extend(block)
+    else:
+        end = len(lines)
+        for i in range(start + 1, len(lines)):
+            line = lines[i]
+            if line and not line[0].isspace() and not line.startswith("#"):
+                end = i
+                break
+        # Kommentarzeilen direkt vor dem naechsten Schluessel gehoeren zu ihm.
+        while end - 1 > start and lines[end - 1].startswith("#"):
+            end -= 1
+        lines[start:end] = block
+    return newline.join(lines) + (newline if had_trailing_newline else "")
 
 
 def edition_flags(meta: dict[str, Any]) -> dict[str, dict[str, Any]]:

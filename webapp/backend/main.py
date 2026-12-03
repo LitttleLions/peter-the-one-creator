@@ -26,6 +26,13 @@ if str(TOOLS_DIR) not in sys.path:
 
 from lib import dashboard_jobs  # noqa: E402
 from lib.book_project import book_project  # noqa: E402
+from lib.edition import (  # noqa: E402
+    EditionConfigError,
+    available_profiles,
+    load_edition,
+    read_edition_raw,
+    replace_edition_block,
+)
 from lib.name_registry import write_names  # noqa: E402
 from lib.output_paths import (  # noqa: E402
     book_output_root,
@@ -160,6 +167,11 @@ class WebsiteSettingsUpdateRequest(BaseModel):
     enabled: bool
     amazon_url: str = ""
     sort_order: int | None = None
+
+
+class EditionUpdateRequest(BaseModel):
+    profile: str | None = None
+    modules: dict[str, Any] = {}
 
 
 class GitignoreSettingsUpdateRequest(BaseModel):
@@ -1242,6 +1254,37 @@ def create_app(repo_root: Path = REPO_ROOT) -> FastAPI:
             "saved": True,
             **website,
         }, root)
+
+    @app.get("/api/books/{book_id}/edition")
+    def api_book_edition_get(book_id: str, request: Request) -> dict[str, Any]:
+        root = _repo_root(request)
+        _load_book_or_404(root, book_id)
+        export_path = book_project(root, book_id).export_config_path()
+        text = export_path.read_text(encoding="utf-8") if export_path.exists() else ""
+        try:
+            edition = load_edition(read_edition_raw(text))
+        except EditionConfigError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return jsonable({"book_id": book_id, **edition, "profiles": available_profiles()}, root)
+
+    @app.put("/api/books/{book_id}/edition")
+    def api_book_edition_update(book_id: str, payload: EditionUpdateRequest, request: Request) -> dict[str, Any]:
+        root = _repo_root(request)
+        _load_book_or_404(root, book_id)
+        export_path = book_project(root, book_id).export_config_path()
+        text = export_path.read_text(encoding="utf-8") if export_path.exists() else ""
+        raw: dict[str, Any] = {}
+        if payload.profile:
+            raw["profile"] = payload.profile
+        raw["modules"] = payload.modules
+        try:
+            new_text = replace_edition_block(text, raw)
+            edition = load_edition(raw)
+        except EditionConfigError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        export_path.parent.mkdir(parents=True, exist_ok=True)
+        export_path.write_text(new_text, encoding="utf-8", newline="")
+        return jsonable({"book_id": book_id, "saved": True, **edition, "profiles": available_profiles()}, root)
 
     @app.get("/api/website/books")
     def api_website_books(

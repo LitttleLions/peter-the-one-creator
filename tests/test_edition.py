@@ -12,8 +12,10 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 from lib.edition import (  # noqa: E402
     EditionConfigError,
     edition_flags,
+    available_profiles,
     load_edition,
     module_enabled,
+    replace_edition_block,
 )
 
 
@@ -150,6 +152,53 @@ class ExportConfigTests(unittest.TestCase):
     def test_ungueltiger_block_bricht_ab(self) -> None:
         with self.assertRaises(EditionConfigError):
             self._meta("edition:\n  modules:\n    wetter: {enabled: true}\n")
+
+
+class ReplaceBlockTests(unittest.TestCase):
+    RAW = {"profile": None, "modules": {"footnotes": {"enabled": True, "intensity": "dense"}}}
+
+    def test_block_wird_angehaengt_kommentare_bleiben(self) -> None:
+        text = "# Kopf\nbook:\n  title: T  # wichtig\n"
+        out = replace_edition_block(text, self.RAW)
+        self.assertIn("# Kopf", out)
+        self.assertIn("title: T  # wichtig", out)
+        self.assertIn("\nedition:\n", out)
+        self.assertTrue(out.endswith("\n"))
+
+    def test_vorhandener_block_wird_ersetzt_rest_bleibt(self) -> None:
+        text = (
+            "book:\n  title: T\n"
+            "edition:\n  modules:\n    cast_list: {enabled: true}\n"
+            "# Kommentar nach dem Block\nwebsite:\n  enabled: false\n"
+        )
+        out = replace_edition_block(text, self.RAW)
+        self.assertNotIn("cast_list", out)
+        self.assertIn("intensity: dense", out)
+        self.assertIn("# Kommentar nach dem Block\nwebsite:\n  enabled: false\n", out)
+        self.assertEqual(out.count("edition:"), 1)
+
+    def test_crlf_bleibt_erhalten(self) -> None:
+        out = replace_edition_block("book:\r\n  title: T\r\n", self.RAW)
+        self.assertNotIn("\n", out.replace("\r\n", ""))
+
+    def test_ergebnis_ist_lesbar_und_gleich(self) -> None:
+        import yaml
+
+        out = replace_edition_block("book:\n  title: T\n", self.RAW)
+        self.assertEqual(yaml.safe_load(out)["edition"], self.RAW)
+
+    def test_leere_datei(self) -> None:
+        out = replace_edition_block("", self.RAW)
+        self.assertTrue(out.startswith("edition:"))
+
+    def test_ungueltig_wird_nicht_geschrieben(self) -> None:
+        with self.assertRaises(EditionConfigError):
+            replace_edition_block("book: {}\n", {"modules": {"x": {}}})
+
+
+class ProfileListTests(unittest.TestCase):
+    def test_repo_profile_gelistet(self) -> None:
+        self.assertIn("klassiker-standard", available_profiles())
 
 
 class RepoProfileTests(unittest.TestCase):

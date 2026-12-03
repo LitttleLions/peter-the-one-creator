@@ -719,6 +719,49 @@ class BackendApiTests(unittest.TestCase):
         self.assertEqual(enabled_only.json()["enabled_count"], 1)
         self.assertTrue(enabled_only.json()["books"][0]["has_amazon"])
 
+    def test_edition_round_trip_erhaelt_kommentare(self) -> None:
+        export_path = self.repo_root / "books" / "sample" / "export.yaml"
+        export_path.write_text(
+            "# Kopfkommentar\nbook:\n  title: Sample Book  # Titel\nwebsite:\n  enabled: false\n",
+            encoding="utf-8",
+        )
+        got = self.client.get("/api/books/sample/edition")
+        self.assertEqual(got.status_code, 200)
+        body = got.json()
+        self.assertTrue(body["modules"]["chapter_image"]["enabled"])
+        self.assertFalse(body["modules"]["footnotes"]["enabled"])
+        self.assertIn("klassiker-standard", body["profiles"])
+
+        saved = self.client.put(
+            "/api/books/sample/edition",
+            json={
+                "profile": None,
+                "modules": {"footnotes": {"enabled": True, "intensity": "light"}},
+            },
+        )
+        self.assertEqual(saved.status_code, 200)
+        self.assertTrue(saved.json()["saved"])
+        self.assertTrue(saved.json()["modules"]["footnotes"]["enabled"])
+        self.assertEqual(saved.json()["modules"]["footnotes"]["intensity"], "light")
+
+        text = export_path.read_text(encoding="utf-8")
+        self.assertIn("# Kopfkommentar", text)
+        self.assertIn("title: Sample Book  # Titel", text)
+        self.assertIn("website:\n  enabled: false", text)
+        again = self.client.get("/api/books/sample/edition").json()
+        self.assertEqual(again["modules"]["footnotes"]["intensity"], "light")
+
+    def test_edition_rejects_unknown_module(self) -> None:
+        response = self.client.put(
+            "/api/books/sample/edition",
+            json={"profile": None, "modules": {"wetter": {"enabled": True}}},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("wetter", response.json()["detail"])
+
+    def test_edition_unknown_book_404(self) -> None:
+        self.assertEqual(self.client.get("/api/books/nope/edition").status_code, 404)
+
     def test_website_rejects_bad_amazon_url(self) -> None:
         response = self.client.put(
             "/api/books/sample/website",

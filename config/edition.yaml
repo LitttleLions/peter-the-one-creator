@@ -1,0 +1,14 @@
+# Editions-Profile (Reihen-Defaults). Ein Buch waehlt ein Profil in
+# books/<id>/export.yaml unter `edition: {profile: ...}`; `edition.modules`
+# im Buch ueberschreibt einzelne Werte. Ohne Profil gelten die Defaults aus
+# tools/lib/edition.py (nur Kapitelbild an).
+profiles:
+  klassiker-standard:
+    modules:
+      footnotes:
+        enabled: true
+        intensity: medium
+        print_mode: chapter_end
+        glossary: false
+      cast_list:
+        enabled: true

@@ -43,6 +43,7 @@ import yaml
 from lib.asset_images import MASTER_DIRNAME
 from lib.book_project import find_book as find_book_project
 from lib.credits import apply_editor_credit, publisher_label
+from lib.edition import load_edition
 from lib.print_pdf import count_pdf_pages, export_paperback_interior, write_print_report
 from lib.print_spec import (
     CHAPTER_START_MODES,
@@ -148,6 +149,7 @@ def load_export_config(book: dict[str, Any]) -> dict[str, Any]:
     meta.setdefault("display", book.get("display") or {})
     meta["appendices"] = data.get("appendices") or []
     meta["print"] = data.get("print") or {}
+    meta["edition"] = load_edition(data.get("edition"))
     meta["_base_dir"] = str(export_path.parent)
     return apply_editor_credit(meta)
 

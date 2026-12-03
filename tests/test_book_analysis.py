@@ -98,6 +98,24 @@ class ParseTests(unittest.TestCase):
         many = [{"name": f"Figur {i}", "evidence": []} for i in range(40)]
         self.assertEqual(len(parse(payload(characters=many, relations=[])).characters), ba.MAX_CHARACTERS)
 
+    def test_rolle_wird_an_der_wortgrenze_gekuerzt(self) -> None:
+        data = payload()
+        data["characters"][1]["role_at_intro"] = "Ein Korrespondent einer amerikanischen Zeitung, der auf einen ungewöhnlichen Anschlag stößt und sich für ein sensationelles Projekt interessiert, das alle bewegt."
+        los = next(c for c in parse(data).characters if c["name"] == "Los")
+        role = los["role_at_intro"]
+        self.assertLessEqual(len(role), ba.MAX_ROLE_CHARS)
+        self.assertTrue(role.endswith("…"))
+        self.assertNotIn("interess…", role)  # kein abgeschnittenes Wort
+        self.assertTrue(data["characters"][1]["role_at_intro"].startswith(role[:-1].rstrip()))
+
+    def test_kurze_rolle_bleibt_unveraendert(self) -> None:
+        los = next(c for c in parse(payload()).characters if c["name"] == "Los")
+        self.assertEqual(los["role_at_intro"], "Ingenieur")
+
+    def test_prompt_verlangt_nominalphrase_fuer_rolle(self) -> None:
+        prompt = ba._user_prompt(chapter_id="001", paragraph_list=PARAS, entries=ENTRIES)
+        self.assertIn("Nominalphrase", prompt)
+
     def test_rolle_wird_gekuerzt(self) -> None:
         data = payload()
         data["characters"][1]["role_at_intro"] = "x" * 500

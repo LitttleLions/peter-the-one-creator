@@ -73,6 +73,17 @@ def _clean(value: Any, limit: int | None = None) -> str:
     return text[:limit].rstrip() if limit else text
 
 
+def _clip(value: Any, limit: int) -> str:
+    """Kuerzt an der Wortgrenze mit Auslassungszeichen (kein halbes Wort im Buch)."""
+    text = _clean(value)
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 1]
+    if " " in cut:
+        cut = cut[: cut.rindex(" ")]
+    return cut.rstrip(" ,;:–-") + "…"
+
+
 def _norm(value: str) -> str:
     return re.sub(r"\s+", " ", value or "").strip().casefold()
 
@@ -188,8 +199,8 @@ def parse_chapter_payload(
                 "name": _clean(item["name"], 80),
                 "aliases": aliases[:6],
                 "group": _clean(item.get("group"), MAX_GROUP_CHARS),
-                "role_at_intro": _clean(item.get("role_at_intro"), MAX_ROLE_CHARS),
-                "appearance": _clean(item.get("appearance"), MAX_APPEARANCE_CHARS) if evidence else "",
+                "role_at_intro": _clip(item.get("role_at_intro"), MAX_ROLE_CHARS),
+                "appearance": _clip(item.get("appearance"), MAX_APPEARANCE_CHARS) if evidence else "",
                 "evidence": evidence,
             }
         )
@@ -354,7 +365,7 @@ def _user_prompt(
 
 Regeln:
 1. "characters": höchstens {MAX_CHARACTERS}, nur Figuren mit Eigennamen, die im Kapitel auftreten. Keine Funktionsbezeichnungen wie Arbeiter, Soldat, Junge, Wirt: wer keinen Namen trägt, gehört nicht hinein. "name" in der Schreibweise des Glossars. "aliases": im Text vorkommende Kurz- oder Kosenamen.
-2. "role_at_intro": ein Satz (höchstens {MAX_ROLE_CHARS} Zeichen) mit dem, was der Leser in DIESEM Kapitel über die Figur weiß. Keine Spoiler, nichts Späteres.
+2. "role_at_intro": eine kurze Nominalphrase ohne ganzen Satz (höchstens {MAX_ROLE_CHARS} Zeichen, besser unter 90), z. B. "Ingenieur und Erfinder des Raumschiffs" oder "Rotarmist und Kriegsveteran", mit dem, was der Leser in DIESEM Kapitel über die Figur weiß. Keine Spoiler, nichts Späteres.
 3. "appearance" nur, wenn der Text das Aussehen beschreibt (höchstens {MAX_APPEARANCE_CHARS} Zeichen), und dann "evidence" mit "paragraph" (Absatznummer) und "quote" (WÖRTLICHES Zitat aus genau diesem Absatz, höchstens {MAX_QUOTE_CHARS} Zeichen). Ohne Beleg kein Aussehen.
 4. "group": kurze Gruppenbezeichnung (z. B. Familie, Mannschaft, Hof) oder "".
 5. "places": höchstens {MAX_PLACES}; nur benannte Orte (keine Orte wie Zimmer oder Park ohne Namen, keine Orte unter "terms"); "movement" true, wenn die Figuren dorthin reisen oder der Ort die Handlung bewegt.

@@ -194,6 +194,32 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(len(werst), 1)
         self.assertEqual((werst[0]["first_chapter"], werst[0]["first_paragraph"]), ("001", 2))
 
+    def test_begriffe_die_orte_oder_figuren_sind_fallen_raus(self) -> None:
+        analyses = {
+            "001": parse(
+                payload(
+                    terms=[
+                        {"term": "Werst", "kind": "unit", "paragraph": 2},
+                        {"term": "Petrowski-Insel", "kind": "other", "paragraph": 2},
+                        {"term": "Gussew", "kind": "other", "paragraph": 3},
+                    ]
+                )
+            )
+        }
+        bible = ba.merge_bible(book_id="a", style="s", analyses=analyses, entries=ENTRIES)
+        self.assertEqual([t["term"] for t in bible["terms"]], ["Werst"])
+
+    def test_gegenkanten_werden_zu_einer(self) -> None:
+        first = parse(payload(relations=[{"from": "Gussew", "to": "Los", "type": "kennt"}]), "001")
+        second = parse(payload(relations=[{"from": "Los", "to": "Gussew", "type": "kennt"}]), "002")
+        bible = ba.merge_bible(book_id="a", style="s", analyses={"001": first, "002": second}, entries=ENTRIES)
+        self.assertEqual(len(bible["relations"]), 1)
+
+    def test_prompt_verbietet_funktionsbezeichnungen(self) -> None:
+        prompt = ba._user_prompt(chapter_id="001", paragraph_list=PARAS, entries=ENTRIES)
+        self.assertIn("Eigennamen", prompt)
+        self.assertIn("keine Orte", prompt)
+
     def test_kanten_dedupliziert(self) -> None:
         bible = ba.merge_bible(book_id="aelita", style="stil", analyses=self.analyses(), entries=ENTRIES)
         self.assertEqual(len(bible["relations"]), 1)

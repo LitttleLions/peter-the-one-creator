@@ -45,7 +45,7 @@ Stand: 2026-12-03. Zielort im Repo: `docs/plan-editions-checkliste.md`. Der Deta
 | 2.5 | Abgleich mit `names.yaml` (Plan zeigen, dann anwenden) | Muster `rf_characters.plan_sync`; `visual` aus Textbelegen vorgeschlagen | erledigt (plan_names_sync, apply_names_sync, nie vorhandenes visual ueberschreiben; CLI --names plan|apply) |
 | 2.6 | CLI `tools/analyze_book.py` und Dashboard-Aktion `analyze_book` | Lauf über Job-Panel mit Log | erledigt (tools/analyze_book.py, Backend-Aktion analyze_book, Panel auf der Edition-Seite mit Job-Panel; Sichtprobe im Browser steht aus) |
 | 2.7 | Tests mit festen LLM-Antworten | `tests/test_book_analysis.py` | erledigt (34 Tests ohne API in tests/test_book_analysis.py, dazu Workbench-/Backend-/vitest-Tests) |
-| 2.8 | Probelauf Aelita und Stichprobe durch Sebastian | Figurenliste und `visual` geprüft | blockiert (wartet auf Freigabe fuer den echten KI-Lauf; Schaetzung Aelita: 30 Aufrufe, ca. 101k Eingabetokens) |
+| 2.8 | Probelauf Aelita und Stichprobe durch Sebastian | Figurenliste und `visual` geprüft | läuft (KI-Probelauf Kapitel 001-003 an Aelita gemacht, gemessene Kosten ca. 0,005 USD fuer zwei Laeufe; Ergebnis in books/aelita/work/bible/, nicht committet; Stichprobe durch Sebastian offen) |
 
 ## Phase 3: Personenverzeichnis
 

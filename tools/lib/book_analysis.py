@@ -353,13 +353,13 @@ def _user_prompt(
     return f"""Kapitel {chapter_id}.{retry}
 
 Regeln:
-1. "characters": höchstens {MAX_CHARACTERS}, nur Figuren, die im Kapitel auftreten. "name" in der Schreibweise des Glossars. "aliases": im Text vorkommende Kurz- oder Kosenamen.
+1. "characters": höchstens {MAX_CHARACTERS}, nur Figuren mit Eigennamen, die im Kapitel auftreten. Keine Funktionsbezeichnungen wie Arbeiter, Soldat, Junge, Wirt: wer keinen Namen trägt, gehört nicht hinein. "name" in der Schreibweise des Glossars. "aliases": im Text vorkommende Kurz- oder Kosenamen.
 2. "role_at_intro": ein Satz (höchstens {MAX_ROLE_CHARS} Zeichen) mit dem, was der Leser in DIESEM Kapitel über die Figur weiß. Keine Spoiler, nichts Späteres.
 3. "appearance" nur, wenn der Text das Aussehen beschreibt (höchstens {MAX_APPEARANCE_CHARS} Zeichen), und dann "evidence" mit "paragraph" (Absatznummer) und "quote" (WÖRTLICHES Zitat aus genau diesem Absatz, höchstens {MAX_QUOTE_CHARS} Zeichen). Ohne Beleg kein Aussehen.
 4. "group": kurze Gruppenbezeichnung (z. B. Familie, Mannschaft, Hof) oder "".
-5. "places": höchstens {MAX_PLACES}; "movement" true, wenn die Figuren dorthin reisen oder der Ort die Handlung bewegt.
-6. "terms": höchstens {MAX_TERMS}; nur Begriffe, die ein heutiger Leser nicht kennt (alte Maße, Fremdwörter, historische Begriffe). "term" steht wörtlich im Absatz; "kind" eines von {", ".join(TERM_KINDS)}; "paragraph" die Absatznummer.
-7. "relations": höchstens {MAX_RELATIONS}; "from" und "to" sind Namen aus "characters"; "type" ein bis zwei Wörter (z. B. liebt, dient, Bruder von).
+5. "places": höchstens {MAX_PLACES}; nur benannte Orte (keine Orte wie Zimmer oder Park ohne Namen, keine Orte unter "terms"); "movement" true, wenn die Figuren dorthin reisen oder der Ort die Handlung bewegt.
+6. "terms": höchstens {MAX_TERMS}; nur Begriffe, die ein heutiger Leser nicht kennt (alte Maße, Fremdwörter, historische Begriffe, zeitgebundene Gegenstände). Keine Orte, keine Personennamen, keine allgemein bekannten Wörter. "term" steht wörtlich im Absatz; "kind" eines von {", ".join(TERM_KINDS)}; "paragraph" die Absatznummer.
+7. "relations": höchstens {MAX_RELATIONS}; nur dauerhafte, für die Handlung tragende Beziehungen (Familie, Liebe, Dienst, Feindschaft), keine Gesprächssituationen und kein bloßes "kennt". Jede Beziehung einmal, in einer Richtung. "from" und "to" sind Namen aus "characters"; "type" ein bis zwei Wörter (z. B. liebt, dient, Bruder von).
 
 Antworte mit genau diesem JSON:
 {{"characters": [{{"name": "...", "aliases": [], "group": "", "role_at_intro": "...", "appearance": "", "evidence": [{{"paragraph": 1, "quote": "..."}}]}}], "places": [{{"name": "...", "movement": false}}], "terms": [{{"term": "...", "kind": "unit", "paragraph": 1}}], "relations": [{{"from": "...", "to": "...", "type": "..."}}]}}
@@ -464,7 +464,7 @@ def merge_bible(
     characters: dict[str, dict[str, Any]] = {}
     places: dict[str, dict[str, Any]] = {}
     terms: dict[str, dict[str, Any]] = {}
-    relations: dict[tuple[str, str, str], dict[str, Any]] = {}
+    relations: dict[tuple[str, ...], dict[str, Any]] = {}
     chapters: dict[str, Any] = {}
     name_to_label: dict[str, str] = {}
 
@@ -528,11 +528,18 @@ def merge_bible(
             end = name_to_label.get(_norm(item["to"]), item["to"])
             start_id = characters.get(_norm(start), {}).get("id") or _slug(start)
             end_id = characters.get(_norm(end), {}).get("id") or _slug(end)
-            key = (start_id, end_id, _norm(item["type"]))
+            # Gegenkanten gleicher Art ("A kennt B", "B kennt A") sind eine Kante.
+            key = (*sorted((start_id, end_id)), _norm(item["type"]))
             relations.setdefault(
                 key,
                 {"from": start_id, "to": end_id, "type": item["type"], "chapter": chapter_id},
             )
+
+    # Orte und Figuren sind keine erklaerungsbeduerftigen Begriffe.
+    taken = set(characters) | set(places)
+    for record in characters.values():
+        taken.update(_norm(alias) for alias in record["aliases"])
+    terms = {key: term for key, term in terms.items() if key not in taken}
 
     sort_key: Callable[[dict[str, Any]], tuple[str, str]] = lambda r: (r["first_chapter"], r["name" if "name" in r else "term"])  # noqa: E731
     place_list = sorted(places.values(), key=sort_key)

@@ -1265,3 +1265,17 @@ th,
   padding: 4px 6px;
   line-height: 1;
 }
+
+/* Listen: Dateinamen kuerzen, "Mehr anzeigen" abgesetzt */
+.file-name-cell {
+  max-width: 36ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-code);
+  font-size: var(--text-small);
+}
+
+.table-wrap > .button.compact,
+.log-list-table > .button.compact {
+  margin: 8px 0 0;
+}

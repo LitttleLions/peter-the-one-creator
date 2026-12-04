@@ -238,8 +238,12 @@ export function getOllamaModels(): Promise<ModelsResponse> {
   return requestJson<ModelsResponse>("/api/ollama-models");
 }
 
-export function getJobs(limit = 20): Promise<JobsResponse> {
-  return requestJson<JobsResponse>(`/api/jobs?limit=${limit}`);
+export function getJobs(limit = 20, bookId?: string): Promise<JobsResponse> {
+  const params = new URLSearchParams({ limit: String(limit) });
+  if (bookId) {
+    params.set("book_id", bookId);
+  }
+  return requestJson<JobsResponse>(`/api/jobs?${params.toString()}`);
 }
 
 export function getLogs(bookId?: string, limit = 50): Promise<LogsResponse> {

@@ -70,6 +70,8 @@ import { buildReviewPayload } from "./reviewPayload";
 import { EditionWizard } from "./EditionWizard";
 import { ModelsPage } from "./ModelsPage";
 import { useSelectableModels } from "./useSelectableModels";
+import { matchesScopeFilter, parseExportPath, type ExportScopeFilter } from "./exportFiles";
+import { useShowMore } from "./useShowMore";
 import { EDITION_MODULES, FOOTNOTE_INTENSITIES, editionYamlPreview, setModuleOption, toggleModule } from "./edition";
 import type { BookSummary, BuildShelfWebsiteRequest, BuildWebpageDistRequest, ChapterRow, EditionModules, ExportJobRequest, ExtractChaptersRequest, IllustrationBatchRequest, InitBookRequest, JobDetail, LogItem, MarketingContext, MarketingJobRequest, MarketingMissingItem, NameRow, OptimizeAssetsRequest, ReviewFixRequest, ReviewJobRequest, TranslateBatchRequest, WebsiteSettings, XClipJobRequest } from "./types";
 import type { WorkspaceSettings } from "./types";
@@ -319,8 +321,8 @@ function SetupPage({
 
   const setupQuery = useQuery({ queryKey: ["setup"], queryFn: getSetup });
   const jobsQuery = useQuery({
-    queryKey: ["jobs"],
-    queryFn: () => getJobs(12),
+    queryKey: ["jobs", book?.id],
+    queryFn: () => getJobs(12, book?.id),
     refetchInterval: JOBS_REFETCH_INTERVAL_MS
   });
   const planMutation = useMutation({ mutationFn: planAction });
@@ -887,8 +889,8 @@ function OverviewPage({ book, settings }: { book?: BookSummary; settings: Worksp
     enabled: Boolean(book)
   });
   const jobsQuery = useQuery({
-    queryKey: ["jobs"],
-    queryFn: () => getJobs(12),
+    queryKey: ["jobs", book?.id],
+    queryFn: () => getJobs(12, book?.id),
     refetchInterval: 3_000
   });
 
@@ -1177,7 +1179,7 @@ function JobPanel({
             <span className={`status-dot ${job.running ? "running" : job.status}`} />
             <span>
               <strong>{job.kind || "job"}</strong>
-              <small>{job.book_id || "-"} / {job.style || "-"}</small>
+              <small>{job.book_id || "-"} / {job.style || "-"}{job.started_at ? ` · ${formatDateTime(job.started_at)}` : ""}</small>
             </span>
             <em>{job.status}</em>
           </button>
@@ -1304,8 +1306,8 @@ function TranslatePage({ book, settings }: { book?: BookSummary; settings: Works
   });
   const modelsQuery = useSelectableModels([settings.translate_model]);
   const jobsQuery = useQuery({
-    queryKey: ["jobs"],
-    queryFn: () => getJobs(12),
+    queryKey: ["jobs", book?.id],
+    queryFn: () => getJobs(12, book?.id),
     refetchInterval: JOBS_REFETCH_INTERVAL_MS
   });
   const startMutation = useMutation({
@@ -1645,8 +1647,8 @@ function StyleTestPage({ book, settings }: { book?: BookSummary; settings: Works
     enabled: Boolean(book && chapter)
   });
   const jobsQuery = useQuery({
-    queryKey: ["jobs"],
-    queryFn: () => getJobs(12),
+    queryKey: ["jobs", book?.id],
+    queryFn: () => getJobs(12, book?.id),
     refetchInterval: JOBS_REFETCH_INTERVAL_MS
   });
   const startMutation = useMutation({
@@ -1971,8 +1973,8 @@ function ReviewPage({ book, settings }: { book?: BookSummary; settings: Workspac
   });
   const modelsQuery = useSelectableModels([settings.review_model]);
   const jobsQuery = useQuery({
-    queryKey: ["jobs"],
-    queryFn: () => getJobs(12),
+    queryKey: ["jobs", book?.id],
+    queryFn: () => getJobs(12, book?.id),
     refetchInterval: JOBS_REFETCH_INTERVAL_MS
   });
   const reviewQuery = useQuery({
@@ -2400,6 +2402,7 @@ function ExportPage({ book, settings }: { book?: BookSummary; settings: Workspac
   const [layoutProfile, setLayoutProfile] = useState("classic");
   const [illustrationMode, setIllustrationMode] = useState("full_page");
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
+  const [fileScope, setFileScope] = useState<ExportScopeFilter>("book");
 
   const chaptersQuery = useQuery({
     queryKey: ["chapters", book?.id, style || book?.style_mode],
@@ -2412,8 +2415,8 @@ function ExportPage({ book, settings }: { book?: BookSummary; settings: Workspac
     enabled: Boolean(book)
   });
   const jobsQuery = useQuery({
-    queryKey: ["jobs"],
-    queryFn: () => getJobs(12),
+    queryKey: ["jobs", book?.id],
+    queryFn: () => getJobs(12, book?.id),
     refetchInterval: JOBS_REFETCH_INTERVAL_MS
   });
   const exportInfoQuery = useQuery({
@@ -2436,6 +2439,14 @@ function ExportPage({ book, settings }: { book?: BookSummary; settings: Workspac
   const selectedJob = selectedJobId ? jobs.find((job) => job.job_id === selectedJobId) : undefined;
   const stylesLoadError = stylesQuery.isError ? String(stylesQuery.error.message) : "";
   const exportInfo = exportInfoQuery.data;
+  const exportFiles = useMemo(
+    () =>
+      (exportInfo?.latest_files ?? [])
+        .map((file) => ({ file, info: parseExportPath(file.path) }))
+        .filter(({ info }) => matchesScopeFilter(info, fileScope)),
+    [exportInfo, fileScope]
+  );
+  const exportFilesMore = useShowMore(exportFiles, 8);
   const exportContext = exportInfo?.context;
   const missingChapters = exportContext?.missing_chapters ?? [];
 
@@ -2664,29 +2675,55 @@ function ExportPage({ book, settings }: { book?: BookSummary; settings: Workspac
           {exportInfo && (
             <div className="command-preview">
               <span>Letzte Exportdateien</span>
-              {exportInfo.latest_files.length > 0 ? (
+              <div className="filter-row">
+                {(["book", "chapter", "all"] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={`button ghost compact ${fileScope === value ? "active" : ""}`}
+                    onClick={() => {
+                      setFileScope(value);
+                      exportFilesMore.reset();
+                    }}
+                  >
+                    {value === "book" ? "Buch" : value === "chapter" ? "Kapitel" : "Alle"}
+                  </button>
+                ))}
+              </div>
+              {exportFiles.length > 0 ? (
                 <div className="table-wrap">
                   <table>
                     <thead>
                       <tr>
                         <th>Datei</th>
+                        <th>Format</th>
                         <th>Groesse</th>
                         <th>Geaendert</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {exportInfo.latest_files.map((file) => (
+                      {exportFilesMore.visible.map(({ file, info }) => (
                         <tr key={file.path}>
-                          <td><code>{file.path}</code></td>
+                          <td className="file-name-cell" title={file.path}>{info.name}</td>
+                          <td>{info.format || "-"}</td>
                           <td>{formatBytes(file.size)}</td>
                           <td>{formatDateTime(file.modified_at)}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
+                  {exportFilesMore.hidden > 0 && (
+                    <button type="button" className="button ghost compact" onClick={exportFilesMore.more}>
+                      Mehr anzeigen ({exportFilesMore.hidden})
+                    </button>
+                  )}
                 </div>
               ) : (
-                <div className="table-state">Noch keine Exportdateien fuer diesen Stil gefunden.</div>
+                <div className="table-state">
+                  {exportInfo.latest_files.length > 0
+                    ? "Keine Dateien in dieser Auswahl."
+                    : "Noch keine Exportdateien fuer diesen Stil gefunden."}
+                </div>
               )}
             </div>
           )}
@@ -3092,8 +3129,8 @@ function ImagesPage({ book, settings }: { book?: BookSummary; settings: Workspac
     staleTime: 300_000
   });
   const jobsQuery = useQuery({
-    queryKey: ["jobs"],
-    queryFn: () => getJobs(12),
+    queryKey: ["jobs", book?.id],
+    queryFn: () => getJobs(12, book?.id),
     refetchInterval: JOBS_REFETCH_INTERVAL_MS
   });
   const startMutation = useMutation({
@@ -4023,6 +4060,7 @@ function LogsTable({
   loading: boolean;
   onSelectLog: (logId: string) => void;
 }) {
+  const more = useShowMore(logs, 25);
   if (loading) {
     return <div className="table-state">Logs werden geladen...</div>;
   }
@@ -4031,7 +4069,7 @@ function LogsTable({
   }
   return (
     <div className="log-list-table">
-      {logs.map((item) => (
+      {more.visible.map((item) => (
         <button
           key={item.id}
           type="button"
@@ -4042,11 +4080,16 @@ function LogsTable({
           <span className={`status-dot ${item.source === "dashboard-job" ? "running" : "completed"}`} />
           <span>
             <strong>{item.name}</strong>
-            <small>{item.path}</small>
+            <small>{formatDateTime(item.modified_at)}</small>
           </span>
           <em>{formatBytes(item.size)}</em>
         </button>
       ))}
+      {more.hidden > 0 && (
+        <button type="button" className="button ghost compact" onClick={more.more}>
+          Mehr anzeigen ({more.hidden})
+        </button>
+      )}
     </div>
   );
 }
@@ -4428,8 +4471,8 @@ function EditionPage({ book, settings }: { book?: BookSummary; settings: Workspa
   const queryClient = useQueryClient();
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const jobsQuery = useQuery({
-    queryKey: ["jobs"],
-    queryFn: () => getJobs(12),
+    queryKey: ["jobs", book?.id],
+    queryFn: () => getJobs(12, book?.id),
     refetchInterval: JOBS_REFETCH_INTERVAL_MS
   });
   const jobs = jobsQuery.data?.jobs ?? [];

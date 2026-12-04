@@ -52,7 +52,8 @@ class BackendApiTests(unittest.TestCase):
         (book_root / "status" / "logs").mkdir(parents=True)
         (book_root / "status" / "logs" / "001.log.md").write_text("status log\nline 2", encoding="utf-8")
         (root / "var" / "dashboard-jobs").mkdir(parents=True)
-        (root / "var" / "dashboard-jobs" / "job.log").write_text("job log\nline 2", encoding="utf-8")
+        (root / "var" / "dashboard-jobs" / "20260101-000000-export-sample-stil.log").write_text("job log\nline 2", encoding="utf-8")
+        (root / "var" / "dashboard-jobs" / "20260101-000000-export-other-stil.log").write_text("fremd", encoding="utf-8")
         write_yaml(
             book_root / "names.yaml",
             {
@@ -279,6 +280,9 @@ class BackendApiTests(unittest.TestCase):
         sources = {item["source"] for item in logs}
         self.assertIn("dashboard-job", sources)
         self.assertIn("book-status", sources)
+        names = {item["name"] for item in logs}
+        self.assertIn("20260101-000000-export-sample-stil.log", names)
+        self.assertNotIn("20260101-000000-export-other-stil.log", names)
 
         detail = self.client.get(f"/api/logs/{logs[0]['id']}?lines=1")
 

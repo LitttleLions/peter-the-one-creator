@@ -430,7 +430,9 @@ def _list_log_paths(repo_root: Path, book_id: str | None = None) -> list[tuple[P
     items: list[tuple[Path, str]] = []
     jobs_root = dashboard_jobs.jobs_dir(repo_root)
     if jobs_root.exists():
-        items.extend((path, "dashboard-job") for path in jobs_root.glob("*.log") if path.is_file())
+        # Job-IDs heissen <stamp>-<kind>-<book>-<style>; mit book_id nur dessen Logs.
+        job_pattern = f"*-{dashboard_jobs.safe_slug(book_id)}-*.log" if book_id else "*.log"
+        items.extend((path, "dashboard-job") for path in jobs_root.glob(job_pattern) if path.is_file())
     books_root = repo_root / "books"
     if books_root.exists():
         pattern = f"{book_id}/status/logs/*.log.md" if book_id else "*/status/logs/*.log.md"
@@ -1766,7 +1768,7 @@ def create_app(repo_root: Path = REPO_ROOT) -> FastAPI:
         )
         latest_files = [
             item
-            for item in (_file_info(path, root) for path in latest_export_files(book, style, root)[:20])
+            for item in (_file_info(path, root) for path in latest_export_files(book, style, root)[:60])
             if item is not None
         ]
         return jsonable(
@@ -1844,10 +1846,14 @@ def create_app(repo_root: Path = REPO_ROOT) -> FastAPI:
     def api_jobs(
         request: Request,
         limit: int = Query(default=20, ge=1, le=100),
+        book_id: str | None = Query(default=None),
     ) -> dict[str, Any]:
         root = _repo_root(request)
         jobs = []
-        for job in dashboard_jobs.list_jobs(root)[:limit]:
+        all_jobs = dashboard_jobs.list_jobs(root)
+        if book_id:
+            all_jobs = [job for job in all_jobs if job.get("book_id") == book_id]
+        for job in all_jobs[:limit]:
             jobs.append(_job_detail(job, root, log_lines=20))
         return {"jobs": jsonable(jobs, root)}
 

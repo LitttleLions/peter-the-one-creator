@@ -55,7 +55,7 @@ Notizen: D0.1: außer den zwei Plan-Dateien war der Arbeitsbaum sauber (keine fr
 
 ## D1 – Tokens und Schrift
 
-**Status:** wartet auf Nutzer · Datum: 2026-12-04 · Commit: (Hash wird im D2-Commit nachgetragen) · Schrift-Variante: A (lokal gebündelt)
+**Status:** erledigt (vom Nutzer abgenommen) · Datum: 2026-12-04 · Commit: `d780b00` · Schrift-Variante: A (lokal gebündelt)
 
 - [x] D1.1 Zeile 1 `@import`: Variante B ersetzt bzw. Variante A gelöscht (A: Zeile samt Leerzeile gelöscht)
 - [x] D1.2 `:root`-Block durch Token-Block ersetzt (Werte exakt laut Plan)
@@ -69,21 +69,21 @@ Notizen: Installiert `@fontsource/inter` und `@fontsource/jetbrains-mono` (beide
 
 ## D2 – Karten, Buttons, Umschalter-Pille
 
-**Status:** offen · Datum: – · Commit: –
+**Status:** wartet auf Nutzer · Datum: 2026-12-04 · Commit: (Hash wird im D3-Commit nachgetragen)
 
-- [ ] D2.1 `.panel` ohne Rand, `--shadow-card`
-- [ ] D2.2 `.empty-state` Karte + neue Regel `.panel .empty-state`
-- [ ] D2.3 `.empty-state.compact` Fläche, Radius, 14px
-- [ ] D2.4 `.button, .icon-button` Rand transparent, `--radius-control`, 14px, 600
-- [ ] D2.5 alte `.button.ghost.active` gelöscht
-- [ ] D2.6 `.button.secondary` als Umriss
-- [ ] D2.7 `.icon-button` Fläche, rund
-- [ ] D2.8 Buttons-Zustände-Block nach `.icon-button.small` (Reihenfolge exakt)
-- [ ] D2.9 `.filter-row` als Pille
-- [ ] D2.10 Prüfbefehle grün, Hover/Aktiv im Browser geprüft
-- [ ] D2.11 Bericht an den Nutzer (Übersicht, Review, Edition)
+- [x] D2.1 `.panel` ohne Rand, `--shadow-card`
+- [x] D2.2 `.empty-state` Karte + neue Regel `.panel .empty-state`
+- [x] D2.3 `.empty-state.compact` Fläche, Radius, 14px
+- [x] D2.4 `.button, .icon-button` Rand transparent, `--radius-control`, 14px, 600
+- [x] D2.5 alte `.button.ghost.active` gelöscht
+- [x] D2.6 `.button.secondary` als Umriss
+- [x] D2.7 `.icon-button` Fläche, rund
+- [x] D2.8 Buttons-Zustände-Block nach `.icon-button.small` (Reihenfolge exakt)
+- [x] D2.9 `.filter-row` als Pille
+- [x] D2.10 Prüfbefehle grün, Hover/Aktiv im Browser geprüft
+- [x] D2.11 Bericht an den Nutzer (Übersicht, Review, Edition)
 
-Notizen:
+Notizen: Alle Punkte laut Plan umgesetzt, nur `styles.css`. **Abweichung (1 Zeile je Regel):** Im Plan-Block D2.8 überdeckt `.button.ghost:hover:not(:disabled)` (Spezifität 0,4,0) die Regel `.filter-row .button.active` (0,3,0); ein Hover über dem aktiven Eintrag der Umschalter-Pille färbte ihn grau statt weiß (im Browser gemessen: `rgb(232, 234, 237)`). Behoben, indem `.filter-row .button.active` und `.button.ghost.active` um den Selektor `…:hover:not(:disabled)` ergänzt wurden (gleiche Deklarationen, kein neuer Wert). Danach: aktiver Eintrag bleibt beim Hover weiß mit Schatten, inaktive Einträge ändern beim Hover nur die Textfarbe. Browser-Messwerte: `.panel` Rand 0px und `--shadow-card`; secondary weiß, Rand `rgb(194, 199, 208)`, Radius 14px, Gewicht 600; icon-button rund (999px), `--surface`; Primär-Hover `rgba(249, 133, 31, 0.9)`; Checkbox-Radius weiter 0px (wie D0).
 
 ## D3 – Felder, Etiketten, Hinweise, Tabellen, Statusboxen
 
@@ -216,8 +216,8 @@ Befehle: Plan D8.1. Werte vom Planer am 2026-12-04 ermittelt; Umsetzer bestätig
 | Phase | Inhalt | Status | Datum | Commit |
 |---|---|---|---|---|
 | D0 | Vorbereitung, Branch, Plan-Commit | erledigt | 2026-12-04 | `be4af42` |
-| D1 | Tokens und Schrift | wartet auf Nutzer | 2026-12-04 | (Hash wird im D2-Commit nachgetragen) |
-| D2 | Karten, Buttons, Umschalter-Pille | offen | – | – |
+| D1 | Tokens und Schrift | erledigt | 2026-12-04 | `d780b00` |
+| D2 | Karten, Buttons, Umschalter-Pille | wartet auf Nutzer | 2026-12-04 | (Hash wird im D3-Commit nachgetragen) |
 | D3 | Felder, Etiketten, Hinweise, Tabellen | offen | – | – |
 | D4 | App-Rahmen und Übersicht | offen | – | – |
 | D5 | Übersetzen, Stiltest, Review, Export | offen | – | – |

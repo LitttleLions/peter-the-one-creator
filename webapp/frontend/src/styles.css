@@ -284,10 +284,10 @@ button:disabled {
 }
 
 .panel {
-  border: 1px solid hsl(var(--border));
+  border: 0;
   border-radius: var(--radius);
   background: hsl(var(--card));
-  box-shadow: 0 2px 12px -2px hsl(var(--foreground) / 0.06);
+  box-shadow: var(--shadow-card);
   padding: 20px;
 }
 
@@ -400,19 +400,16 @@ button:disabled {
 .filter-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: hsl(var(--surface));
 }
 
 .button.compact {
   height: 32px;
   padding: 0 10px;
   font-size: 12px;
-}
-
-.button.ghost.active {
-  border-color: hsl(var(--foreground) / 0.35);
-  background: hsl(var(--muted));
-  color: hsl(var(--foreground));
 }
 
 .table-wrap-scroll {
@@ -570,10 +567,10 @@ th {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 0;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 700;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-size: var(--text-base);
+  font-weight: 600;
 }
 
 .button {
@@ -582,8 +579,9 @@ th {
 }
 
 .button.secondary {
-  background: hsl(var(--secondary));
-  color: hsl(var(--secondary-foreground));
+  border-color: hsl(var(--input));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
 }
 
 .button.link-button {
@@ -598,7 +596,8 @@ th {
 .icon-button {
   width: 40px;
   height: 40px;
-  background: hsl(var(--muted));
+  border-radius: var(--radius-pill);
+  background: hsl(var(--surface));
   color: hsl(var(--foreground));
 }
 
@@ -606,6 +605,52 @@ th {
   width: 32px;
   height: 32px;
   padding: 0;
+}
+
+/* Buttons: Zustaende (Flaechen) */
+.button.primary:hover:not(:disabled) {
+  background: hsl(var(--primary) / 0.9);
+}
+
+.button.secondary:hover:not(:disabled) {
+  background: hsl(var(--surface));
+}
+
+.button.ghost {
+  background: hsl(var(--surface));
+  color: hsl(var(--foreground));
+}
+
+.button.ghost:hover:not(:disabled),
+.icon-button:hover:not(:disabled) {
+  background: hsl(var(--muted));
+}
+
+.button.ghost.active,
+.button.ghost.active:hover:not(:disabled) {
+  border-color: transparent;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  box-shadow: var(--shadow-pill);
+}
+
+/* Umschalter als Segment-Pille (Uebersicht: Alle / Fehlend / Fertig) */
+.filter-row .button {
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+}
+
+.filter-row .button:not(.active):hover:not(:disabled) {
+  background: transparent;
+  color: hsl(var(--foreground));
+}
+
+.filter-row .button.active,
+.filter-row .button.active:hover:not(:disabled) {
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  box-shadow: var(--shadow-pill);
 }
 
 .progress-line {
@@ -797,18 +842,26 @@ th {
 .empty-state {
   display: flex;
   gap: 14px;
-  border: 1px solid hsl(var(--border));
+  border: 0;
   border-radius: var(--radius);
   background: hsl(var(--card));
+  box-shadow: var(--shadow-card);
   padding: 22px;
+}
+
+.panel .empty-state {
+  background: hsl(var(--surface));
+  box-shadow: none;
 }
 
 .empty-state.compact {
   align-items: center;
   border: 0;
-  background: hsl(var(--muted));
+  border-radius: var(--radius-inner);
+  background: hsl(var(--surface));
+  box-shadow: none;
   padding: 14px;
-  font-size: 13px;
+  font-size: var(--text-base);
   font-weight: 700;
 }
 

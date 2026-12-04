@@ -84,6 +84,13 @@ models:
     price_in_usd_per_mtok: 0.10
     price_out_usd_per_mtok: 0.40
 
+  - id: google/gemini-3.5-flash-lite
+    name: "Gemini 3.5 Flash Lite"
+    provider: Google
+    description: "Guenstiges aktuelles Gemini; Standard fuer die Kontextseiten (haelt die Laengenvorgabe)."
+    price_in_usd_per_mtok: 0.30
+    price_out_usd_per_mtok: 2.50
+
   - id: deepseek/deepseek-v4-flash
     name: "DeepSeek V4 Flash"
     provider: DeepSeek

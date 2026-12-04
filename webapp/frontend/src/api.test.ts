@@ -364,10 +364,10 @@ describe("api helpers", () => {
     const got = await getBookEdition("aelita");
     expect(got.modules.footnotes.enabled).toBe(true);
     expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/books/aelita/edition", expect.any(Object));
-    await saveBookEdition("aelita", { profile: "klassiker-standard", modules: { cast_list: { enabled: true } } });
+    await saveBookEdition("aelita", { revision: "abc", profile: "klassiker-standard", modules: { cast_list: { enabled: true } } });
     expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/books/aelita/edition", expect.objectContaining({
       method: "PUT",
-      body: expect.stringContaining('"profile":"klassiker-standard"')
+      body: expect.stringContaining('"revision":"abc"')
     }));
   });
 });

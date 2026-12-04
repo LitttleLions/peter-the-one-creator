@@ -617,6 +617,34 @@ def merge_bible(
         if str(old.get("cast_text") or "").strip():
             record["cast_text"] = old["cast_text"]
 
+    # Figuren, die in der neuen Analyse unter anderer ID auftauchen oder fehlen, verlieren ihre
+    # Handpflege nicht: erst ueber Name oder Alias zuordnen, sonst als verwaist behalten.
+    by_name: dict[str, dict[str, Any]] = {}
+    for record in characters.values():
+        for label in [record["name"], *record["aliases"]]:
+            by_name.setdefault(_norm(label), record)
+    new_ids = {record["id"] for record in characters.values()}
+    orphans: list[dict[str, Any]] = []
+    for old_id, old in earlier.items():
+        if old_id in new_ids or not isinstance(old, dict):
+            continue
+        cared_for = old.get("status") in {"approved", "rejected"} or old.get("main") or str(old.get("cast_text") or "").strip()
+        if not cared_for:
+            continue
+        labels = [str(old.get("name") or ""), *[str(a) for a in old.get("aliases") or []]]
+        target = next((by_name[_norm(label)] for label in labels if label and _norm(label) in by_name), None)
+        if target is not None:
+            if old.get("status") == "rejected":
+                target["status"] = "rejected"
+            elif old.get("status") == "approved" and old.get("role_at_intro") == target["role_at_intro"]:
+                target["status"] = "approved"
+            if old.get("main"):
+                target["main"] = True
+            if str(old.get("cast_text") or "").strip():
+                target["cast_text"] = old["cast_text"]
+        elif old_id:
+            orphans.append({**old, "orphaned": True})
+
     # Orte und Figuren sind keine erklaerungsbeduerftigen Begriffe.
     taken = set(characters) | set(places)
     for record in characters.values():
@@ -631,7 +659,7 @@ def merge_bible(
         "style": style,
         "generated_at": _now(),
         "chapters": chapters,
-        "characters": sorted(characters.values(), key=sort_key),
+        "characters": sorted([*characters.values(), *orphans], key=sort_key),
         "places": place_list,
         "terms": sorted(terms.values(), key=sort_key),
         "relations": sorted(relations.values(), key=lambda r: (r["chapter"], r["from"], r["to"], r["type"])),
@@ -819,7 +847,9 @@ def analyze_book(
         chars = sum(len(p) for p in paragraph_list)
         path = chapter_analysis_path(output_root, chapter_id)
         cached = _load_cached(path)
-        usable = cached is not None and (requested is None or cached.source == requested)
+        # Eine vorhandene Analyse bleibt immer erhalten. Ersetzt wird sie nur durch eine
+        # bessere (Heuristik -> KI) oder mit --overwrite; nie still durch die Heuristik.
+        usable = cached is not None and not (requested == "openrouter" and cached.source != "openrouter")
         if usable and cached.text_sha256 != digest:
             stale.append(chapter_id)
         if usable and not overwrite:

@@ -4447,8 +4447,12 @@ function EditionPage({ book, settings }: { book?: BookSummary; settings: Workspa
     setModules(editionQuery.data.modules);
   }, [editionQuery.data]);
   const saveMutation = useMutation({
-    mutationFn: () => saveBookEdition(book!.id, { profile, modules }),
+    mutationFn: () => saveBookEdition(book!.id, { revision: editionQuery.data?.revision ?? "", profile, modules }),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["edition", book?.id] });
+    },
+    onError: () => {
+      // Bei einem Konflikt (409) die aktuelle Datei laden, damit die naechste Speicherung gueltig ist.
       queryClient.invalidateQueries({ queryKey: ["edition", book?.id] });
     }
   });

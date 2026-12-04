@@ -226,6 +226,26 @@ class MottoTests(ExtrasTestCase):
             ex.save_mottos(self.out, [motto(), motto()])
         self.assertEqual(sorted(ex.load_mottos(self.out).entries), ["001", "002"])  # unveraendert
 
+    def test_kaputte_datei_wird_beim_speichern_nicht_ueberschrieben(self) -> None:
+        from lib import edition_review as review
+
+        path = ex.mottos_path(self.out)
+        broken = "mottos: [\n  - chapter: '001'\n"
+        path.write_text(broken, encoding="utf-8")
+        view = ex.mottos_view(self.out)
+        with self.assertRaises(review.ReviewError):
+            ex.update_mottos(self.out, revision=view["revision"], entries=[motto()])
+        self.assertEqual(path.read_text(encoding="utf-8"), broken)
+        path.write_text("foo: 1\n", encoding="utf-8")
+        with self.assertRaises(review.ReviewError):
+            ex.update_mottos(self.out, revision=ex.mottos_view(self.out)["revision"], entries=[motto()])
+
+    def test_speichern_legt_eine_sicherung_der_alten_datei_an(self) -> None:
+        self.write_mottos([{**motto(), "notiz": "von Hand"}])
+        ex.save_mottos(self.out, [motto(chapter="002")])
+        backup = ex.mottos_path(self.out).with_name(ex.mottos_path(self.out).name + ".bak")
+        self.assertIn("von Hand", backup.read_text(encoding="utf-8"))
+
 
 class PlanTests(ExtrasTestCase):
     def plan(self, **kw):

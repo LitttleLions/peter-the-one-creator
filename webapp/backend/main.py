@@ -8,6 +8,7 @@ import json
 import re
 import sys
 import textwrap
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +36,8 @@ from lib.edition_extras import (  # noqa: E402
 )
 from lib.edition_review import (  # noqa: E402
     ConflictError,
+    _check_revision,
+    file_revision,
     ReviewError,
     characters_view,
     names_apply,
@@ -205,6 +208,7 @@ class WebsiteSettingsUpdateRequest(BaseModel):
 
 
 class EditionUpdateRequest(BaseModel):
+    revision: str
     profile: str | None = None
     modules: dict[str, Any] = {}
 
@@ -317,6 +321,11 @@ def _book_summary(book: dict[str, Any], repo_root: Path) -> dict[str, Any]:
         "missing_scenes": missing,
         "book_root": book.get("book_root"),
     }
+
+
+# Pruefen und Starten eines gesperrten Jobs muss zusammen passieren, sonst starten zwei
+# gleichzeitige Anfragen (zwei Tabs) beide.
+_JOB_START_LOCK = threading.Lock()
 
 
 def _ensure_book_idle(repo_root: Path, book_id: str) -> None:
@@ -1447,13 +1456,17 @@ def create_app(repo_root: Path = REPO_ROOT) -> FastAPI:
             edition = load_edition(read_edition_raw(text))
         except EditionConfigError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
-        return jsonable({"book_id": book_id, **edition, "profiles": available_profiles()}, root)
+        return jsonable(
+            {"book_id": book_id, "revision": file_revision(export_path), **edition, "profiles": available_profiles()}, root
+        )
 
     @app.put("/api/books/{book_id}/edition")
     def api_book_edition_update(book_id: str, payload: EditionUpdateRequest, request: Request) -> dict[str, Any]:
         root = _repo_root(request)
         _load_book_or_404(root, book_id)
+        _ensure_book_idle(root, book_id)
         export_path = book_project(root, book_id).export_config_path()
+        _review_call(_check_revision, export_path, payload.revision)
         text = export_path.read_text(encoding="utf-8") if export_path.exists() else ""
         raw: dict[str, Any] = {}
         if payload.profile:
@@ -1465,8 +1478,14 @@ def create_app(repo_root: Path = REPO_ROOT) -> FastAPI:
         except EditionConfigError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         export_path.parent.mkdir(parents=True, exist_ok=True)
-        export_path.write_text(new_text, encoding="utf-8", newline="")
-        return jsonable({"book_id": book_id, "saved": True, **edition, "profiles": available_profiles()}, root)
+        tmp_path = export_path.with_name(export_path.name + ".tmp")
+        tmp_path.write_text(new_text, encoding="utf-8", newline="")
+        tmp_path.replace(export_path)
+        return jsonable(
+            {"book_id": book_id, "saved": True, "revision": file_revision(export_path), **edition,
+             "profiles": available_profiles()},
+            root,
+        )
 
     @app.get("/api/books/{book_id}/bible/characters")
     def api_bible_characters_get(book_id: str, request: Request) -> dict[str, Any]:
@@ -1896,25 +1915,26 @@ def create_app(repo_root: Path = REPO_ROOT) -> FastAPI:
         _validate_ollama_model(plan)
         command = _build_action_command(plan, root)
         book_id, style, provider, kind = _background_job_metadata(plan)
-        if kind in LOCKED_KINDS:
-            busy = running_book_job(root, book_id)
-            if busy:
-                raise HTTPException(
-                    status_code=409,
-                    detail=(
-                        f"Fuer dieses Buch laeuft bereits ein Job ({busy.get('kind')}, "
-                        f"{busy.get('job_id')}). Erst abwarten oder stoppen."
-                    ),
-                )
-        job = dashboard_jobs.start_job(
-            command,
-            book_id=book_id,
-            style=style,
-            provider=provider,
-            kind=kind,
-            repo_root=root,
-            extra=_job_extra_metadata(plan),
-        )
+        with _JOB_START_LOCK:
+            if kind in LOCKED_KINDS:
+                busy = running_book_job(root, book_id)
+                if busy:
+                    raise HTTPException(
+                        status_code=409,
+                        detail=(
+                            f"Fuer dieses Buch laeuft bereits ein Job ({busy.get('kind')}, "
+                            f"{busy.get('job_id')}). Erst abwarten oder stoppen."
+                        ),
+                    )
+            job = dashboard_jobs.start_job(
+                command,
+                book_id=book_id,
+                style=style,
+                provider=provider,
+                kind=kind,
+                repo_root=root,
+                extra=_job_extra_metadata(plan),
+            )
         return {
             "job": jsonable(_job_detail(job, root, log_lines=20), root),
             "command": command,

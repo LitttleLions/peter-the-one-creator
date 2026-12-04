@@ -292,6 +292,35 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(los["cast_text"], "Ingenieur und Erfinder.")
         self.assertNotIn("main", by_name["Alexei Iwanowitsch Gussew"])
 
+    def test_handpflege_folgt_der_figur_ueber_den_namen_wenn_die_id_wechselt(self) -> None:
+        first = ba.merge_bible(book_id="a", style="s", analyses=self.analyses(), entries=ENTRIES)
+        for char in first["characters"]:
+            if "Los" in char["name"]:
+                char["status"], char["main"], char["cast_text"] = "approved", True, "Ingenieur."
+                char["id"] = "alte-id"
+        again = ba.merge_bible(book_id="a", style="s", analyses=self.analyses(), entries=ENTRIES, previous=first)
+        los = next(c for c in again["characters"] if "Los" in c["name"])
+        self.assertEqual((los["status"], los["main"], los["cast_text"]), ("approved", True, "Ingenieur."))
+        self.assertFalse(any(c.get("orphaned") for c in again["characters"]))
+
+    def test_verschwundene_figur_mit_freigabe_bleibt_als_verwaist_erhalten(self) -> None:
+        first = ba.merge_bible(book_id="a", style="s", analyses=self.analyses(), entries=ENTRIES)
+        first["characters"].append({
+            "id": "tuskub", "name": "Tuskub", "aliases": [], "first_chapter": "002", "role_at_intro": "Vater",
+            "status": "approved", "cast_text": "Vater der Titelfigur.",
+        })
+        again = ba.merge_bible(book_id="a", style="s", analyses=self.analyses(), entries=ENTRIES, previous=first)
+        tuskub = next(c for c in again["characters"] if c["id"] == "tuskub")
+        self.assertEqual((tuskub["orphaned"], tuskub["status"], tuskub["cast_text"]), (True, "approved", "Vater der Titelfigur."))
+        third = ba.merge_bible(book_id="a", style="s", analyses=self.analyses(), entries=ENTRIES, previous=again)
+        self.assertEqual(sum(c["id"] == "tuskub" for c in third["characters"]), 1)
+
+    def test_unbetreute_verschwundene_figur_faellt_weg(self) -> None:
+        first = ba.merge_bible(book_id="a", style="s", analyses=self.analyses(), entries=ENTRIES)
+        first["characters"].append({"id": "x", "name": "Xaver", "aliases": [], "first_chapter": "002", "role_at_intro": "", "status": "proposed"})
+        again = ba.merge_bible(book_id="a", style="s", analyses=self.analyses(), entries=ENTRIES, previous=first)
+        self.assertFalse(any(c["id"] == "x" for c in again["characters"]))
+
     def test_geaenderte_rolle_setzt_freigabe_zurueck_ablehnung_bleibt(self) -> None:
         first = ba.merge_bible(book_id="a", style="s", analyses=self.analyses(), entries=ENTRIES)
         for char in first["characters"]:
@@ -494,6 +523,35 @@ class OrchestrationTests(unittest.TestCase):
             self.assertEqual(sorted(after["chapters"]), ["001", "002"])
             self.assertEqual(len(after["characters"]), len(bible["characters"]))
             self.assertEqual([c["status"] for c in after["characters"]], ["approved"] * len(bible["characters"]))
+
+    def test_heuristik_ersetzt_nie_eine_ki_analyse_und_loescht_keine_freigaben(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            book = self.make_book(root)
+            output_root = root / "books" / "b" / "work"
+            client = FakeClient([json.dumps(payload()), json.dumps(payload())])
+            ba.analyze_book(repo_root=root, book=book, style="stil", provider="openrouter", client=client)
+            bible = ba.load_bible(output_root)
+            ba.set_character_status(bible, [], "approved", all_proposed=True)
+            bible["characters"][0]["cast_text"] = "Handpflege"
+            (output_root / "bible" / "book_bible.json").write_text(json.dumps(bible), encoding="utf-8")
+            report = ba.analyze_book(repo_root=root, book=book, style="stil", provider="none")
+            self.assertEqual(report["written"], 0)
+            after = ba.load_bible(output_root)
+            self.assertEqual(after["chapters"]["001"]["source"], "openrouter")
+            self.assertEqual(len(after["characters"]), len(bible["characters"]))
+            self.assertEqual({c["status"] for c in after["characters"]}, {"approved"})
+            self.assertEqual(after["characters"][0]["cast_text"], "Handpflege")
+
+    def test_ki_ersetzt_vorhandene_heuristik_ohne_overwrite(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            book = self.make_book(root)
+            ba.analyze_book(repo_root=root, book=book, style="stil", provider="none")
+            client = FakeClient([json.dumps(payload()), json.dumps(payload())])
+            report = ba.analyze_book(repo_root=root, book=book, style="stil", provider="openrouter", client=client)
+            self.assertEqual(report["written"], 2)
+            self.assertEqual(ba.load_bible(root / "books" / "b" / "work")["chapters"]["001"]["source"], "openrouter")
 
     def test_kaputte_kapitel_analyse_bricht_ab(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

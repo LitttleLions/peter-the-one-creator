@@ -81,6 +81,8 @@ def _character_warnings(char: dict[str, Any], bible: dict[str, Any]) -> list[str
     others = [*(bible.get("terms") or []), *(bible.get("places") or [])]
     if any(name == str(o.get("term") or o.get("name") or "").casefold() for o in others):
         warnings.append("Name steht auch als Begriff oder Ort in der Bibel")
+    if char.get("orphaned"):
+        warnings.append("Nicht mehr in der Analyse gefunden (Freigabe und Text bleiben erhalten)")
     return warnings
 
 

@@ -540,6 +540,7 @@ export type EditionModules = Record<string, EditionModuleConfig>;
 
 export type EditionSettings = {
   book_id: string;
+  revision: string;
   profile: string | null;
   modules: EditionModules;
   profiles: Record<string, EditionModules>;

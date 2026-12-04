@@ -156,7 +156,7 @@ export function getBookEdition(bookId: string): Promise<EditionSettings> {
 
 export function saveBookEdition(
   bookId: string,
-  settings: { profile: string | null; modules: EditionModules }
+  settings: { revision: string; profile: string | null; modules: EditionModules }
 ): Promise<EditionSettings> {
   return requestJson<EditionSettings>(`/api/books/${encodeURIComponent(bookId)}/edition`, {
     method: "PUT",

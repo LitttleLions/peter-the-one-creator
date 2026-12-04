@@ -834,14 +834,23 @@ class BackendApiTests(unittest.TestCase):
         self.assertFalse(body["modules"]["footnotes"]["enabled"])
         self.assertIn("klassiker-standard", body["profiles"])
 
+        stale = self.client.put(
+            "/api/books/sample/edition",
+            json={"revision": "veraltet", "profile": None, "modules": {"footnotes": {"enabled": True}}},
+        )
+        self.assertEqual(stale.status_code, 409)
+        self.assertNotIn("footnotes", export_path.read_text(encoding="utf-8"))
+
         saved = self.client.put(
             "/api/books/sample/edition",
             json={
+                "revision": body["revision"],
                 "profile": None,
                 "modules": {"footnotes": {"enabled": True, "intensity": "light"}},
             },
         )
         self.assertEqual(saved.status_code, 200)
+        self.assertNotEqual(saved.json()["revision"], body["revision"])
         self.assertTrue(saved.json()["saved"])
         self.assertTrue(saved.json()["modules"]["footnotes"]["enabled"])
         self.assertEqual(saved.json()["modules"]["footnotes"]["intensity"], "light")
@@ -856,10 +865,19 @@ class BackendApiTests(unittest.TestCase):
     def test_edition_rejects_unknown_module(self) -> None:
         response = self.client.put(
             "/api/books/sample/edition",
-            json={"profile": None, "modules": {"wetter": {"enabled": True}}},
+            json={"revision": self.client.get("/api/books/sample/edition").json()["revision"],
+                  "profile": None, "modules": {"wetter": {"enabled": True}}},
         )
         self.assertEqual(response.status_code, 400)
         self.assertIn("wetter", response.json()["detail"])
+
+    def test_edition_speichern_waehrend_job_ist_gesperrt(self) -> None:
+        revision = self.client.get("/api/books/sample/edition").json()["revision"]
+        with patch("webapp.backend.main.running_book_job", return_value={"kind": "enrich", "job_id": "j"}):
+            response = self.client.put(
+                "/api/books/sample/edition", json={"revision": revision, "profile": None, "modules": {}}
+            )
+        self.assertEqual(response.status_code, 409)
 
     def test_edition_unknown_book_404(self) -> None:
         self.assertEqual(self.client.get("/api/books/nope/edition").status_code, 404)

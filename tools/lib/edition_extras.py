@@ -18,6 +18,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import shutil
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -41,7 +42,7 @@ from lib.output_paths import book_output_root
 
 CONTEXT_VERSION = 1
 CONTEXT_STATUSES = ("proposed", "approved", "rejected")
-CONTEXT_MODEL = "google/gemini-2.5-flash-lite"
+CONTEXT_MODEL = "google/gemini-3.5-flash-lite"  # gemessen: haelt die 1100-1450 Zeichen (2.5-flash-lite: 1870)
 CONTEXT_LABELS = ("Zeitfenster", "Genauer hingeschaut", "Zum Weiterdenken")
 CONTEXT_MIN_CHARS = 1100
 CONTEXT_MAX_CHARS = 1450
@@ -436,6 +437,8 @@ def save_mottos(output_root: Path, entries: list[dict[str, Any]]) -> None:
         raise ExtrasError(f"Pro Kapitel ist nur ein Zitat möglich (doppelt: {', '.join(dupes)}).")
     path = mottos_path(output_root)
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        shutil.copy2(path, path.with_name(path.name + ".bak"))  # Handpflege (Zusatzfelder) nicht endgueltig verlieren
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text(
         yaml.safe_dump({"mottos": clean}, allow_unicode=True, sort_keys=False, width=100), encoding="utf-8"
@@ -773,7 +776,16 @@ def mottos_view(output_root: Path) -> dict[str, Any]:
 
 def update_mottos(output_root: Path, *, revision: str, entries: list[dict[str, Any]]) -> dict[str, Any]:
     review = _review()
-    review._check_revision(mottos_path(output_root), revision)
+    path = mottos_path(output_root)
+    review._check_revision(path, revision)
+    if path.exists():
+        # Eine kaputte, von Hand gepflegte Datei zeigt die Oberflaeche leer; Speichern wuerde sie ersetzen.
+        try:
+            data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        except (OSError, yaml.YAMLError) as exc:
+            raise review.ReviewError(f"{MOTTOS_FILE} ist unlesbar ({exc}). Erst die Datei reparieren, nicht überschreiben.") from exc
+        if not isinstance(data, dict) or (data and not isinstance(data.get("mottos"), list)):
+            raise review.ReviewError(f"{MOTTOS_FILE} hat nicht die erwartete Form (Liste 'mottos'). Erst die Datei reparieren.")
     try:
         save_mottos(output_root, entries)
     except ExtrasError as exc:

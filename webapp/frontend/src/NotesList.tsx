@@ -17,6 +17,7 @@ import type { FootnoteType } from "./types";
 import "./notes-list.css";
 
 const STATUS_LABEL: Record<NoteStatus, string> = { proposed: "Offen", approved: "Freigegeben", rejected: "Abgelehnt" };
+const DONE_LABEL: Record<NoteStatus, string> = { proposed: "auf offen gesetzt", approved: "freigegeben", rejected: "abgelehnt" };
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : "Unbekannter Fehler";
@@ -32,6 +33,7 @@ export function NotesList({ bookId, style, locked, onChanged }: {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [drafts, setDrafts] = useState<Record<string, NoteDraft>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [notice, setNotice] = useState("");
 
   const saveMutation = useMutation({
     mutationFn: async (items: NoteBatchItem[]) => {
@@ -41,7 +43,9 @@ export function NotesList({ bookId, style, locked, onChanged }: {
         return view.revision;
       });
     },
-    onSuccess: (result) => {
+    onSuccess: (result, items) => {
+      const status = items[0]?.change.status as NoteStatus | undefined;
+      setNotice(result.done.length > 0 && status ? `${result.done.length} Note(n) ${DONE_LABEL[status]}.` : "");
       const done = new Set(result.done);
       setSelected((current) => new Set([...current].filter((key) => !done.has(key))));
       setDrafts((current) => Object.fromEntries(Object.entries(current).filter(([key]) => !done.has(key))));
@@ -63,6 +67,7 @@ export function NotesList({ bookId, style, locked, onChanged }: {
   const visible = filterNotes(all, filter);
   const count = (status: NoteStatus) => all.filter((note) => note.status === status).length;
   const selectedVisible = visible.filter((note) => selected.has(noteKey(note)));
+  const approvable = visible.filter((note) => note.status !== "approved");
   const busy = saveMutation.isPending || locked;
 
   const patchDraft = (note: NoteListEntry, change: NoteDraft) =>
@@ -134,6 +139,10 @@ export function NotesList({ bookId, style, locked, onChanged }: {
         <button className="button secondary compact" type="button" disabled={selected.size === 0} onClick={() => setSelected(new Set())}>
           Auswahl aufheben
         </button>
+        <button className="button primary compact" type="button" disabled={busy || approvable.length === 0}
+          onClick={() => bulk(approvable, "approved")}>
+          Alle angezeigten freigeben ({approvable.length})
+        </button>
         <button className="button primary compact" type="button" disabled={busy || selectedVisible.length === 0}
           onClick={() => bulk(selectedVisible, "approved")}>
           Auswahl freigeben ({selectedVisible.length})
@@ -143,6 +152,10 @@ export function NotesList({ bookId, style, locked, onChanged }: {
           Auswahl ablehnen
         </button>
       </div>
+      <div className="hint">
+        Freigegeben {count("approved")} · Offen {count("proposed")} · Abgelehnt {count("rejected")}
+      </div>
+      {notice && <div className="success-box">{notice}</div>}
       {saveMutation.isError && <div className="error-box">{errorText(saveMutation.error)}</div>}
       {failed.length > 0 && (
         <div className="error-box">{failed.length} Note(n) konnten nicht gespeichert werden (siehe rote Meldung an der Note).</div>

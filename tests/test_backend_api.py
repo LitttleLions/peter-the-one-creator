@@ -150,6 +150,8 @@ class BackendApiTests(unittest.TestCase):
     def test_modellauswahl_kurzliste_standard_und_buchwahl(self) -> None:
         empty = self.client.get("/api/model-selection?book_id=sample").json()
         self.assertEqual((empty["shortlist"], empty["effective"]["context"]), ([], ""))
+        self.assertEqual(sorted(empty["builtin"]), ["analyze", "context", "footnotes"])
+        self.assertTrue(all("/" in model for model in empty["builtin"].values()))
         put = self.client.put("/api/model-selection", json={"shortlist": ["a/eins", "b/zwei"], "defaults": {"context": "a/eins"}})
         self.assertEqual(put.status_code, 200)
         book = self.client.put("/api/model-selection", json={"book_id": "sample", "book": {"context": "b/zwei"}}).json()

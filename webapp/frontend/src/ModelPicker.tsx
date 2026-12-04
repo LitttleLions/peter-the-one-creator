@@ -34,7 +34,7 @@ export function ModelPicker({ bookId, topic, disabled }: Props) {
     <div className="form-field">
       <span>Modell</span>
       <select aria-label="Modell" value={own} disabled={disabled || !data || save.isPending} onChange={(event) => save.mutate(event.target.value)}>
-        <option value="">{defaultId ? `Standard: ${label(defaultId)}` : "Standard des Schritts"}</option>
+        <option value="">{defaultId ? `Standard: ${label(defaultId)}` : `Eingebaut: ${data?.builtin[topic] ?? "Standard des Schritts"}`}</option>
         {(data?.shortlist ?? []).map((id) => <option key={id} value={id}>{label(id)}</option>)}
       </select>
       <div className="hint">

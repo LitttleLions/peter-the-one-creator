@@ -674,6 +674,7 @@ export type ModelSelection = {
   defaults: Record<ModelTopic, string>;
   book: Partial<Record<ModelTopic, string>>;
   effective: Record<ModelTopic, string>;
+  builtin: Record<ModelTopic, string>;
   max_shortlist: number;
 };
 

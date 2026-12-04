@@ -328,6 +328,17 @@ def _book_summary(book: dict[str, Any], repo_root: Path) -> dict[str, Any]:
 _JOB_START_LOCK = threading.Lock()
 
 
+def _builtin_models() -> dict[str, str]:
+    """Eingebaute Modelle der Schritte: gelten nur, solange weder Buchwahl noch Standard gesetzt sind."""
+    from lib import book_analysis, edition_extras, enrich_footnotes
+
+    return {
+        "analyze": book_analysis.DEFAULT_MODEL,
+        "footnotes": enrich_footnotes.DEFAULT_MODEL,
+        "context": edition_extras.CONTEXT_MODEL,
+    }
+
+
 def _ensure_book_idle(repo_root: Path, book_id: str) -> None:
     busy = running_book_job(repo_root, book_id)
     if busy:
@@ -1777,7 +1788,7 @@ def create_app(repo_root: Path = REPO_ROOT) -> FastAPI:
         root = _repo_root(request)
         if book_id:
             _load_book_or_404(root, book_id)
-        return model_selection.view(root, book_id)
+        return {**model_selection.view(root, book_id), "builtin": _builtin_models()}
 
     @app.put("/api/model-selection")
     def api_model_selection_update(payload: ModelSelectionRequest, request: Request) -> dict[str, Any]:
@@ -1785,10 +1796,11 @@ def create_app(repo_root: Path = REPO_ROOT) -> FastAPI:
         if payload.book_id:
             _load_book_or_404(root, payload.book_id)
         try:
-            return model_selection.update_selection(
+            result = model_selection.update_selection(
                 root, shortlist=payload.shortlist, defaults=payload.defaults,
                 book_id=payload.book_id, book=payload.book,
             )
+            return {**result, "builtin": _builtin_models()}
         except model_selection.SelectionError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 

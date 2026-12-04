@@ -41,7 +41,8 @@ export function ModelsPage({ bookId }: { bookId: string }) {
         <h2>Meine Auswahl ({shortlist.length} von {max})</h2>
         <p className="hint">
           Aus der langen Liste wählst du einmal eine kurze Auswahl. Pro Thema legst du einen Standard fest; in jedem Buch
-          kannst du bei Analyse, Fußnoten und Kontextseiten daraus abweichen.
+          kannst du bei Analyse, Fußnoten und Kontextseiten daraus abweichen (Edition). Übersetzen, Stiltest, Review und
+          Buch-Settings bieten ebenfalls nur diese Auswahl an. Ohne gesetzten Standard gilt das eingebaute Modell des Schritts.
         </p>
         {shortlist.length === 0 && <div className="hint">Noch nichts ausgewählt. Unten Modelle ankreuzen.</div>}
         {shortlist.length > 0 && (
@@ -63,7 +64,7 @@ export function ModelsPage({ bookId }: { bookId: string }) {
                     disabled={save.isPending}
                     onChange={(event) => save.mutate({ defaults: { [topic.key]: event.target.value } })}
                   >
-                    <option value="">Standard des Schritts</option>
+                    <option value="">Eingebaut: {data?.builtin[topic.key] ?? "Standard des Schritts"}</option>
                     {shortlist.map((id) => <option key={id} value={id}>{byId.has(id) ? modelLabel(byId.get(id)!) : id}</option>)}
                   </select>
                 </label>

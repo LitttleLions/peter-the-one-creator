@@ -69,6 +69,7 @@ import {
 import { buildReviewPayload } from "./reviewPayload";
 import { EditionWizard } from "./EditionWizard";
 import { ModelsPage } from "./ModelsPage";
+import { useSelectableModels } from "./useSelectableModels";
 import { EDITION_MODULES, FOOTNOTE_INTENSITIES, editionYamlPreview, setModuleOption, toggleModule } from "./edition";
 import type { BookSummary, BuildShelfWebsiteRequest, BuildWebpageDistRequest, ChapterRow, EditionModules, ExportJobRequest, ExtractChaptersRequest, IllustrationBatchRequest, InitBookRequest, JobDetail, LogItem, MarketingContext, MarketingJobRequest, MarketingMissingItem, NameRow, OptimizeAssetsRequest, ReviewFixRequest, ReviewJobRequest, TranslateBatchRequest, WebsiteSettings, XClipJobRequest } from "./types";
 import type { WorkspaceSettings } from "./types";
@@ -1301,7 +1302,7 @@ function TranslatePage({ book, settings }: { book?: BookSummary; settings: Works
     queryFn: () => getBookStyles(book!.id),
     enabled: Boolean(book)
   });
-  const modelsQuery = useQuery({ queryKey: ["models"], queryFn: getModels });
+  const modelsQuery = useSelectableModels([settings.translate_model]);
   const jobsQuery = useQuery({
     queryKey: ["jobs"],
     queryFn: () => getJobs(12),
@@ -1637,7 +1638,7 @@ function StyleTestPage({ book, settings }: { book?: BookSummary; settings: Works
     queryFn: () => getChapters(book!.id, settings.active_style || book!.style_mode),
     enabled: Boolean(book)
   });
-  const modelsQuery = useQuery({ queryKey: ["models"], queryFn: getModels });
+  const modelsQuery = useSelectableModels([settings.translate_model]);
   const styleTestQuery = useQuery({
     queryKey: ["style-test", book?.id, chapter, scene],
     queryFn: () => getStyleTest(book!.id, chapter, scene),
@@ -1968,7 +1969,7 @@ function ReviewPage({ book, settings }: { book?: BookSummary; settings: Workspac
     queryFn: () => getBookStyles(book!.id),
     enabled: Boolean(book)
   });
-  const modelsQuery = useQuery({ queryKey: ["models"], queryFn: getModels });
+  const modelsQuery = useSelectableModels([settings.review_model]);
   const jobsQuery = useQuery({
     queryKey: ["jobs"],
     queryFn: () => getJobs(12),
@@ -4134,7 +4135,7 @@ function SettingsPage({
     queryFn: () => getBookStyles(book!.id),
     enabled: Boolean(book)
   });
-  const modelsQuery = useQuery({ queryKey: ["models"], queryFn: getModels });
+  const modelsQuery = useSelectableModels([settings.translate_model, settings.review_model]);
   const websiteQuery = useQuery({
     queryKey: ["website", book?.id],
     queryFn: () => getBookWebsite(book!.id),

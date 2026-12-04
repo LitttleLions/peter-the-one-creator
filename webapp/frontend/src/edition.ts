@@ -10,7 +10,7 @@ export const EDITION_MODULES: EditionModuleInfo[] = [
   { id: "character_cards", label: "Figurenkarten", help: "Steckbrief je Hauptfigur (Name, Rolle, erster Auftritt, Beziehungen) hinter dem Personenverzeichnis. Hauptfiguren markierst du bei den Figuren; spoilerfrei." },
   { id: "epigraph", label: "Zeit-Zitat", help: "Zitat unter der Kapitelueberschrift (work/mottos.yaml): kuratiert aus gemeinfreier Quelle oder KI-Vorschlag, der die Zeit erklaert und erst nach Freigabe als zeittypisch gedruckt wird." },
   { id: "context_page", label: "Kontextseite", help: "Kurze Einordnung zum Kapitel (drei Absaetze, gerahmt) nach der Kapitelueberschrift; nur freigegebene Seiten." },
-  { id: "map", label: "Karte", help: "Landkarte, wenn die Handlung Orte bewegt.", implemented: false }
+  { id: "map", label: "Karte", help: "Schematische Schauplatz-Übersicht (keine Landkarte) im Anhang: Orte mit Ortswechsel in der Reihenfolge ihres ersten Auftretens." }
 ];
 
 export const FOOTNOTE_INTENSITIES: { id: "light" | "medium" | "dense"; label: string }[] = [

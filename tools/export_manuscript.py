@@ -53,6 +53,16 @@ from lib.character_cards import (
     cards_plain_rows,
     load_cards,
 )
+from lib.place_map import (
+    DEFAULT_HEADING as PLACE_HEADING,
+    PLACE_CSS_EPUB,
+    PLACE_CSS_PRINT,
+    NOTE as PLACE_NOTE,
+    load_place_map,
+    place_html,
+    place_markdown,
+    place_png,
+)
 from lib.relation_map import (
     DEFAULT_HEADING as RELATION_HEADING,
     RELATION_CSS_EPUB,
@@ -1017,6 +1027,20 @@ def relation_heading(meta: dict[str, Any]) -> str:
     return str(front_matter_config(meta).get("relation_heading") or RELATION_HEADING)
 
 
+def place_map_for_export(meta: dict[str, Any], scope: str):
+    """Schauplatz-Karte fuer den Buchexport (Anhang), sonst None (Modul aus, Kapitelexport, zu wenige Orte)."""
+    if scope != "book" or not module_enabled(meta, "map"):
+        return None
+    place_map = load_place_map(meta)
+    for warning in place_map.warnings:
+        print(f"Hinweis Schauplatz-Karte: {warning}", file=sys.stderr)
+    return place_map if place_map.shown else None
+
+
+def place_heading(meta: dict[str, Any]) -> str:
+    return str(front_matter_config(meta).get("map_heading") or PLACE_HEADING)
+
+
 def notes_heading(meta: dict[str, Any]) -> str:
     return str(front_matter_config(meta).get("notes_heading") or NOTES_HEADING)
 
@@ -1304,6 +1328,9 @@ def render_export_markdown(
         if footnotes:
             lines.extend(footnotes.definitions_markdown(chapter.chapter_id))
     if scope == "book":
+        place_map = place_map_for_export(meta, scope)
+        if place_map:
+            lines.extend(place_markdown(place_map, place_heading(meta)))
         lines.extend(appendices_markdown(book_appendices(meta, style, footnotes)))
         if markdown_path is not None:
             lines.extend(catalog_markdown(catalog_entries or [], markdown_path))
@@ -1657,6 +1684,9 @@ def render_pdf_html(
         lines.append("</section>")
 
     if scope == "book":
+        place_map = place_map_for_export(meta, scope)
+        if place_map:
+            lines.extend(place_html(place_map, place_heading(meta)))
         for item in book_appendices(meta, style, footnotes):
             lines.extend([
                 f'<section class="appendix" id="{html.escape(str(item["anchor"]))}">',
@@ -1779,7 +1809,8 @@ def write_pdf_css(path: Path) -> Path:
         ".castpage .cast-item { margin: 0 0 1.6mm 4mm; text-indent: -4mm; font-size: 0.95em; line-height: 1.3; }\n"
         ".cast-name { font-weight: bold; }\n"
         + CARDS_CSS_PRINT
-        + RELATION_CSS_PRINT +
+        + RELATION_CSS_PRINT
+        + PLACE_CSS_PRINT +
         "sup.noteref { font-size: 0.72em; line-height: 0; vertical-align: super; text-indent: 0; margin: 0 0.12em 0 0.18em; }\n"
         "sup.noteref a { color: inherit; text-decoration: none; }\n"
         ".chapter-notes { margin-top: 9mm; padding-top: 3mm; border-top: 0.5pt solid #444; text-align: left; hyphens: none; }\n"
@@ -2279,6 +2310,20 @@ def write_docx(
                 note_par.paragraph_format.first_line_indent = Inches(-0.3)
                 note_par.paragraph_format.space_after = Pt(2)
     if scope == "book":
+        place_map = place_map_for_export(meta, scope)
+        if place_map:
+            document.add_heading(place_heading(meta), 1)
+            png = place_png(place_map)
+            if png:
+                document.add_picture(io.BytesIO(png), height=Inches(5.0))
+            else:
+                print("Hinweis Schauplatz-Karte: Grafik fuer DOCX nicht erzeugbar (PyMuPDF fehlt); nur Textliste.", file=sys.stderr)
+            note_par = document.add_paragraph(PLACE_NOTE)
+            note_par.runs[0].italic = True
+            for sentence in place_map.sentences:
+                place_par = document.add_paragraph(sentence)
+                place_par.paragraph_format.space_after = Pt(2)
+            document.add_page_break()
         for item in book_appendices(meta, style, footnotes, escape=False):
             document.add_heading(str(item["title"]), 1)
             for kind, block in markdown_to_plain_blocks(str(item["text"])):
@@ -2504,7 +2549,8 @@ def write_epub_css(path: Path, extras: bool = False) -> Path:
         "  font-weight: bold;\n"
         "}\n"
         + CARDS_CSS_EPUB
-        + RELATION_CSS_EPUB +
+        + RELATION_CSS_EPUB
+        + PLACE_CSS_EPUB +
         "\n"
         ".imprintpage .imprint-title {\n"
         "  margin-bottom: 0.45em;\n"

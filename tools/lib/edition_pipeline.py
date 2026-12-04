@@ -25,6 +25,7 @@ from lib.book_analysis import (
     plan_names_sync,
 )
 from lib.cost_estimate import build_estimate, format_estimate
+from lib.place_map import build_place_map
 from lib.relation_map import build_relation_map
 from lib.edition import EditionConfigError, load_edition, read_edition_raw
 from lib.edition_extras import (
@@ -216,11 +217,6 @@ def estimate_step(
 # ---------------------------------------------------------------------------
 # Stufenzustand (aus den Dateien berechnet, ohne eigenen Speicher)
 # ---------------------------------------------------------------------------
-
-# Schaltbar in export.yaml, aber der Export wertet sie noch nicht aus (geplant fuer spaeter).
-UNIMPLEMENTED_MODULES = {
-    "map": "Karte",
-}
 
 STAGE_TITLES = {
     "profile": "Profil",
@@ -481,9 +477,11 @@ def edition_stages(*, repo_root: Path, book: dict[str, Any], style: str) -> dict
             [] if bible is not None else ["Keine Buch-Bibel vorhanden."]
         )
         warnings.extend(f"Modul „Beziehungskarte“: {w}" for w in relation_warnings)
-    for name, label in UNIMPLEMENTED_MODULES.items():
-        if modules[name]["enabled"]:
-            warnings.append(f"Modul „{label}“ ist eingeschaltet, wird vom Export aber noch nicht umgesetzt.")
+    if modules["map"]["enabled"]:
+        place_warnings = build_place_map(bible).warnings or (
+            [] if bible is not None else ["Keine Buch-Bibel vorhanden."]
+        )
+        warnings.extend(f"Modul „Schauplatz-Karte“: {w}" for w in place_warnings)
     stages.append(_stage(
         "export", 9, "todo",
         warnings[0] if warnings else "Bereit für den Export.",

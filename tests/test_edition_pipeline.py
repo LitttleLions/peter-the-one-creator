@@ -189,11 +189,11 @@ class StagesTests(PipelineTestCase):
         warnings = self.stages()["export"]["warnings"]
         self.assertEqual(len(warnings), 2)
 
-    def test_export_warnt_vor_noch_nicht_umgesetzten_modulen(self) -> None:
+    def test_export_warnt_bei_schauplatzkarte_ohne_genug_orte(self) -> None:
         self.set_edition({"map": {"enabled": True}})
         warnings = self.stages()["export"]["warnings"]
-        self.assertEqual(len(warnings), 1)
-        self.assertIn("noch nicht umgesetzt", warnings[0])
+        self.assertTrue(any("Schauplatz-Karte" in w for w in warnings))
+        self.assertFalse(any("noch nicht umgesetzt" in w for w in warnings))
 
     def test_export_warnt_bei_beziehungskarte_ohne_genug_beziehungen(self) -> None:
         self.set_edition({"relation_map": {"enabled": True}})

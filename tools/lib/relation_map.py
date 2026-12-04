@@ -392,9 +392,14 @@ def relation_svg_file(rel_map: RelationMap, fixed_size: bool = False) -> str:
 
 
 def relation_png(rel_map: RelationMap, dpi: int = 300) -> bytes | None:
-    """PNG fuer DOCX. PyMuPDF falls vorhanden, sonst None (Aufrufer laesst die Grafik weg)."""
+    """PNG fuer DOCX (siehe svg_to_png)."""
     if not rel_map.nodes:
         return None
+    return svg_to_png(relation_svg_file(rel_map, fixed_size=True), dpi)
+
+
+def svg_to_png(svg: str, dpi: int = 300) -> bytes | None:
+    """SVG (mit festen width/height) als PNG. PyMuPDF falls vorhanden, sonst None (Aufrufer laesst die Grafik weg)."""
     try:
         import pymupdf  # type: ignore[import-not-found]
     except ImportError:
@@ -403,9 +408,8 @@ def relation_png(rel_map: RelationMap, dpi: int = 300) -> bytes | None:
         except ImportError:
             return None
     try:
-        doc = pymupdf.open(stream=relation_svg_file(rel_map, fixed_size=True).encode("utf-8"), filetype="svg")
-        pix = doc[0].get_pixmap(dpi=dpi)
-        return pix.tobytes("png")
+        doc = pymupdf.open(stream=svg.encode("utf-8"), filetype="svg")
+        return doc[0].get_pixmap(dpi=dpi).tobytes("png")
     except Exception:  # noqa: BLE001 - Grafik ist optional, die Textliste bleibt
         return None
 

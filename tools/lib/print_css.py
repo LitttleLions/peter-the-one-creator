@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from lib.character_cards import CARDS_CSS_PRINT
+from lib.place_map import PLACE_CSS_PRINT
 from lib.relation_map import RELATION_CSS_PRINT
 from lib.print_spec import PrintSpec
 
@@ -185,6 +186,7 @@ def build_paperback_css(spec: PrintSpec, css_path: Path, page_count: int) -> str
         f".cast-name {{ font-weight: 600; }}\n"
         f"{CARDS_CSS_PRINT}"
         f"{RELATION_CSS_PRINT}"
+        f"{PLACE_CSS_PRINT}"
         f"sup.noteref {{ font-size: 0.72em; line-height: 0; vertical-align: super; text-indent: 0; }}\n"
         f"sup.noteref a {{ color: inherit; text-decoration: none; }}\n"
         f".chapter-notes {{\n"

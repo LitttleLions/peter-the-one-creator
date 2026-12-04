@@ -284,6 +284,36 @@ def existing_translation_versions(
     return sorted(paths, key=lambda p: version_from_translation_name(p.name))
 
 
+def translation_versions_by_chapter(output_root: Path, style: str) -> dict[str, list[Path]]:
+    """Wie `existing_translation_versions`, aber für alle Kapitel mit je einem Verzeichnisdurchlauf.
+
+    Die Einzelabfrage listet bei jedem Aufruf die ganzen Ordner; für eine Kapitelübersicht
+    mit vielen Kapiteln dauert das Sekunden.
+    """
+    styled = re.compile(rf"^(?P<cid>.+)-translation-v(\d+)-{re.escape(style)}\.md$")
+    plain = re.compile(r"^(?P<cid>.+)-translation-v(\d+)\.md$")
+    styled_paths: dict[str, list[Path]] = {}
+    plain_paths: dict[str, list[Path]] = {}
+    legacy_paths: dict[str, list[Path]] = {}
+    new_dir = assembled_dir(output_root, style)
+    if new_dir.exists():
+        for p in new_dir.iterdir():
+            if m := styled.match(p.name):
+                styled_paths.setdefault(m["cid"], []).append(p)
+            if m := plain.match(p.name):
+                plain_paths.setdefault(m["cid"], []).append(p)
+    old_dir = chapters_dir(output_root)
+    if old_dir.exists():
+        for p in old_dir.iterdir():
+            if m := styled.match(p.name):
+                legacy_paths.setdefault(m["cid"], []).append(p)
+    result: dict[str, list[Path]] = {}
+    for cid in {*styled_paths, *plain_paths, *legacy_paths}:
+        paths = styled_paths.get(cid, []) + plain_paths.get(cid, []) + legacy_paths.get(cid, [])
+        result[cid] = sorted(paths, key=lambda p: version_from_translation_name(p.name))
+    return result
+
+
 def next_translation_path(output_root: Path, chapter_id: str, style: str) -> Path:
     existing = existing_translation_versions(output_root, chapter_id, style)
     next_v = 1

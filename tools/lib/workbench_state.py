@@ -14,6 +14,7 @@ from lib.output_paths import (
     de_scene_dir,
     de_scene_path,
     existing_translation_versions,
+    translation_versions_by_chapter,
     list_source_scene_paths,
     parse_scene_number,
     source_chapter_path,
@@ -178,10 +179,11 @@ def chapter_rows(
     by_id = {ch.id: ch for ch in state.chapters} if state else {}
     output_root = book_output_root(repo_root, book)
     group_labels = chapter_group_labels(book)
+    versions_by_chapter = translation_versions_by_chapter(output_root, style)
     rows = []
     for cid in chapter_ids(book, repo_root):
         counts = scene_counts(book, cid, style, repo_root)
-        versions = existing_translation_versions(output_root, cid, style)
+        versions = versions_by_chapter.get(cid, [])
         ch = by_id.get(cid)
         rows.append({
             "Kapitel": cid,

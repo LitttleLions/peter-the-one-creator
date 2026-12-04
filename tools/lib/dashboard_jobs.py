@@ -122,14 +122,33 @@ def _run_captured(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess
     )
 
 
+def _windows_process_alive(pid: int) -> bool:
+    """Lebt der Prozess? Direkte Abfrage statt `tasklist`, das hier je Aufruf Sekunden brauchte."""
+    import ctypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.OpenProcess.restype = ctypes.c_void_p
+    kernel32.OpenProcess.argtypes = [ctypes.c_ulong, ctypes.c_int, ctypes.c_ulong]
+    kernel32.GetExitCodeProcess.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong)]
+    kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+    handle = kernel32.OpenProcess(0x1000, 0, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not handle:
+        # Zugriff verweigert heißt: der Prozess existiert, gehört aber jemand anderem.
+        return ctypes.get_last_error() == 5
+    try:
+        code = ctypes.c_ulong()
+        if not kernel32.GetExitCodeProcess(handle, ctypes.byref(code)):
+            return False
+        return code.value == 259  # STILL_ACTIVE
+    finally:
+        kernel32.CloseHandle(handle)
+
+
 def process_running(pid: int) -> bool:
     if pid <= 0:
         return False
     if os.name == "nt":
-        result = _run_captured(
-            ["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"],
-        )
-        return f'"{pid}"' in (result.stdout or "")
+        return _windows_process_alive(pid)
     try:
         os.kill(pid, 0)
     except OSError:

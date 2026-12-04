@@ -1135,9 +1135,8 @@ textarea.setting-editor {
 
 /* Edition vorbereiten: Stufenanzeige */
 .stage-card {
-  border: 1px solid hsl(var(--border));
-  border-radius: 12px;
-  background: hsl(var(--background));
+  border-radius: var(--radius-inner);
+  background: hsl(var(--surface));
 }
 
 .stage-card[data-state="skipped"],
@@ -1154,17 +1153,25 @@ textarea.setting-editor {
   text-align: left;
 }
 
+.stage-card .stage-head {
+  border-radius: var(--radius-inner);
+  background: transparent;
+}
+
+.stage-card .stage-head:hover:not(:disabled) {
+  background: hsl(var(--muted));
+}
+
 .stage-state {
+  background: hsl(var(--card));
   color: hsl(var(--muted-foreground));
-  font-size: 12px;
-  font-weight: 800;
 }
 
 .stage-summary {
   min-width: 0;
   overflow: hidden;
   color: hsl(var(--muted-foreground));
-  font-size: 13px;
+  font-size: var(--text-small);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1178,8 +1185,9 @@ textarea.setting-editor {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  border: 1px solid hsl(var(--border));
-  border-radius: 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-inner);
+  background: hsl(var(--card));
   padding: 12px;
 }
 
@@ -1200,6 +1208,18 @@ textarea.setting-editor {
 .note-context mark {
   background: hsl(var(--warning) / 0.3);
   padding: 0 2px;
+}
+
+td > input:not([type="checkbox"]):not([type="radio"]):not(.table-input),
+td > select {
+  min-width: 0;
+  height: 32px;
+  border: 1px solid hsl(var(--input));
+  border-radius: var(--radius-control);
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  padding: 0 10px;
+  font-size: var(--text-base);
 }
 
 .form-field textarea {
@@ -1223,7 +1243,8 @@ th,
 .context-bar span,
 .missing-chip,
 .job-row em,
-.command-preview > span {
+.command-preview > span,
+.stage-state {
   font-family: var(--font-label);
   font-size: var(--text-label);
   font-style: normal;
@@ -1239,7 +1260,8 @@ th,
 .top-status,
 .context-bar span,
 .missing-chip,
-.job-row em {
+.job-row em,
+.stage-state {
   border-radius: var(--radius-label);
   padding: 4px 6px;
   line-height: 1;

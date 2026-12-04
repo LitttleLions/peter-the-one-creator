@@ -132,7 +132,7 @@ Notizen: Alle 16 Regeln laut Plan in `styles.css`, keine Abweichung. Nur Build u
 
 ## D5 – Übersetzen, Stiltest, Review, Export
 
-**Status:** wartet auf Nutzer · Datum: 2026-12-04 · Commit: (Hash wird im D6-Commit nachgetragen)
+**Status:** wartet auf Nutzer · Datum: 2026-12-04 · Commit: 3cf2069
 
 - [x] D5.1 `.compare-card` Fläche
 - [x] D5.2 `.compare-card code` weiß, `--radius-item`
@@ -146,21 +146,21 @@ Notizen: D5.1–D5.4 laut Plan in `styles.css`, keine Abweichung. Nur Build und 
 
 ## D6 – Edition und Modelle
 
-**Status:** offen · Datum: – · Commit: –
+**Status:** wartet auf Nutzer · Datum: 2026-12-04 · Commit: (Hash wird im D7-Commit nachgetragen)
 
-- [ ] D6.1 `.stage-card` Fläche ohne Rand
-- [ ] D6.2 `.stage-card .stage-head` + Hover
-- [ ] D6.3 `.stage-state` Etikett weiß
-- [ ] D6.4 `.stage-summary` 12px
-- [ ] D6.5 `.stage-body` unverändert geprüft
-- [ ] D6.6 `.note-card` weiß, Status-Rand „approved“ wirkt
-- [ ] D6.7 rohe `td`-Felder gestylt (Checkbox ausgenommen)
-- [ ] D6.8 nur bei F2 = ja: `model-chip` (sonst „entfällt“)
-- [ ] D6.9 `ModelPicker.tsx` unverändert
-- [ ] D6.10 Prüfbefehle grün; `data-testid` unverändert (`git diff` auf TSX leer bzw. nur D6.8)
-- [ ] D6.11 Bericht an den Nutzer (Edition, Modelle)
+- [x] D6.1 `.stage-card` Fläche ohne Rand
+- [x] D6.2 `.stage-card .stage-head` + Hover
+- [x] D6.3 `.stage-state` Etikett weiß
+- [x] D6.4 `.stage-summary` 12px
+- [x] D6.5 `.stage-body` unverändert geprüft
+- [x] D6.6 `.note-card` weiß, Status-Rand „approved“ wirkt
+- [x] D6.7 rohe `td`-Felder gestylt (Checkbox ausgenommen)
+- [x] D6.8 entfällt (F2 offen, Kurzliste bleibt rot)
+- [x] D6.9 `ModelPicker.tsx` unverändert
+- [x] D6.10 Prüfbefehle grün; `data-testid` unverändert (`git diff` auf TSX leer bzw. nur D6.8)
+- [x] D6.11 Bericht an den Nutzer (Edition, Modelle)
 
-Notizen:
+Notizen: D6.1–D6.7 laut Plan in `styles.css`, keine Abweichung; keine TSX-Änderung für D6. Nur Build und vitest geprüft, keine Browsermessung (Nutzerwunsch). Hinweis: `.note-card` ist jetzt weiß mit transparentem Rand; die neuen Listen (Noten, Kontextseiten) liegen in einer Stufenfläche und wirken so ebenfalls.
 
 ## D7 – Bilder, Namen, Logs, Buch-Setup, Buch-Settings, Website
 

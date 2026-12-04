@@ -611,6 +611,11 @@ def merge_bible(
             record["status"] = "rejected"
         elif old.get("status") == "approved" and old.get("role_at_intro") == record["role_at_intro"]:
             record["status"] = "approved"
+        # Von Hand gesetzt (Dashboard): bleibt bei jeder neuen Analyse erhalten.
+        if old.get("main"):
+            record["main"] = True
+        if str(old.get("cast_text") or "").strip():
+            record["cast_text"] = old["cast_text"]
 
     # Orte und Figuren sind keine erklaerungsbeduerftigen Begriffe.
     taken = set(characters) | set(places)

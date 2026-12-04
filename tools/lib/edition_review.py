@@ -44,6 +44,7 @@ from lib.name_registry import load_names, write_names
 
 _SAFE_STYLE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 CONTEXT_CHARS = 500
+MAX_CAST_TEXT = 160
 
 
 class ReviewError(ValueError):
@@ -72,6 +73,8 @@ def _character_warnings(char: dict[str, Any], bible: dict[str, Any]) -> list[str
     warnings: list[str] = []
     if not str(char.get("role_at_intro") or "").strip():
         warnings.append("Kein Rollenhinweis")
+    if char.get("main") and not str(char.get("cast_text") or "").strip():
+        warnings.append("Hauptfigur ohne eigenen Text fürs Personenverzeichnis")
     if char.get("appearance") and not char.get("appearance_evidence"):
         warnings.append("Aussehen ohne Textbeleg")
     name = str(char.get("name") or "").casefold()
@@ -100,6 +103,8 @@ def characters_view(output_root: Path) -> dict[str, Any]:
             "first_chapter": char.get("first_chapter"),
             "role_at_intro": char.get("role_at_intro") or "",
             "appearance": char.get("appearance") or "",
+            "main": bool(char.get("main")),
+            "cast_text": char.get("cast_text") or "",
             "status": status,
             "warnings": _character_warnings(char, bible),
         })
@@ -112,12 +117,35 @@ def update_characters(
     revision: str,
     statuses: dict[str, str] | None = None,
     approve_rest: bool = False,
+    edits: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Setzt Status je ID; `approve_rest` gibt danach alle noch offenen frei."""
+    """Setzt Status je ID; `approve_rest` gibt danach alle noch offenen frei.
+
+    `edits` setzt je ID die Handpflege-Felder `main` (Hauptfigur) und `cast_text`
+    (Satz fuers Personenverzeichnis, leer = zurueck zum Satz vom ersten Auftreten).
+    """
     path = bible_path(output_root)
     _check_revision(path, revision)
     try:
         bible = load_bible(output_root)
+        by_id = {str(c.get("id")): c for c in bible.get("characters") or []}
+        for char_id, change in (edits or {}).items():
+            char = by_id.get(str(char_id))
+            if char is None:
+                raise ReviewError(f"Unbekannte Figur: {char_id!r}")
+            if "main" in change:
+                if change["main"]:
+                    char["main"] = True
+                else:
+                    char.pop("main", None)
+            if "cast_text" in change:
+                text = re.sub(r"\s+", " ", str(change["cast_text"] or "")).strip()
+                if len(text) > MAX_CAST_TEXT:
+                    raise ReviewError(f"Text für {char.get('name')} ist zu lang ({len(text)} Zeichen, höchstens {MAX_CAST_TEXT}).")
+                if text:
+                    char["cast_text"] = text
+                else:
+                    char.pop("cast_text", None)
         for char_id, status in (statuses or {}).items():
             set_character_status(bible, [char_id], status)
         if approve_rest:

@@ -26,6 +26,13 @@ if str(TOOLS_DIR) not in sys.path:
 
 from lib import dashboard_jobs  # noqa: E402
 from lib.book_project import book_project  # noqa: E402
+from lib.edition_extras import (  # noqa: E402
+    context_overview,
+    context_view,
+    mottos_view,
+    update_context_page,
+    update_mottos,
+)
 from lib.edition_review import (  # noqa: E402
     ConflictError,
     ReviewError,
@@ -62,6 +69,7 @@ from lib.output_paths import (  # noqa: E402
 )
 from lib.workbench_api import (  # noqa: E402
     AnalyzeBookOptions,
+    EnrichContextOptions,
     EnrichOptions,
     ExportOptions,
     IllustrationBatchOptions,
@@ -74,6 +82,7 @@ from lib.workbench_api import (  # noqa: E402
     XClipOptions,
     build_analyze_book_command,
     build_enrich_command,
+    build_enrich_context_command,
     build_assemble_chapter_command,
     build_export_command,
     build_extract_scenes_command,
@@ -215,10 +224,22 @@ class CharactersUpdateRequest(BaseModel):
     revision: str
     statuses: dict[str, str] = {}
     approve_rest: bool = False
+    edits: dict[str, dict[str, Any]] = {}
 
 
 class NamesApplyRequest(BaseModel):
     plan_hash: str
+
+
+class ContextUpdateRequest(BaseModel):
+    revision: str
+    paragraphs: list[str] | None = None
+    status: str | None = None
+
+
+class MottosUpdateRequest(BaseModel):
+    revision: str
+    entries: list[dict[str, Any]] = []
 
 
 class NotesUpdateRequest(BaseModel):
@@ -720,6 +741,7 @@ def _build_action_command(plan: ActionPlanRequest, repo_root: Path) -> list[str]
         "build_shelf_website",
         "build_webpage_dist",
         "enrich",
+        "enrich_context",
         "export",
         "extract_chapters",
         "extract_scenes",
@@ -871,6 +893,24 @@ def _build_action_command(plan: ActionPlanRequest, repo_root: Path) -> list[str]
                     book_id=_required(plan.book_id, "book_id"),
                     style=_required(plan.style, "style"),
                     provider=plan.provider or "none",
+                    model=plan.model,
+                    scope=plan.scope or ("chapter" if plan.chapter else "book"),
+                    chapter=plan.chapter,
+                    start_chapter=plan.start_chapter,
+                    end_chapter=plan.end_chapter,
+                    overwrite=plan.overwrite,
+                    dry_run=plan.dry_run,
+                    allow_paid_llm=plan.allow_paid_llm,
+                )
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if action == "enrich_context":
+        try:
+            return build_enrich_context_command(
+                EnrichContextOptions(
+                    book_id=_required(plan.book_id, "book_id"),
+                    style=_required(plan.style, "style"),
                     model=plan.model,
                     scope=plan.scope or ("chapter" if plan.chapter else "book"),
                     chapter=plan.chapter,
@@ -1044,6 +1084,13 @@ def _background_job_metadata(plan: ActionPlanRequest) -> tuple[str, str, str, st
             plan.provider or "none",
             "enrich",
         )
+    if action == "enrich_context":
+        return (
+            _required(plan.book_id, "book_id"),
+            _required(plan.style, "style"),
+            "openrouter",
+            "enrich_context",
+        )
     if action == "review_fixes":
         return (
             _required(plan.book_id, "book_id"),
@@ -1083,7 +1130,7 @@ def _background_job_metadata(plan: ActionPlanRequest) -> tuple[str, str, str, st
         status_code=400,
         detail=(
             "Als Hintergrundjob sind aktuell nur review, translate_batch, "
-            "translate_chapter, export, illustration_batch, optimize_assets, analyze_book, enrich, "
+            "translate_chapter, export, illustration_batch, optimize_assets, analyze_book, enrich, enrich_context, "
             "review_fixes, extract_chapters, init_book, build_shelf_website, "
             "build_webpage_dist und render_x_clip erlaubt."
         ),
@@ -1431,6 +1478,7 @@ def create_app(repo_root: Path = REPO_ROOT) -> FastAPI:
             revision=payload.revision,
             statuses=payload.statuses,
             approve_rest=payload.approve_rest,
+            edits=payload.edits,
         )
         return jsonable({"book_id": book_id, "saved": True, **view}, root)
 
@@ -1534,6 +1582,67 @@ def create_app(repo_root: Path = REPO_ROOT) -> FastAPI:
         except PipelineError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         return jsonable({"book_id": book_id, **result}, root)
+
+    @app.get("/api/books/{book_id}/edition/context")
+    def api_edition_context_overview(
+        book_id: str, request: Request, style: str | None = Query(default=None)
+    ) -> dict[str, Any]:
+        root = _repo_root(request)
+        book = _load_book_or_404(root, book_id)
+        chosen = style or str(book.get("style_mode") or "")
+        rows = _review_call(context_overview, book_output_root(root, book), chosen)
+        return jsonable({"book_id": book_id, "style": chosen, "chapters": rows}, root)
+
+    @app.get("/api/books/{book_id}/edition/context/{chapter}")
+    def api_edition_context_get(
+        book_id: str, chapter: str, request: Request, style: str | None = Query(default=None)
+    ) -> dict[str, Any]:
+        root = _repo_root(request)
+        book = _load_book_or_404(root, book_id)
+        chosen = style or str(book.get("style_mode") or "")
+        view = _review_call(context_view, book_output_root(root, book), chosen, chapter)
+        return jsonable({"book_id": book_id, **view}, root)
+
+    @app.put("/api/books/{book_id}/edition/context/{chapter}")
+    def api_edition_context_update(
+        book_id: str,
+        chapter: str,
+        payload: ContextUpdateRequest,
+        request: Request,
+        style: str | None = Query(default=None),
+    ) -> dict[str, Any]:
+        root = _repo_root(request)
+        book = _load_book_or_404(root, book_id)
+        _ensure_book_idle(root, book_id)
+        chosen = style or str(book.get("style_mode") or "")
+        view = _review_call(
+            update_context_page,
+            book_output_root(root, book),
+            chosen,
+            chapter,
+            revision=payload.revision,
+            paragraphs=payload.paragraphs,
+            status=payload.status,
+        )
+        return jsonable({"book_id": book_id, "saved": True, **view}, root)
+
+    @app.get("/api/books/{book_id}/edition/mottos")
+    def api_edition_mottos_get(book_id: str, request: Request) -> dict[str, Any]:
+        root = _repo_root(request)
+        book = _load_book_or_404(root, book_id)
+        return jsonable({"book_id": book_id, **_review_call(mottos_view, book_output_root(root, book))}, root)
+
+    @app.put("/api/books/{book_id}/edition/mottos")
+    def api_edition_mottos_update(
+        book_id: str, payload: MottosUpdateRequest, request: Request
+    ) -> dict[str, Any]:
+        root = _repo_root(request)
+        book = _load_book_or_404(root, book_id)
+        _ensure_book_idle(root, book_id)
+        view = _review_call(
+            update_mottos, book_output_root(root, book), revision=payload.revision, entries=payload.entries
+        )
+        return jsonable({"book_id": book_id, "saved": True, **view}, root)
 
     @app.get("/api/website/books")
     def api_website_books(

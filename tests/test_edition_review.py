@@ -46,6 +46,34 @@ class CharacterReviewTests(PipelineTestCase):
         self.assertEqual(result["counts"], {"proposed": 0, "approved": 2, "rejected": 1})
         self.assertNotEqual(result["revision"], view["revision"])
 
+    def test_hauptfigur_und_listentext_pflegen(self) -> None:
+        view = er.characters_view(self.out)
+        result = er.update_characters(
+            self.out, revision=view["revision"],
+            edits={"a": {"main": True}, "b": {"cast_text": "  Junge   Frau.  "}},
+        )
+        rows = {c["id"]: c for c in result["characters"]}
+        self.assertTrue(rows["a"]["main"])
+        self.assertIn("Hauptfigur ohne eigenen Text fürs Personenverzeichnis", rows["a"]["warnings"])
+        self.assertEqual(rows["b"]["cast_text"], "Junge Frau.")
+        self.assertFalse(rows["b"]["main"])
+        again = er.update_characters(
+            self.out, revision=result["revision"], edits={"a": {"main": False, "cast_text": ""}, "b": {"cast_text": ""}}
+        )
+        rows = {c["id"]: c for c in again["characters"]}
+        self.assertEqual((rows["a"]["main"], rows["b"]["cast_text"]), (False, ""))
+        stored = json.loads(bible_path(self.out).read_text(encoding="utf-8"))["characters"]
+        self.assertTrue(all("main" not in c and "cast_text" not in c for c in stored))
+
+    def test_listentext_validierung_schreibt_nichts(self) -> None:
+        view = er.characters_view(self.out)
+        before = bible_path(self.out).read_bytes()
+        with self.assertRaises(er.ReviewError):
+            er.update_characters(self.out, revision=view["revision"], edits={"a": {"cast_text": "x" * 200}})
+        with self.assertRaises(er.ReviewError):
+            er.update_characters(self.out, revision=view["revision"], edits={"zzz": {"main": True}})
+        self.assertEqual(bible_path(self.out).read_bytes(), before)
+
     def test_veraltete_revision_wird_abgelehnt_ohne_zu_schreiben(self) -> None:
         view = er.characters_view(self.out)
         er.update_characters(self.out, revision=view["revision"], statuses={"a": "approved"})

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { applyNamesPlan, estimateEditionStep, formatProgress, getEditionStages, getNotesChapter, isConflictError, saveBibleCharacters, saveNotesChapter, startEnrichJob, getBookEdition, getBookNames, getBookWebsite, getLog, getLogs, getWebsiteBooks, jobEventsUrl, parseSseJobPayload, planAction, saveBookEdition, saveBookSettings, saveBookWebsite, startAnalyzeBookJob, startBuildShelfWebsiteJob, startBuildWebpageDistJob, startExportJob, startReviewJob, startTranslateBatchJob } from "./api";
+import { applyNamesPlan, estimateEditionStep, getContextPage, getMottos, saveContextPage, saveMottos, startEnrichContextJob, formatProgress, getEditionStages, getNotesChapter, isConflictError, saveBibleCharacters, saveNotesChapter, startEnrichJob, getBookEdition, getBookNames, getBookWebsite, getLog, getLogs, getWebsiteBooks, jobEventsUrl, parseSseJobPayload, planAction, saveBookEdition, saveBookSettings, saveBookWebsite, startAnalyzeBookJob, startBuildShelfWebsiteJob, startBuildWebpageDistJob, startExportJob, startReviewJob, startTranslateBatchJob } from "./api";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -415,6 +415,28 @@ describe("edition wizard api", () => {
     }));
     expect(fetchMock).toHaveBeenNthCalledWith(4, "/api/books/aelita/edition/names-apply", expect.objectContaining({
       body: '{"plan_hash":"h1"}'
+    }));
+  });
+
+  it("spricht Kontextseiten, Zitate und Hauptfiguren-Edits an", async () => {
+    const fetchMock = mockOk({});
+    await getContextPage("aelita", "003", "s");
+    await saveContextPage("aelita", "003", "s", { revision: "r1", paragraphs: ["a", "b", "c"], status: "approved" });
+    await getMottos("aelita");
+    await saveMottos("aelita", { revision: "r2", entries: [] });
+    await startEnrichContextJob({ action: "enrich_context", book_id: "aelita", style: "s", scope: "chapter", chapter: "003", allow_paid_llm: true });
+    await saveBibleCharacters("aelita", { revision: "r3", edits: { aelita: { main: true, cast_text: "Titelfigur." } } });
+    expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/books/aelita/edition/context/003?style=s", expect.any(Object));
+    expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/books/aelita/edition/context/003?style=s", expect.objectContaining({
+      method: "PUT", body: expect.stringContaining('"status":"approved"')
+    }));
+    expect(fetchMock).toHaveBeenNthCalledWith(3, "/api/books/aelita/edition/mottos", expect.any(Object));
+    expect(fetchMock).toHaveBeenNthCalledWith(4, "/api/books/aelita/edition/mottos", expect.objectContaining({ method: "PUT" }));
+    expect(fetchMock).toHaveBeenNthCalledWith(5, "/api/jobs", expect.objectContaining({
+      method: "POST", body: expect.stringContaining('"action":"enrich_context"')
+    }));
+    expect(fetchMock).toHaveBeenNthCalledWith(6, "/api/books/aelita/bible/characters", expect.objectContaining({
+      body: expect.stringContaining('"cast_text":"Titelfigur."')
     }));
   });
 

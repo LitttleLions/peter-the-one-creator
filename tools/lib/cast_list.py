@@ -22,6 +22,7 @@ from lib.name_registry import load_names
 DEFAULT_HEADING = "Personenverzeichnis"
 ANCHOR = "personenverzeichnis"
 OTHER_GROUP = "Weitere Figuren"
+MAIN_GROUP = "Hauptfiguren"
 
 
 @dataclass
@@ -77,7 +78,8 @@ def _from_bible(bible: dict[str, Any]) -> CastList:
     pending = 0
     for char in bible.get("characters") or []:
         name = _clean(char.get("name"))
-        role = _clean(char.get("role_at_intro"))
+        # Von Hand gepflegter Text hat Vorrang vor dem spoilerfreien Satz zum ersten Auftreten.
+        role = _clean(char.get("cast_text")) or _clean(char.get("role_at_intro"))
         if not name:
             continue
         status = char.get("status") or "proposed"
@@ -90,7 +92,8 @@ def _from_bible(bible: dict[str, Any]) -> CastList:
             without_role.append(name)
             continue
         item = CastItem(name, _aliases(name, char.get("aliases")), role)
-        _group(grouped, _clean(char.get("group")), str(char.get("first_chapter") or ""), item)
+        group = MAIN_GROUP if char.get("main") else _clean(char.get("group"))
+        _group(grouped, group, str(char.get("first_chapter") or ""), item)
     if without_role:
         cast.warnings.append(
             "Figuren ohne Rolle im Personenverzeichnis ausgelassen: " + ", ".join(without_role)
@@ -128,7 +131,8 @@ def _from_names(entries: list[dict[str, Any]]) -> CastList:
 def _finish(cast: CastList, grouped: dict[str, list[tuple[str, CastItem]]]) -> CastList:
     named = {k: v for k, v in grouped.items() if k}
     first = lambda pairs: min((chapter or "~" for chapter, _ in pairs), default="~")  # noqa: E731
-    order = sorted(named, key=lambda key: (first(named[key]), key))
+    # Hauptfiguren stehen immer zuerst, danach die Gruppen nach erstem Auftreten.
+    order = sorted(named, key=lambda key: (key != MAIN_GROUP, first(named[key]), key))
     for key in order:
         pairs = sorted(named[key], key=lambda pair: (pair[0] or "~", pair[1].name))
         cast.groups.append(CastGroup(key, [item for _, item in pairs]))

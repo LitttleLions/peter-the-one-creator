@@ -913,7 +913,7 @@ class BackendApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
         self.assertEqual([s["id"] for s in body["stages"]][0], "profile")
-        self.assertEqual(len(body["stages"]), 7)
+        self.assertEqual(len(body["stages"]), 9)
         self.assertIsNone(body["busy"])
         self.assertEqual(self.client.get("/api/books/sample/edition/stages?style=../x").status_code, 400)
         self.assertEqual(self.client.get("/api/books/nope/edition/stages").status_code, 404)
@@ -1011,6 +1011,93 @@ class BackendApiTests(unittest.TestCase):
             reading = self.client.get("/api/books/sample/edition/notes/001")
         self.assertEqual([put_notes.status_code, put_chars.status_code, apply_names.status_code], [409, 409, 409])
         self.assertEqual(reading.status_code, 200)
+
+    CONTEXT_PARAGRAPHS = [("Absatz %d erzählt von der Zeit und ihren Dingen. " % n * 9)[:399] + "." for n in (1, 2, 3)]
+
+    def test_context_und_mottos_endpoints(self) -> None:
+        work = self._prepare_review_data()
+        from lib import edition_extras as ex
+
+        out = work
+        scenes = ex.read_scenes(out, "stil", "001")
+        ex.save_context(ex.context_path(out, "stil", "001"), ex.ContextPage(
+            chapter="001", style="stil", text_sha256=ex._scenes_digest(scenes), source="manual",
+            paragraphs=self.CONTEXT_PARAGRAPHS,
+        ))
+        overview = self.client.get("/api/books/sample/edition/context").json()
+        self.assertEqual(overview["chapters"][0]["status"], "proposed")
+        self.assertTrue(overview["chapters"][0]["valid"])
+        view = self.client.get("/api/books/sample/edition/context/001").json()
+        self.assertEqual(view["labels"][0], "Zeitfenster")
+        self.assertEqual(view["errors"], [])
+        # zu kurzer Entwurf darf gespeichert, aber nicht freigegeben werden
+        short = self.client.put(
+            "/api/books/sample/edition/context/001",
+            json={"revision": view["revision"], "paragraphs": ["a", "b", "c"]},
+        )
+        self.assertEqual(short.status_code, 200, short.text)
+        self.assertTrue(short.json()["errors"])
+        refused = self.client.put(
+            "/api/books/sample/edition/context/001",
+            json={"revision": short.json()["revision"], "status": "approved"},
+        )
+        self.assertEqual(refused.status_code, 400)
+        fixed = self.client.put(
+            "/api/books/sample/edition/context/001",
+            json={"revision": short.json()["revision"], "paragraphs": self.CONTEXT_PARAGRAPHS, "status": "approved"},
+        )
+        self.assertEqual(fixed.status_code, 200, fixed.text)
+        self.assertEqual(fixed.json()["status"], "approved")
+        self.assertTrue(fixed.json()["edited"])
+        stale = self.client.put(
+            "/api/books/sample/edition/context/001", json={"revision": view["revision"], "status": "rejected"}
+        )
+        self.assertEqual(stale.status_code, 409)
+        self.assertEqual(self.client.get("/api/books/sample/edition/context/002").status_code, 400)
+        mottos = self.client.get("/api/books/sample/edition/mottos").json()
+        self.assertEqual(mottos["entries"], [])
+        entry = {"chapter": "001", "text": "Zitat", "source": "Quelle", "year": 1900, "public_domain": "gemeinfrei"}
+        saved = self.client.put(
+            "/api/books/sample/edition/mottos", json={"revision": mottos["revision"], "entries": [entry]}
+        )
+        self.assertEqual(saved.status_code, 200, saved.text)
+        self.assertEqual(saved.json()["valid_chapters"], ["001"])
+        bad = self.client.put(
+            "/api/books/sample/edition/mottos",
+            json={"revision": saved.json()["revision"], "entries": [{**entry, "public_domain": ""}]},
+        )
+        self.assertEqual(bad.status_code, 400)
+        old = self.client.put(
+            "/api/books/sample/edition/mottos", json={"revision": mottos["revision"], "entries": []}
+        )
+        self.assertEqual(old.status_code, 409)
+
+    def test_context_estimate_und_job(self) -> None:
+        self._prepare_review_data()
+        with patch("lib.edition_extras.OpenRouterClient", side_effect=AssertionError("Netzwerk")):
+            estimate = self.client.post(
+                "/api/books/sample/edition/estimate", json={"step": "context", "style": "stil"}
+            )
+        self.assertEqual(estimate.status_code, 200, estimate.text)
+        self.assertEqual(estimate.json()["estimate"]["calls"], 1)
+        self.assertFalse((self.repo_root / "books" / "sample" / "work" / "enrichment" / "stil" / "context").exists())
+        body = {"action": "enrich_context", "book_id": "sample", "style": "stil", "scope": "chapter", "chapter": "001"}
+        unpaid = self.client.post("/api/jobs", json=body)
+        self.assertEqual(unpaid.status_code, 400)  # kostet Geld: ohne allow_paid_llm kein Lauf
+        with patch("webapp.backend.main.dashboard_jobs.start_job") as start_job:
+            start_job.return_value = {
+                "job_id": "job-ctx", "status": "running", "book_id": "sample", "style": "stil",
+                "provider": "openrouter", "kind": "enrich_context", "started_at": "2026-12-04T12:00:00",
+                "log_path": "var/dashboard-jobs/job-ctx.log",
+            }
+            ok = self.client.post("/api/jobs", json={**body, "allow_paid_llm": True})
+            self._write_job("job-run", "enrich_context", "running")
+            with patch("lib.dashboard_jobs.process_running", return_value=True):
+                busy = self.client.post("/api/jobs", json={**body, "allow_paid_llm": True})
+        self.assertEqual(ok.status_code, 200, ok.text)
+        command = start_job.call_args.args[0] if start_job.call_args.args else start_job.call_args.kwargs.get("command")
+        self.assertIn("tools/enrich_context.py", command)
+        self.assertEqual(busy.status_code, 409)
 
     def test_edition_estimate_heuristik_ist_kostenlos(self) -> None:
         response = self.client.post(

@@ -16,7 +16,12 @@ import type {
   EditionModules,
   EditionSettings,
   EditionStagesResponse,
+  EnrichContextJobRequest,
   EnrichJobRequest,
+  ContextOverviewResponse,
+  ContextPageResponse,
+  MottoEntry,
+  MottosResponse,
   GitignoreSettings,
   ExportInfoResponse,
   ExportJobRequest,
@@ -358,13 +363,56 @@ export function startEnrichJob(payload: EnrichJobRequest): Promise<JobStartRespo
   });
 }
 
+export function startEnrichContextJob(payload: EnrichContextJobRequest): Promise<JobStartResponse> {
+  return requestJson<JobStartResponse>("/api/jobs", {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
+}
+
+export function getContextOverview(bookId: string, style: string): Promise<ContextOverviewResponse> {
+  return requestJson<ContextOverviewResponse>(bookUrl(bookId, "edition/context", style));
+}
+
+export function getContextPage(bookId: string, chapter: string, style: string): Promise<ContextPageResponse> {
+  return requestJson<ContextPageResponse>(bookUrl(bookId, `edition/context/${encodeURIComponent(chapter)}`, style));
+}
+
+export function saveContextPage(
+  bookId: string,
+  chapter: string,
+  style: string,
+  payload: { revision: string; paragraphs?: string[]; status?: "proposed" | "approved" | "rejected" }
+): Promise<ContextPageResponse> {
+  return requestJson<ContextPageResponse>(bookUrl(bookId, `edition/context/${encodeURIComponent(chapter)}`, style), {
+    method: "PUT",
+    body: JSON.stringify(payload)
+  });
+}
+
+export function getMottos(bookId: string): Promise<MottosResponse> {
+  return requestJson<MottosResponse>(bookUrl(bookId, "edition/mottos"));
+}
+
+export function saveMottos(bookId: string, payload: { revision: string; entries: MottoEntry[] }): Promise<MottosResponse> {
+  return requestJson<MottosResponse>(bookUrl(bookId, "edition/mottos"), {
+    method: "PUT",
+    body: JSON.stringify(payload)
+  });
+}
+
 export function getBibleCharacters(bookId: string): Promise<BibleCharactersResponse> {
   return requestJson<BibleCharactersResponse>(bookUrl(bookId, "bible/characters"));
 }
 
 export function saveBibleCharacters(
   bookId: string,
-  payload: { revision: string; statuses?: Record<string, string>; approve_rest?: boolean }
+  payload: {
+    revision: string;
+    statuses?: Record<string, string>;
+    approve_rest?: boolean;
+    edits?: Record<string, { main?: boolean; cast_text?: string }>;
+  }
 ): Promise<BibleCharactersResponse> {
   return requestJson<BibleCharactersResponse>(bookUrl(bookId, "bible/characters"), {
     method: "PUT",

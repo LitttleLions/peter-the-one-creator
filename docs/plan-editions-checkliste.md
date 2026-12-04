@@ -106,9 +106,9 @@ Stand: 2026-12-03. Zielort im Repo: `docs/plan-editions-checkliste.md`. Der Deta
 
 | Nr. | Unterpunkt | Ergebnis / Abnahme | Status |
 |---|---|---|---|
-| 8.1 | Kuratierte `work/mottos.yaml` (Text, Quelle, Jahr, Gemeinfrei-Beleg) und Einhängen vor der Kapitelüberschrift | Nur Einträge aus der Datei | offen |
-| 8.2 | Kontextseite: Generator mit festen 3 Absätzen, Validator 1100–1450 Zeichen | Nur `approved` | offen |
-| 8.3 | Layout: Print eigene Seite, EPUB abgesetzter Block | Redaktionelle Typografie | offen |
+| 8.1 | Kuratierte `work/mottos.yaml` (Text, Quelle, Jahr, Gemeinfrei-Beleg) und Einhängen vor der Kapitelüberschrift | Nur Einträge aus der Datei | erledigt (2026-12-04) |
+| 8.2 | Kontextseite: Generator mit festen 3 Absätzen, Validator 1100–1450 Zeichen | Nur `approved` | erledigt (2026-12-04) |
+| 8.3 | Layout: Print eigene Seite, EPUB abgesetzter Block | Redaktionelle Typografie | erledigt (2026-12-04), Sichtprobe offen |
 
 ## Phase 9: Abschluss
 

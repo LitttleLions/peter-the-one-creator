@@ -54,6 +54,30 @@ class BuildCastTests(unittest.TestCase):
         self.assertEqual([g.name for g in cast.groups], ["Erdenmenschen", "Marsianer"])
         self.assertEqual([i.name for i in cast.groups[0].items], ["Mstislaw Sergejewitsch Los", "Alexei Iwanowitsch Gussew"])
 
+    def test_hauptfiguren_stehen_zuerst_mit_eigenem_text(self) -> None:
+        bible = {"characters": [dict(c) for c in BIBLE["characters"]]}
+        by_id = {c["id"]: c for c in bible["characters"]}
+        by_id["aelita"]["main"] = True
+        by_id["aelita"]["cast_text"] = "Titelfigur, Tochter Tuskubs."
+        by_id["los"]["main"] = True
+        cast = cl.build_cast(bible, [])
+        self.assertEqual([g.name for g in cast.groups], ["Hauptfiguren", "Erdenmenschen"])
+        main = cast.groups[0].items
+        self.assertEqual([i.name for i in main], ["Mstislaw Sergejewitsch Los", "Aëlita"])  # nach erstem Auftreten
+        self.assertEqual(main[1].role, "Titelfigur, Tochter Tuskubs.")
+        self.assertEqual(main[0].role, "Ingenieur und Erfinder")  # ohne Text: Satz vom ersten Auftreten
+        self.assertEqual([i.name for i in cast.groups[1].items], ["Alexei Iwanowitsch Gussew"])
+
+    def test_listentext_ersetzt_rolle_auch_bei_normalen_figuren_und_fuellt_luecke(self) -> None:
+        bible = {"characters": [dict(c) for c in BIBLE["characters"]]}
+        by_id = {c["id"]: c for c in bible["characters"]}
+        by_id["gussew"]["cast_text"] = "Ehemaliger Rotarmist."
+        by_id["stumm"]["cast_text"] = "Wortkarger Begleiter."
+        cast = cl.build_cast(bible, [])
+        names = {i.name: i.role for g in cast.groups for i in g.items}
+        self.assertEqual(names["Alexei Iwanowitsch Gussew"], "Ehemaliger Rotarmist.")
+        self.assertEqual(names["Stummer"], "Wortkarger Begleiter.")
+
     def test_figur_ohne_rolle_fehlt_und_wird_gemeldet(self) -> None:
         cast = cl.build_cast(BIBLE, [])
         names = [i.name for g in cast.groups for i in g.items]

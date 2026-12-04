@@ -84,6 +84,15 @@ Stufen: 1 Profil, 2 Analyse, 3 Figuren prüfen, 4 Namen, 5 Fußnoten, 6 Noten pr
 
 **Commit-Gate Phase 5:** Gate Phase 4 plus `test_dashboard_jobs`, `npm run test`, `npm run build`.
 
+## Phase 8 (umgesetzt am 2026-12-04): Kontextseite und Zeit-Zitat
+
+- [x] **8.1 Zeit-Zitat** (`tools/lib/edition_extras.py`): Zitate nur aus der kuratierten Datei `work/mottos.yaml` (`mottos:` Liste mit `chapter`, `text` bis 300 Zeichen, `source`, `year`, `public_domain`-Beleg). Eintrag mit Lücke oder doppeltes Kapitel wird nicht gedruckt und als Warnung gemeldet. Es gibt keinen KI-Lauf für Zitate.
+- [x] **8.2 Kontextseite**: je Kapitel `work/enrichment/<stil>/context/NNN.json` (drei Absätze Zeitfenster / Genauer hingeschaut / Zum Weiterdenken, 1100–1450 Zeichen, Validator, ein Retry mit den Fehlern). Die KI liefert Vorschläge (`proposed`); freigegeben wird nur, was den Validator besteht. Freigegebene oder bearbeitete Seiten werden nie überschrieben. CLI `tools/enrich_context.py` (--dry-run, --status, --check), Job `enrich_context` (Kostenfreigabe Pflicht), Schätzung `step: context`.
+- [x] **8.3 Layout**: nach der Kapitelüberschrift (EPUB: Pandoc teilt an der H1, davor läge der Block im Vorkapitel). Zitat zentriert kursiv; Kontextseite gerahmt, serifenlos, mit Seitenumbruch danach (PDF/Paperback per eingebettetem CSS, EPUB-CSS, DOCX mit Rahmen). Ohne Modul oder Daten bleibt der Export unverändert; Manifest-Eintrag `extras`.
+- [x] **8.4 Dashboard**: neue Stufen 7 (Kontextseiten: Kostenvorschau, Kapitelliste, Prüfseite mit Zeichenzähler, Freigabe) und 8 (Zeit-Zitate: Tabelle mit Pflichtfeldern); Export ist jetzt Stufe 9. Endpunkte `…/edition/context[/{kapitel}]`, `…/edition/mottos`.
+- [x] **Beifang (Nutzerhinweise)**: Fußnotenmarker mit Abstand (PDF/EPUB-CSS); EPUB-Notenblock steht direkt hinter dem Kapiteltext statt hinter dem Bild des nächsten Kapitels auf eigener Seite; Hauptfigur-Markierung und eigener Listentext je Figur (Bibel-Felder `main`, `cast_text`, Gruppe „Hauptfiguren“ steht im Personenverzeichnis zuerst, Handpflege übersteht neue Analysen).
+- [ ] **Offen**: Sichtprobe PDF/EPUB mit echten Kontextseiten (Aelita: noch keine erzeugt, KI-Lauf wartet auf Kostenfreigabe); Zitate für Aelita muss der Nutzer aus gemeinfreien Quellen liefern.
+
 ## Phase P: Pilot zweites Buch
 
 - [ ] **P.1** Buch wählen (E2), Gruppen und fremdsprachige Stellen prüfen.

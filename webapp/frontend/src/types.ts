@@ -563,7 +563,7 @@ export type AnalyzeBookRequest = {
 export type StageState = "done" | "todo" | "blocked" | "stale" | "skipped";
 
 export type EditionStage = {
-  id: "profile" | "analysis" | "characters" | "names" | "footnotes" | "notes_review" | "export";
+  id: "profile" | "analysis" | "characters" | "names" | "footnotes" | "notes_review" | "context" | "mottos" | "export";
   number: number;
   title: string;
   state: StageState;
@@ -586,7 +586,7 @@ export type EditionStagesResponse = {
 };
 
 export type EditionEstimateRequest = {
-  step: "analyze" | "footnotes";
+  step: "analyze" | "footnotes" | "context";
   style: string;
   provider: "none" | "openrouter";
   model?: string;
@@ -633,6 +633,72 @@ export type EnrichJobRequest = {
   allow_paid_llm?: boolean;
 };
 
+export type EnrichContextJobRequest = {
+  action: "enrich_context";
+  book_id: string;
+  style: string;
+  scope?: "book" | "chapter" | "range";
+  chapter?: string;
+  overwrite?: boolean;
+  allow_paid_llm?: boolean;
+};
+
+export type ContextStatus = "proposed" | "approved" | "rejected";
+
+export type ContextOverviewRow = {
+  chapter: string;
+  has_file: boolean;
+  status?: ContextStatus;
+  source?: string;
+  chars?: number;
+  valid?: boolean;
+  stale?: boolean;
+  problem?: string;
+};
+
+export type ContextOverviewResponse = {
+  book_id: string;
+  style: string;
+  chapters: ContextOverviewRow[];
+};
+
+export type ContextPageResponse = {
+  book_id: string;
+  chapter: string;
+  style: string;
+  revision: string;
+  status: ContextStatus;
+  source: string;
+  model: string | null;
+  edited: boolean;
+  stale: boolean;
+  labels: string[];
+  paragraphs: string[];
+  chars: number;
+  min_chars: number;
+  max_chars: number;
+  errors: string[];
+  warnings: string[];
+  chapter_start: string;
+};
+
+export type MottoEntry = {
+  chapter: string;
+  text: string;
+  source: string;
+  year: number | string;
+  public_domain: string;
+};
+
+export type MottosResponse = {
+  book_id: string;
+  revision: string;
+  entries: MottoEntry[];
+  valid_chapters: string[];
+  warnings: string[];
+  max_chars: number;
+};
+
 export type BibleCharacter = {
   id: string;
   name: string;
@@ -640,6 +706,8 @@ export type BibleCharacter = {
   first_chapter: string;
   role_at_intro: string;
   appearance: string;
+  main: boolean;
+  cast_text: string;
   status: "proposed" | "approved" | "rejected";
   warnings: string[];
 };

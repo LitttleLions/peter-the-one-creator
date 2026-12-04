@@ -45,6 +45,7 @@ from lib.book_project import find_book as find_book_project
 from lib.credits import apply_editor_credit, publisher_label
 from lib.cast_list import DEFAULT_HEADING as CAST_HEADING, cast_html, cast_markdown, cast_plain_rows, load_cast
 from lib.edition import load_edition, module_enabled
+from lib.edition_extras import CONTEXT_HEADING, ExtrasPlan, build_extras_plan, extras_css
 from lib.enrich_footnotes import (
     DEFAULT_GLOSSARY_HEADING as GLOSSARY_HEADING,
     DEFAULT_NOTES_HEADING as NOTES_HEADING,
@@ -992,6 +993,30 @@ def footnote_plan_for_export(
     return plan
 
 
+def context_heading(meta: dict[str, Any]) -> str:
+    return str(front_matter_config(meta).get("context_heading") or CONTEXT_HEADING)
+
+
+def extras_for_export(
+    meta: dict[str, Any], output_root: Path, style: str, chapters: list[ChapterExport], scope: str
+) -> ExtrasPlan | None:
+    """Kontextseiten und Zeit-Zitate vor den Kapiteln, sonst None (beide Module aus, Kapitelexport).
+
+    Der Plan ist falsch (`bool(plan)`), solange keine freigegebene Seite und kein gueltiges
+    Zitat vorliegt. Warnungen gehen auf stderr und ins Manifest; der Export bricht nie ab.
+    """
+    context = module_enabled(meta, "context_page")
+    epigraph = module_enabled(meta, "epigraph")
+    if scope != "book" or not (context or epigraph):
+        return None
+    plan = build_extras_plan(
+        output_root, style, chapters, context=context, epigraph=epigraph, heading=context_heading(meta)
+    )
+    for warning in plan.warnings:
+        print(f"Hinweis Kapitelauftakt: {warning}", file=sys.stderr)
+    return plan
+
+
 def render_front_matter_markdown(
     meta: dict[str, Any],
     title: str,
@@ -1113,6 +1138,7 @@ def render_export_markdown(
     illustrations: list[Illustration] | None = None,
     catalog_entries: list[CatalogEntry] | None = None,
     footnotes: FootnotePlan | None = None,
+    extras: ExtrasPlan | None = None,
 ) -> str:
     title = document_title(meta, scope, chapters[0] if chapters else None)
     illustrations_by_key = illustration_map(illustrations or [])
@@ -1187,6 +1213,9 @@ def render_export_markdown(
             )
         lines.append(chapter_heading_markdown_for_level(chapter, chapter_level, meta))
         lines.append("")
+        if extras:
+            # Nach der Ueberschrift: Pandoc teilt die EPUB-Dateien an der H1, davor laege der Block im Vorkapitel.
+            lines.extend(extras.markdown(chapter.chapter_id))
         scene_cfg = (display_config(meta).get("scenes") or {})
         show_scene_marker = bool(scene_cfg.get("show"))
         has_display = bool(display_config(meta))
@@ -1382,6 +1411,7 @@ def render_pdf_html(
     catalog_entries: list[CatalogEntry] | None = None,
     illustration_mode: str | None = None,
     footnotes: FootnotePlan | None = None,
+    extras: ExtrasPlan | None = None,
 ) -> str:
     title = document_title(meta, scope, chapters[0] if chapters else None)
     illustrations_by_key = illustration_map(illustrations or [])
@@ -1394,6 +1424,7 @@ def render_pdf_html(
         '  <meta charset="utf-8" />',
         f"  <title>{html.escape(title)}</title>",
         f'  <link rel="stylesheet" href="{html.escape(css_ref)}" />',
+        *(["  <style>", extras_css(), "  </style>"] if extras else []),
         "</head>",
         "<body>",
         '<main class="book">',
@@ -1527,6 +1558,8 @@ def render_pdf_html(
             if image_html:
                 lines.append(image_html)
             lines.append(heading_html)
+        if extras:
+            lines.extend(extras.html(chapter.chapter_id))
         for idx, scene in enumerate(chapter.scenes):
             scene_image = illustrations_by_key.get(
                 f"scene:{chapter.chapter_id}:{scene.number:02d}"
@@ -1685,7 +1718,7 @@ def write_pdf_css(path: Path) -> Path:
         "}\n"
         ".castpage .cast-item { margin: 0 0 1.6mm 4mm; text-indent: -4mm; font-size: 0.95em; line-height: 1.3; }\n"
         ".cast-name { font-weight: bold; }\n"
-        "sup.noteref { font-size: 0.72em; line-height: 0; vertical-align: super; text-indent: 0; }\n"
+        "sup.noteref { font-size: 0.72em; line-height: 0; vertical-align: super; text-indent: 0; margin: 0 0.12em 0 0.18em; }\n"
         "sup.noteref a { color: inherit; text-decoration: none; }\n"
         ".chapter-notes { margin-top: 9mm; padding-top: 3mm; border-top: 0.5pt solid #444; text-align: left; hyphens: none; }\n"
         ".chapter-notes-title { margin: 0 0 2mm; font-size: 0.8em; letter-spacing: 0.14em; text-transform: uppercase; text-indent: 0; color: #444; break-after: avoid; }\n"
@@ -1797,6 +1830,66 @@ def write_pdf(path: Path, html_path: Path) -> None:
     render_html_to_pdf(html_path, path)
 
 
+def add_extras_docx(document: Any, extras: ExtrasPlan, chapter_id: str) -> None:
+    """Zeit-Zitat und gerahmte Kontextseite nach der Kapitelueberschrift (DOCX)."""
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Inches, Pt
+
+    motto = extras.motto_plain(chapter_id)
+    if motto:
+        quote = document.add_paragraph()
+        quote.add_run(motto[0]).italic = True
+        quote.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        quote.paragraph_format.left_indent = Inches(0.6)
+        quote.paragraph_format.right_indent = Inches(0.6)
+        quote.paragraph_format.space_after = Pt(2)
+        source = document.add_paragraph()
+        source.add_run(motto[1]).font.size = Pt(9.5)
+        source.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        source.paragraph_format.space_after = Pt(14)
+    parts = extras.context_plain(chapter_id)
+    if not parts:
+        return
+
+    def boxed(paragraph: Any) -> None:
+        paragraph.paragraph_format.left_indent = Inches(0.3)
+        paragraph.paragraph_format.right_indent = Inches(0.3)
+        borders = OxmlElement("w:pBdr")
+        for side in ("top", "left", "bottom", "right"):
+            edge = OxmlElement(f"w:{side}")
+            edge.set(qn("w:val"), "single")
+            edge.set(qn("w:sz"), "4")
+            edge.set(qn("w:space"), "8")
+            edge.set(qn("w:color"), "777777")
+            borders.append(edge)
+        paragraph._p.get_or_add_pPr().insert_element_before(
+            borders, "w:shd", "w:tabs", "w:suppressAutoHyphens", "w:kinsoku", "w:wordWrap",
+            "w:overflowPunct", "w:topLinePunct", "w:autoSpaceDE", "w:autoSpaceDN", "w:bidi",
+            "w:adjustRightInd", "w:snapToGrid", "w:spacing", "w:ind", "w:contextualSpacing",
+            "w:mirrorIndents", "w:suppressOverlap", "w:jc", "w:textDirection", "w:textAlignment",
+            "w:textboxTightWrap", "w:outlineLvl", "w:divId", "w:cnfStyle", "w:rPr", "w:sectPr", "w:pPrChange",
+        )
+
+    title = document.add_paragraph()
+    title_run = title.add_run(extras.heading.upper())
+    title_run.bold = True
+    title_run.font.size = Pt(9.5)
+    title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    title.paragraph_format.space_after = Pt(6)
+    boxed(title)
+    for label, text in parts:
+        par = document.add_paragraph()
+        lead = par.add_run(f"{label}. ")
+        lead.bold = True
+        lead.font.size = Pt(9.5)
+        par.add_run(text).font.size = Pt(9.5)
+        par.paragraph_format.space_after = Pt(6)
+        boxed(par)
+    document.add_page_break()
+
+
 def write_docx(
     path: Path,
     chapters: list[ChapterExport],
@@ -1807,6 +1900,7 @@ def write_docx(
     cover_path: Path,
     illustrations: list[Illustration] | None = None,
     footnotes: FootnotePlan | None = None,
+    extras: ExtrasPlan | None = None,
 ) -> None:
     try:
         from docx import Document
@@ -2038,6 +2132,8 @@ def write_docx(
         chapter_cfg = (display_config(meta).get("chapters") or {})
         if chapter_cfg.get("align") == "center":
             heading.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        if extras:
+            add_extras_docx(document, extras, chapter.chapter_id)
         scene_cfg = (display_config(meta).get("scenes") or {})
         show_scene_marker = bool(scene_cfg.get("show"))
         has_display = bool(display_config(meta))
@@ -2107,7 +2203,7 @@ def write_docx(
     document.save(path)
 
 
-def write_epub_css(path: Path) -> Path:
+def write_epub_css(path: Path, extras: bool = False) -> Path:
     css = (
         "body {\n"
         '  font-family: Georgia, "Times New Roman", serif;\n'
@@ -2357,7 +2453,15 @@ def write_epub_css(path: Path) -> Path:
         "  text-indent: 0;\n"
         "  margin: 0 0 0.4em;\n"
         "}\n"
+        "\n"
+        "a.footnote-ref sup {\n"
+        "  font-size: 0.72em;\n"
+        "  line-height: 0;\n"
+        "  margin: 0 0.12em 0 0.18em;\n"
+        "}\n"
     )
+    if extras:
+        css += "\n" + extras_css()
     path.write_text(css + "\n", encoding="utf-8")
     return path
 
@@ -2394,6 +2498,7 @@ def write_epub(
     markdown_path: Path,
     cover_path: Path,
     meta: dict[str, Any],
+    extras: bool = False,
 ) -> None:
     pandoc = find_pandoc()
     if not pandoc:
@@ -2402,7 +2507,7 @@ def write_epub(
             "Bitte installieren Sie Pandoc oder setzen Sie PANDOC_PATH auf den Pfad zu pandoc.exe."
         )
     path.parent.mkdir(parents=True, exist_ok=True)
-    css_path = write_epub_css(markdown_path.parent / "epub.css")
+    css_path = write_epub_css(markdown_path.parent / "epub.css", extras=extras)
     cmd = [
         pandoc,
         str(markdown_path),
@@ -2533,6 +2638,23 @@ def remove_auto_title_heading_from_epub(
     tmp.replace(path)
 
 
+_TRAILING_IMAGE_THEN_NOTES = re.compile(
+    rb'(<div class="chapter-illustration[^"]*">(?:(?!</div>).)*</div>\s*)(</section>\s*)'
+    rb'(<section\b[^>]*epub:type="footnotes"[^>]*>.*?</section>)',
+    re.DOTALL,
+)
+
+
+def lift_notes_above_trailing_image(data: bytes) -> bytes:
+    """Setzt den Notenblock direkt hinter den Kapiteltext.
+
+    Pandoc teilt an der Ueberschrift; das Bild des NAECHSTEN Kapitels steht noch in der Datei des
+    vorigen und hat einen Seitenumbruch danach. Die Noten landeten so hinter dem Bild auf einer
+    eigenen Seite. Hier rutscht der Block (mit Trennstrich) vor dieses Bild, wie im PDF am Kapitelende.
+    """
+    return _TRAILING_IMAGE_THEN_NOTES.sub(lambda m: m.group(3) + b"\n" + m.group(1) + m.group(2), data, count=1)
+
+
 def link_epub_footnotes(path: Path, heading: str) -> int:
     """Macht den Notenblock am Kapitelende auch ohne Pop-up-Funktion des Readers lesbar.
 
@@ -2561,6 +2683,7 @@ def link_epub_footnotes(path: Path, heading: str) -> int:
             )
             if count:
                 data = block_re.sub(lambda m: m.group(1) + title, data, count=1)
+                data = lift_notes_above_trailing_image(data)
                 linked += count
         new_entries.append((info, data))
 
@@ -2929,6 +3052,12 @@ def main() -> int:
     )
     md_path = dirs["work"] / f"{base}.md"
     cover_ref = markdown_image_path(cover_path, md_path)
+    extras = extras_for_export(meta, output_root, args.style, result.chapters, args.scope)
+    if extras is not None:
+        print(
+            f"Kapitelauftakt: {len(extras.context)} Kontextseite(n), {len(extras.mottos)} Zeit-Zitat(e)"
+            + (f", Text geändert in Kapitel {', '.join(extras.stale_chapters)}" if extras.stale_chapters else "")
+        )
     md_text = render_export_markdown(
         result.chapters,
         meta,
@@ -2940,6 +3069,7 @@ def main() -> int:
         illustrations=illustrations,
         catalog_entries=catalog_entries,
         footnotes=footnotes,
+        extras=extras,
     )
     md_path.write_text(md_text, encoding="utf-8")
 
@@ -2948,12 +3078,12 @@ def main() -> int:
         docx_path = dirs["docx"] / f"{base}.docx"
         write_docx(
             docx_path, result.chapters, meta, args.style, args.scope,
-            result.partial, cover_path, illustrations, footnotes=footnotes,
+            result.partial, cover_path, illustrations, footnotes=footnotes, extras=extras,
         )
         outputs.append(docx_path)
     if args.format in ("epub", "all"):
         epub_path = dirs["epub"] / f"{base}.epub"
-        write_epub(epub_path, md_path, cover_path, meta)
+        write_epub(epub_path, md_path, cover_path, meta, extras=bool(extras))
         remove_auto_title_heading_from_epub(
             epub_path,
             document_title(meta, args.scope, result.chapters[0] if result.chapters else None),
@@ -2992,6 +3122,7 @@ def main() -> int:
             pdf_css_path,
             illustrations,
             footnotes=footnotes,
+            extras=extras,
         )
         pdf_html_path.write_text(pdf_html, encoding="utf-8")
         write_pdf(pdf_path, pdf_html_path)
@@ -3037,6 +3168,7 @@ def main() -> int:
             catalog_entries=catalog_entries,
             illustration_mode=print_spec.illustration_mode,
             footnotes=footnotes,
+            extras=extras,
         )
         report = export_paperback_interior(
             spec=print_spec,
@@ -3115,6 +3247,7 @@ def main() -> int:
         "review_gate_errors": len(gate_errors),
         "review_gate_bypassed": bool(gate_errors and args.allow_review_errors),
         "footnotes": footnotes.summary() if footnotes is not None else None,
+        "extras": extras.summary() if extras is not None else None,
         "created_at": datetime.now().isoformat(timespec="seconds"),
         "chapters": [
             {

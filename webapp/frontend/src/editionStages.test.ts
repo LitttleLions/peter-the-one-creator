@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { costConfirmText, firstActionableStage, formatUsd, noteChanges, splitAtPhrase } from "./editionStages";
+import { costConfirmText, firstActionableStage, formatUsd, noteChanges, paragraphChars, splitAtPhrase } from "./editionStages";
 import type { EditionEstimateResponse, EditionStage, FootnoteNote } from "./types";
 
 function stage(id: EditionStage["id"], number: number, state: EditionStage["state"]): EditionStage {
@@ -88,5 +88,12 @@ describe("noteChanges", () => {
   it("ignoriert Whitespace-Unterschiede und unberührte Noten", () => {
     expect(noteChanges([note()], { fn_001_01: { note: "  Wegemaß. " } })).toEqual([]);
     expect(noteChanges([note()], {})).toEqual([]);
+  });
+});
+
+describe("paragraphChars", () => {
+  it("zählt wie der Server: getrimmt, Leerraum zusammengefasst, ohne Trennung", () => {
+    expect(paragraphChars(["  ab  cd ", "e\nf"])).toBe(5 + 3);
+    expect(paragraphChars([])).toBe(0);
   });
 });

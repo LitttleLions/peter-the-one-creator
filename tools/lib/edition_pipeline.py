@@ -25,6 +25,12 @@ from lib.book_analysis import (
 )
 from lib.cost_estimate import build_estimate, format_estimate
 from lib.edition import EditionConfigError, load_edition, read_edition_raw
+from lib.edition_extras import (
+    ExtrasError,
+    context_overview,
+    enrich_context,
+    load_mottos,
+)
 from lib.enrich_footnotes import (
     EnrichError,
     _scenes_digest,
@@ -38,8 +44,8 @@ from lib.name_registry import load_names
 from lib.output_paths import book_output_root
 
 # Diese Job-Arten schreiben in Bibel, Kapitel-Caches, Anreicherung oder Exportordner.
-LOCKED_KINDS = frozenset({"analyze_book", "enrich", "export"})
-STEPS = ("analyze", "footnotes")
+LOCKED_KINDS = frozenset({"analyze_book", "enrich", "enrich_context", "export"})
+STEPS = ("analyze", "footnotes", "context")
 
 _SAFE_STYLE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 _SAFE_CHAPTER = re.compile(r"^\d{1,4}[a-z]?$")
@@ -157,6 +163,12 @@ def estimate_step(
                 input_tokens=int(report["estimated_input_tokens"]),
                 output_tokens=calls * ANALYZE_OUTPUT_TOKENS,
             )
+        elif step == "context":
+            report = enrich_context(
+                repo_root=repo_root, book=book, style=style, chapters=chapters, model=model,
+                overwrite=overwrite, dry_run=True,
+            )
+            estimate = report["estimate"]
         else:
             report = enrich_chapters(
                 repo_root=repo_root,
@@ -170,7 +182,7 @@ def estimate_step(
                 dry_run=True,
             )
             estimate = report["estimate"]
-    except (AnalysisError, EnrichError) as exc:
+    except (AnalysisError, EnrichError, ExtrasError) as exc:
         raise PipelineError(str(exc)) from exc
 
     counts: dict[str, int] = {}
@@ -198,8 +210,6 @@ def estimate_step(
 UNIMPLEMENTED_MODULES = {
     "relation_map": "Beziehungskarte",
     "character_cards": "Figurenkarten",
-    "epigraph": "Zeit-Zitat",
-    "context_page": "Kontextseite",
     "map": "Karte",
 }
 
@@ -210,6 +220,8 @@ STAGE_TITLES = {
     "names": "Namen",
     "footnotes": "Fußnoten",
     "notes_review": "Noten prüfen",
+    "context": "Kontextseiten",
+    "mottos": "Zeit-Zitate",
     "export": "Export",
 }
 
@@ -250,7 +262,7 @@ def _read_bible(output_root: Path) -> tuple[dict[str, Any] | None, str | None]:
 
 
 def edition_stages(*, repo_root: Path, book: dict[str, Any], style: str) -> dict[str, Any]:
-    """Zustand der sieben Stufen. Reines Lesen; Dateien sind die Wahrheit."""
+    """Zustand der neun Stufen. Reines Lesen; Dateien sind die Wahrheit."""
     _check_style(style)
     book_id = str(book.get("id") or "")
     output_root = book_output_root(repo_root, book)
@@ -387,8 +399,61 @@ def edition_stages(*, repo_root: Path, book: dict[str, Any], style: str) -> dict
             review_state, review_summary = "done", f"{note_counts['approved']} freigegeben, {note_counts['rejected']} abgelehnt."
         stages.append(_stage("notes_review", 6, review_state, review_summary, **note_counts))
 
-    # Stufe 7: Export (immer möglich; Warnungen statt Sperre)
+    # Stufe 7: Kontextseiten (Modul context_page)
+    context_on = bool(modules["context_page"]["enabled"])
+    context_counts = {"proposed": 0, "approved": 0, "rejected": 0}
+    if not context_on:
+        stages.append(_stage("context", 7, "skipped", "Modul „Kontextseite“ ist aus."))
+    else:
+        rows = context_overview(output_root, style)
+        have = [r for r in rows if r.get("has_file")]
+        problems_ctx = [r["problem"] for r in rows if r.get("problem")]
+        stale_ctx = [r["chapter"] for r in have if r.get("stale")]
+        invalid_ctx = [r["chapter"] for r in have if not r.get("valid") and r.get("status") != "rejected"]
+        for row in have:
+            context_counts[row["status"]] = context_counts.get(row["status"], 0) + 1
+        if problems_ctx:
+            state, summary = "blocked", problems_ctx[0]
+        elif not have:
+            state, summary = "todo", f"0 von {total} Kapiteln mit Kontextseite."
+        elif stale_ctx:
+            state, summary = "stale", f"{len(stale_ctx)} Kapitel mit geändertem Text: " + ", ".join(stale_ctx)
+        elif len(have) < total or context_counts["proposed"] or invalid_ctx:
+            state = "todo"
+            summary = (
+                f"{len(have)} von {total} Kapiteln mit Seite; {context_counts['approved']} freigegeben, "
+                f"{context_counts['proposed']} warten auf Prüfung."
+            )
+        else:
+            state = "done"
+            summary = f"{context_counts['approved']} freigegeben, {context_counts['rejected']} abgelehnt."
+        stages.append(_stage(
+            "context", 7, state, summary,
+            chapters_total=total, chapters_with_pages=len(have), stale_chapters=stale_ctx,
+            invalid_chapters=invalid_ctx, problems=problems_ctx, **context_counts,
+        ))
+
+    # Stufe 8: Zeit-Zitate (Modul epigraph; Datei work/mottos.yaml, von Hand gepflegt)
+    epigraph_on = bool(modules["epigraph"]["enabled"])
+    motto_set = load_mottos(output_root) if epigraph_on else None
+    if motto_set is None:
+        stages.append(_stage("mottos", 8, "skipped", "Modul „Zeit-Zitat“ ist aus."))
+    else:
+        valid = len(motto_set.entries)
+        if motto_set.warnings:
+            state, summary = "todo", motto_set.warnings[0]
+        elif valid == 0:
+            state, summary = "todo", "Noch kein Zitat eingetragen (nur aus gemeinfreien Quellen, mit Beleg)."
+        else:
+            state, summary = "done", f"{valid} Zitat(e) für {valid} Kapitel."
+        stages.append(_stage("mottos", 8, state, summary, valid=valid, warnings=list(motto_set.warnings)))
+
+    # Stufe 9: Export (immer möglich; Warnungen statt Sperre)
     warnings: list[str] = []
+    if context_on and context_counts["approved"] == 0:
+        warnings.append("Modul „Kontextseite“ ist aktiv, aber keine Seite ist freigegeben.")
+    if motto_set is not None and not motto_set.entries:
+        warnings.append("Modul „Zeit-Zitat“ ist aktiv, aber kein gültiges Zitat vorhanden.")
     if footnotes_on and note_counts["approved"] == 0:
         warnings.append("Modul „Fußnoten“ ist aktiv, aber keine Note ist freigegeben.")
     if modules["cast_list"]["enabled"] and by_status["approved"] == 0:
@@ -397,7 +462,7 @@ def edition_stages(*, repo_root: Path, book: dict[str, Any], style: str) -> dict
         if modules[name]["enabled"]:
             warnings.append(f"Modul „{label}“ ist eingeschaltet, wird vom Export aber noch nicht umgesetzt.")
     stages.append(_stage(
-        "export", 7, "todo",
+        "export", 9, "todo",
         warnings[0] if warnings else "Bereit für den Export.",
         warnings=warnings, approved_notes=note_counts["approved"], approved_characters=by_status["approved"],
     ))

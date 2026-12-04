@@ -6,6 +6,11 @@ import type {
   StageState
 } from "./types";
 
+/** Zeichen inklusive Leerzeichen, ohne Trennung zwischen den Absätzen (wie der Server zählt). */
+export function paragraphChars(paragraphs: string[]): number {
+  return paragraphs.reduce((total, text) => total + text.trim().replace(/\s+/g, " ").length, 0);
+}
+
 export const STAGE_STATE_LABEL: Record<StageState, string> = {
   done: "Erledigt",
   todo: "Offen",

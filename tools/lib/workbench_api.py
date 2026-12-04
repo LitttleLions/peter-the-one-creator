@@ -173,6 +173,22 @@ class EnrichOptions:
 
 
 @dataclass(frozen=True)
+class EnrichContextOptions:
+    """Kontextseiten (Editions-Modul) erzeugen; der KI-Lauf kostet Geld und braucht allow_paid_llm."""
+
+    book_id: str
+    style: str
+    model: str | None = None
+    scope: str = "book"
+    chapter: str | None = None
+    start_chapter: str | None = None
+    end_chapter: str | None = None
+    overwrite: bool = False
+    dry_run: bool = False
+    allow_paid_llm: bool = False
+
+
+@dataclass(frozen=True)
 class OptimizeAssetsOptions:
     book_id: str
     scope: str = "all"
@@ -618,6 +634,28 @@ def build_enrich_command(options: EnrichOptions) -> list[str]:
         if options.intensity not in {"light", "medium", "dense"}:
             raise ValueError(f"Unbekannte Intensitaet: {options.intensity}")
         cmd.extend(["--intensity", options.intensity])
+    if options.model:
+        cmd.extend(["--model", options.model])
+    if options.overwrite:
+        cmd.append("--overwrite")
+    if options.dry_run:
+        cmd.append("--dry-run")
+    return cmd
+
+
+def build_enrich_context_command(options: EnrichContextOptions) -> list[str]:
+    _require_paid_ok("openrouter", options.dry_run, options.allow_paid_llm)
+    cmd = [
+        "tools/enrich_context.py",
+        "--book", options.book_id,
+        "--style", _safe_style(options.style),
+    ]
+    if options.scope == "chapter":
+        cmd.extend(["--chapter", _safe_chapter(options.chapter, "chapter")])
+    elif options.scope == "range":
+        cmd.extend(["--from", _safe_chapter(options.start_chapter, "start_chapter")])
+        if options.end_chapter:
+            cmd.extend(["--to", _safe_chapter(options.end_chapter, "end_chapter")])
     if options.model:
         cmd.extend(["--model", options.model])
     if options.overwrite:

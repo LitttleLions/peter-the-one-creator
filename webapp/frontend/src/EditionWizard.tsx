@@ -5,13 +5,19 @@ import {
   applyNamesPlan,
   estimateEditionStep,
   getBibleCharacters,
+  getContextOverview,
+  getContextPage,
   getEditionStages,
+  getMottos,
   getNamesPlan,
   getNotesChapter,
   getNotesOverview,
   saveBibleCharacters,
+  saveContextPage,
+  saveMottos,
   saveNotesChapter,
   startAnalyzeBookJob,
+  startEnrichContextJob,
   startEnrichJob
 } from "./api";
 import {
@@ -19,10 +25,11 @@ import {
   costConfirmText,
   firstActionableStage,
   noteChanges,
+  paragraphChars,
   splitAtPhrase,
   type NoteDraft
 } from "./editionStages";
-import type { BibleCharacter, EditionStage, FootnoteType, StageState } from "./types";
+import type { BibleCharacter, EditionStage, FootnoteType, MottoEntry, StageState } from "./types";
 
 const STAGES_REFETCH_MS = 5_000;
 const DOT_CLASS: Record<StageState, string> = {
@@ -72,6 +79,7 @@ export function EditionWizard({ bookId, style, footnoteIntensity, jobPanel, onJo
       queryClient.invalidateQueries({ queryKey: ["bible-characters", bookId] });
       queryClient.invalidateQueries({ queryKey: ["names-plan", bookId] });
       queryClient.invalidateQueries({ queryKey: ["notes", bookId] });
+      queryClient.invalidateQueries({ queryKey: ["context", bookId] });
     }
     wasBusy.current = Boolean(busy);
   }, [busy, bookId, queryClient]);
@@ -95,7 +103,7 @@ export function EditionWizard({ bookId, style, footnoteIntensity, jobPanel, onJo
         <div>
           <h2>Edition vorbereiten</h2>
           <p>
-            Sieben Stufen von der Analyse bis zum Export. Der Stand wird aus den Dateien berechnet; KI-Läufe zeigen
+            Neun Stufen von der Analyse bis zum Export; Stufen zu ausgeschalteten Modulen sind übersprungen. Der Stand wird aus den Dateien berechnet; KI-Läufe zeigen
             vorher die Kosten, und nur freigegebene Inhalte kommen ins Buch.
           </p>
         </div>
@@ -176,6 +184,10 @@ function StageBody(props: BodyProps) {
       return stage.state === "skipped" ? <div className="hint">{stage.summary}</div> : <RunPanel {...props} step="footnotes" />;
     case "notes_review":
       return stage.state === "skipped" ? <div className="hint">{stage.summary}</div> : <NotesPanel {...props} />;
+    case "context":
+      return stage.state === "skipped" ? <div className="hint">{stage.summary}</div> : <ContextPanel {...props} />;
+    case "mottos":
+      return stage.state === "skipped" ? <div className="hint">{stage.summary}</div> : <MottosPanel {...props} />;
     case "export":
       return <ExportPanel stage={stage} bookId={props.bookId} />;
     default:
@@ -268,11 +280,13 @@ function CharactersPanel({ bookId, locked, onChanged }: BodyProps) {
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ["bible-characters", bookId], queryFn: () => getBibleCharacters(bookId) });
   const [drafts, setDrafts] = useState<Record<string, BibleCharacter["status"]>>({});
+  const [edits, setEdits] = useState<Record<string, { main?: boolean; cast_text?: string }>>({});
   const saveMutation = useMutation({
     mutationFn: (approveRest: boolean) =>
-      saveBibleCharacters(bookId, { revision: query.data!.revision, statuses: drafts, approve_rest: approveRest }),
+      saveBibleCharacters(bookId, { revision: query.data!.revision, statuses: drafts, approve_rest: approveRest, edits }),
     onSuccess: (result) => {
       setDrafts({});
+      setEdits({});
       queryClient.setQueryData(["bible-characters", bookId], result);
       onChanged();
     },
@@ -287,7 +301,9 @@ function CharactersPanel({ bookId, locked, onChanged }: BodyProps) {
   const rows = query.data.characters;
   const statusOf = (char: BibleCharacter) => drafts[char.id] ?? char.status;
   const stillOpen = rows.filter((char) => statusOf(char) === "proposed").length;
-  const dirty = Object.keys(drafts).length > 0;
+  const dirty = Object.keys(drafts).length > 0 || Object.keys(edits).length > 0;
+  const patchEdit = (id: string, change: { main?: boolean; cast_text?: string }) =>
+    setEdits((current) => ({ ...current, [id]: { ...current[id], ...change } }));
 
   function approveRest() {
     if (window.confirm(`${stillOpen} noch offene Figur(en) freigeben? Die bereits gesetzten Änderungen werden mit gespeichert.`)) {
@@ -297,11 +313,15 @@ function CharactersPanel({ bookId, locked, onChanged }: BodyProps) {
 
   return (
     <div className="stack-panel">
-      <p className="hint">Nur freigegebene Figuren erscheinen im Personenverzeichnis und in der Namensliste. Warnmarken sind Hinweise, keine Fehler.</p>
+      <p className="hint">
+        Nur freigegebene Figuren erscheinen im Personenverzeichnis und in der Namensliste. Hauptfiguren stehen dort in
+        einer eigenen Gruppe ganz oben; der Text für das Verzeichnis ersetzt den Satz vom ersten Auftreten (leer lassen =
+        Satz behalten). Warnmarken sind Hinweise, keine Fehler.
+      </p>
       <div className="table-wrap-scroll">
         <table>
           <thead>
-            <tr><th>Name</th><th>Ab Kap.</th><th>Rolle</th><th>Hinweise</th><th>Status</th></tr>
+            <tr><th>Name</th><th>Ab Kap.</th><th>Haupt&shy;figur</th><th>Text im Personenverzeichnis</th><th>Hinweise</th><th>Status</th></tr>
           </thead>
           <tbody>
             {rows.map((char) => (
@@ -311,7 +331,23 @@ function CharactersPanel({ bookId, locked, onChanged }: BodyProps) {
                   {char.aliases.length > 0 && <div className="hint">{char.aliases.join(", ")}</div>}
                 </td>
                 <td>{char.first_chapter}</td>
-                <td>{char.role_at_intro || "–"}</td>
+                <td>
+                  <input
+                    type="checkbox"
+                    aria-label={`Hauptfigur ${char.name}`}
+                    checked={edits[char.id]?.main ?? char.main}
+                    onChange={(event) => patchEdit(char.id, { main: event.target.checked })}
+                  />
+                </td>
+                <td>
+                  <input
+                    aria-label={`Text im Personenverzeichnis ${char.name}`}
+                    value={edits[char.id]?.cast_text ?? char.cast_text}
+                    placeholder={char.role_at_intro || "Kein Rollenhinweis"}
+                    maxLength={160}
+                    onChange={(event) => patchEdit(char.id, { cast_text: event.target.value })}
+                  />
+                </td>
                 <td>
                   <div className="badge-row">
                     {char.warnings.map((warning) => <span key={warning} className="issue-badge">{warning}</span>)}
@@ -577,8 +613,268 @@ function NotesChapter({ bookId, style, chapter, locked, onBack, onChanged }: {
   );
 }
 
+
 // ---------------------------------------------------------------------------
-// Stufe 7: Export
+// Stufe 7: Kontextseiten
+// ---------------------------------------------------------------------------
+
+function ContextPanel({ bookId, style, locked, onJobStarted, onChanged }: BodyProps) {
+  const [chapter, setChapter] = useState<string | null>(null);
+  const [overwrite, setOverwrite] = useState(false);
+  const [scopeChapter, setScopeChapter] = useState("");
+  const overview = useQuery({ queryKey: ["context", bookId, style], queryFn: () => getContextOverview(bookId, style) });
+  const scope = scopeChapter.trim() ? ("chapter" as const) : ("book" as const);
+  const request = { step: "context" as const, style, provider: "openrouter" as const, scope, chapter: scopeChapter.trim() || undefined, overwrite };
+  const estimateMutation = useMutation({ mutationFn: () => estimateEditionStep(bookId, request) });
+  const startMutation = useMutation({
+    mutationFn: async () => {
+      const estimate = await estimateEditionStep(bookId, request);
+      if (estimate.paid && !window.confirm(costConfirmText(estimate, "Die Erzeugung der Kontextseiten"))) {
+        return null;
+      }
+      return startEnrichContextJob({
+        action: "enrich_context", book_id: bookId, style, scope, chapter: scopeChapter.trim() || undefined,
+        overwrite, allow_paid_llm: true
+      });
+    },
+    onSuccess: (result) => {
+      if (result) {
+        onJobStarted(result.job.job_id);
+      }
+    }
+  });
+  if (chapter) {
+    return <ContextPage bookId={bookId} style={style} chapter={chapter} locked={locked} onBack={() => setChapter(null)} onChanged={onChanged} />;
+  }
+  const rows = overview.data?.chapters ?? [];
+  const STATUS_LABEL = { proposed: "Offen", approved: "Freigegeben", rejected: "Abgelehnt" } as const;
+  return (
+    <div className="stack-panel">
+      <p className="hint">
+        Je Kapitel drei Absätze (Zeitfenster, Genauer hingeschaut, Zum Weiterdenken), 1100–1450 Zeichen, gerahmt nach
+        der Kapitelüberschrift. Die KI schreibt nur Vorschläge; erst deine Freigabe bringt sie ins Buch.
+      </p>
+      <div className="form-grid">
+        <label className="form-field">
+          <span>Nur Kapitel (leer = ganzes Buch)</span>
+          <input value={scopeChapter} placeholder="z. B. 003" onChange={(event) => setScopeChapter(event.target.value)} />
+        </label>
+      </div>
+      <div className="toggle-row">
+        <label>
+          <input type="checkbox" checked={overwrite} onChange={(event) => setOverwrite(event.target.checked)} />
+          <span>Nicht freigegebene Vorschläge neu erzeugen (freigegebene und bearbeitete bleiben)</span>
+        </label>
+      </div>
+      {estimateMutation.isError && <div className="error-box">{errorText(estimateMutation.error)}</div>}
+      {startMutation.isError && <div className="error-box">{errorText(startMutation.error)}</div>}
+      {estimateMutation.data && (
+        <div className="command-preview" data-testid="estimate-result">
+          <span>Kostenvorschau (Trockenlauf: schreibt nichts, ruft keine API auf)</span>
+          <pre className="log-tail compact">{estimateMutation.data.text}</pre>
+        </div>
+      )}
+      <div className="action-row">
+        <button className="button secondary" type="button" disabled={estimateMutation.isPending} onClick={() => estimateMutation.mutate()}>
+          Kosten schätzen
+        </button>
+        <button className="button primary" type="button" disabled={locked || startMutation.isPending} onClick={() => startMutation.mutate()}>
+          Kontextseiten erzeugen
+        </button>
+      </div>
+      {overview.isLoading && <div className="table-state">Kapitel werden geladen...</div>}
+      {overview.isError && <div className="error-box">{errorText(overview.error)}</div>}
+      {rows.length > 0 && (
+        <div className="table-wrap-scroll">
+          <table>
+            <thead><tr><th>Kapitel</th><th>Status</th><th>Zeichen</th><th>Hinweis</th><th /></tr></thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.chapter}>
+                  <td>{row.chapter}</td>
+                  <td>{row.has_file && row.status ? STATUS_LABEL[row.status] : "–"}</td>
+                  <td>{row.has_file ? row.chars : "–"}</td>
+                  <td>
+                    {row.problem ? <span className="issue-badge">Datei unlesbar</span>
+                      : !row.has_file ? "Noch keine Seite"
+                      : <>
+                          {row.stale && <span className="issue-badge">Text geändert</span>}
+                          {!row.valid && row.status !== "rejected" && <span className="issue-badge">Länge/Aufbau prüfen</span>}
+                        </>}
+                  </td>
+                  <td>
+                    <button className="button secondary compact" type="button" disabled={!row.has_file || Boolean(row.problem)} onClick={() => setChapter(row.chapter)}>
+                      Prüfen
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ContextPage({ bookId, style, chapter, locked, onBack, onChanged }: {
+  bookId: string; style: string; chapter: string; locked: boolean; onBack: () => void; onChanged: () => void;
+}) {
+  const queryClient = useQueryClient();
+  const key = ["context", bookId, style, chapter];
+  const query = useQuery({ queryKey: key, queryFn: () => getContextPage(bookId, chapter, style) });
+  const [draft, setDraft] = useState<string[] | null>(null);
+  const revision = query.data?.revision;
+  useEffect(() => setDraft(null), [chapter, revision]);
+  const saveMutation = useMutation({
+    mutationFn: (status?: "proposed" | "approved" | "rejected") =>
+      saveContextPage(bookId, chapter, style, { revision: query.data!.revision, paragraphs: draft ?? undefined, status }),
+    onSuccess: (result) => {
+      queryClient.setQueryData(key, result);
+      queryClient.invalidateQueries({ queryKey: ["context", bookId, style] });
+      onChanged();
+    },
+    onError: () => queryClient.invalidateQueries({ queryKey: key })
+  });
+  if (query.isLoading) {
+    return <div className="table-state">Seite wird geladen...</div>;
+  }
+  if (query.isError || !query.data) {
+    return <div className="error-box">{errorText(query.error)}</div>;
+  }
+  const view = query.data;
+  const paragraphs = draft ?? view.paragraphs;
+  const chars = paragraphChars(paragraphs);
+  const inRange = chars >= view.min_chars && chars <= view.max_chars;
+  const STATUS_LABEL = { proposed: "Offen", approved: "Freigegeben", rejected: "Abgelehnt" } as const;
+  return (
+    <div className="stack-panel">
+      <div className="action-row">
+        <button className="button secondary compact" type="button" onClick={onBack}>← Alle Kapitel</button>
+        <strong>Kapitel {chapter}</strong>
+        <code>{view.source}{view.model ? ` · ${view.model}` : ""}</code>
+        <span className="stage-state">{STATUS_LABEL[view.status]}{view.edited ? " (bearbeitet)" : ""}</span>
+      </div>
+      {view.stale && <div className="hint">Der Kapiteltext hat sich seit dem Erzeugen geändert. Bitte prüfen, ob die Seite noch passt.</div>}
+      {view.warnings.map((warning) => <div className="hint" key={warning}>{warning}</div>)}
+      {view.chapter_start && <p className="note-context">Kapitelanfang: {view.chapter_start}…</p>}
+      {view.labels.map((label, index) => (
+        <label className="form-field" key={label}>
+          <span>{label}</span>
+          <textarea
+            rows={6}
+            value={paragraphs[index] ?? ""}
+            onChange={(event) => {
+              const next = [...paragraphs];
+              next[index] = event.target.value;
+              setDraft(next);
+            }}
+          />
+        </label>
+      ))}
+      <div className={inRange ? "hint" : "error-box"}>
+        {chars} Zeichen (verlangt: {view.min_chars}–{view.max_chars}).
+        {draft === null && view.errors.length > 0 ? ` ${view.errors[0]}` : ""}
+      </div>
+      {saveMutation.isError && <div className="error-box">{errorText(saveMutation.error)}</div>}
+      <div className="action-row">
+        <button className="button secondary" type="button" disabled={locked || draft === null || saveMutation.isPending} onClick={() => saveMutation.mutate(undefined)}>
+          Entwurf speichern
+        </button>
+        <button className="button primary" type="button" disabled={locked || !inRange || saveMutation.isPending} onClick={() => saveMutation.mutate("approved")}>
+          {draft === null ? "Freigeben" : "Speichern und freigeben"}
+        </button>
+        <button className="button secondary" type="button" disabled={locked || saveMutation.isPending} onClick={() => saveMutation.mutate("rejected")}>
+          Ablehnen
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Stufe 8: Zeit-Zitate (work/mottos.yaml, von Hand gepflegt)
+// ---------------------------------------------------------------------------
+
+const EMPTY_MOTTO: MottoEntry = { chapter: "", text: "", source: "", year: "", public_domain: "" };
+
+function MottosPanel({ bookId, locked, onChanged }: BodyProps) {
+  const queryClient = useQueryClient();
+  const query = useQuery({ queryKey: ["mottos", bookId], queryFn: () => getMottos(bookId) });
+  const [draft, setDraft] = useState<MottoEntry[] | null>(null);
+  const revision = query.data?.revision;
+  useEffect(() => setDraft(null), [revision]);
+  const saveMutation = useMutation({
+    mutationFn: () =>
+      saveMottos(bookId, {
+        revision: query.data!.revision,
+        entries: (draft ?? []).map((entry) => ({ ...entry, year: Number(entry.year) }))
+      }),
+    onSuccess: (result) => {
+      queryClient.setQueryData(["mottos", bookId], result);
+      onChanged();
+    },
+    onError: () => queryClient.invalidateQueries({ queryKey: ["mottos", bookId] })
+  });
+  if (query.isLoading) {
+    return <div className="table-state">Zitate werden geladen...</div>;
+  }
+  if (query.isError || !query.data) {
+    return <div className="error-box">{errorText(query.error)}</div>;
+  }
+  const entries = draft ?? query.data.entries;
+  const patch = (index: number, change: Partial<MottoEntry>) =>
+    setDraft(entries.map((entry, i) => (i === index ? { ...entry, ...change } : entry)));
+  return (
+    <div className="stack-panel">
+      <p className="hint">
+        Das Zitat steht unter der Kapitelüberschrift. Es kommt nur aus dieser Liste, nie aus der KI: je Kapitel höchstens
+        eines, mit Quelle, Jahr und Beleg, dass es gemeinfrei ist. Einträge mit Lücken werden nicht gedruckt.
+      </p>
+      {query.data.warnings.map((warning) => <div className="hint" key={warning}>{warning}</div>)}
+      {entries.map((entry, index) => (
+        <div className="note-card" key={index}>
+          <div className="form-grid">
+            <label className="form-field"><span>Kapitel</span>
+              <input value={entry.chapter} placeholder="003" onChange={(event) => patch(index, { chapter: event.target.value })} />
+            </label>
+            <label className="form-field"><span>Jahr</span>
+              <input value={String(entry.year)} inputMode="numeric" onChange={(event) => patch(index, { year: event.target.value })} />
+            </label>
+            <label className="form-field"><span>Quelle</span>
+              <input value={entry.source} placeholder="Autor, Werk" onChange={(event) => patch(index, { source: event.target.value })} />
+            </label>
+            <label className="form-field"><span>Beleg Gemeinfreiheit</span>
+              <input value={entry.public_domain} placeholder="z. B. Autor † 1910" onChange={(event) => patch(index, { public_domain: event.target.value })} />
+            </label>
+          </div>
+          <label className="form-field">
+            <span>Zitat ({entry.text.length}/{query.data.max_chars})</span>
+            <textarea rows={2} value={entry.text} onChange={(event) => patch(index, { text: event.target.value })} />
+          </label>
+          <div className="action-row">
+            <button className="button secondary compact" type="button" onClick={() => setDraft(entries.filter((_, i) => i !== index))}>
+              Entfernen
+            </button>
+          </div>
+        </div>
+      ))}
+      {entries.length === 0 && <div className="table-state">Noch kein Zitat eingetragen.</div>}
+      {saveMutation.isError && <div className="error-box">{errorText(saveMutation.error)}</div>}
+      <div className="action-row">
+        <button className="button secondary" type="button" onClick={() => setDraft([...entries, { ...EMPTY_MOTTO }])}>
+          Zitat hinzufügen
+        </button>
+        <button className="button primary" type="button" disabled={locked || draft === null || saveMutation.isPending} onClick={() => saveMutation.mutate()}>
+          Speichern
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Stufe 9: Export
 // ---------------------------------------------------------------------------
 
 function ExportPanel({ stage, bookId }: { stage: EditionStage; bookId: string }) {

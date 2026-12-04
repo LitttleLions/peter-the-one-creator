@@ -331,3 +331,23 @@ class EpubTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LiftNotesTests(unittest.TestCase):
+    PAGE = (
+        b'<section id="k1"><p>Text.</p>\n<div class="chapter-illustration page-break-after">\n'
+        b'<p><img src="a.jpg" /></p>\n</div>\n</section>\n'
+        b'<section id="footnotes" class="footnotes" epub:type="footnotes">\n<hr /><aside id="fn1"><p>Note</p></aside>\n</section>\n'
+    )
+
+    def test_noten_vor_das_bild_des_naechsten_kapitels(self) -> None:
+        out = export.lift_notes_above_trailing_image(self.PAGE)
+        self.assertLess(out.index(b'id="footnotes"'), out.index(b"chapter-illustration"))
+        self.assertLess(out.index(b"Text."), out.index(b'id="footnotes"'))
+        self.assertTrue(out.rstrip().endswith(b"</section>"))
+        self.assertEqual(out.count(b"</section>"), 2)
+        self.assertEqual(export.lift_notes_above_trailing_image(out), out)  # idempotent
+
+    def test_ohne_bild_unveraendert(self) -> None:
+        page = b'<section id="k1"><p>Text.</p></section>\n<section class="footnotes" epub:type="footnotes"><hr /></section>\n'
+        self.assertEqual(export.lift_notes_above_trailing_image(page), page)

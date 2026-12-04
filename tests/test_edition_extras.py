@@ -1,0 +1,319 @@
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "tools"))
+
+from lib import edition_extras as ex  # noqa: E402
+from lib import enrich_footnotes as ef  # noqa: E402
+from lib.output_paths import book_output_root  # noqa: E402
+from lib.workbench_state import book_by_id  # noqa: E402
+
+SCENE = "Los stand am Tor.\n\nEr sah drei Werst weit zur Insel.\n\nNoch eine Werst bis Moskau."
+
+
+def para(n: int, length: int = 420) -> str:
+    base = f"Absatz {n} erzählt von der Zeit und ihren Dingen. "
+    return (base * (length // len(base) + 1))[: length - 1] + "."
+
+
+GOOD = [para(1, 400), para(2, 400), para(3, 400)]
+
+
+class FakeClient:
+    def __init__(self, *replies: str) -> None:
+        self.replies = list(replies)
+        self.calls: list[dict] = []
+        self.last_usage = {"prompt_tokens": 100, "completion_tokens": 50}
+
+    def chat(self, **kwargs):
+        self.calls.append(kwargs)
+        return self.replies.pop(0)
+
+
+def reply(paragraphs: list[str]) -> str:
+    return json.dumps({"paragraphs": paragraphs}, ensure_ascii=False)
+
+
+class ExtrasTestCase(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        book_root = self.root / "books" / "sample"
+        book_root.mkdir(parents=True)
+        (book_root / "book.yaml").write_text(yaml.safe_dump({
+            "id": "sample", "title": "Sample", "author": "A", "source_path": "source/s.rtf",
+            "source_lang": "ru", "target_lang": "de", "style_mode": "stil",
+        }), encoding="utf-8")
+        (book_root / "names.yaml").write_text("entries: []\n", encoding="utf-8")
+        for chapter in ("001", "002"):
+            scene_dir = book_root / "work" / "scenes" / "de" / "stil" / chapter
+            scene_dir.mkdir(parents=True)
+            (scene_dir / "scene-01.md").write_text(SCENE, encoding="utf-8")
+        (self.root / "config").mkdir(exist_ok=True)
+        self.book = book_by_id("sample", self.root)
+        self.out = book_output_root(self.root, self.book)
+
+    def chapters(self, ids=("001", "002")):
+        return [
+            SimpleNamespace(chapter_id=cid, scenes=[SimpleNamespace(number=1, text=SCENE)]) for cid in ids
+        ]
+
+    def write_page(self, chapter: str, status: str = "approved", paragraphs=None, sha=None, **kw) -> None:
+        scenes = ef.read_scenes(self.out, "stil", chapter)
+        page = ex.ContextPage(
+            chapter=chapter, style="stil", text_sha256=sha or ef._scenes_digest(scenes), source="manual",
+            paragraphs=paragraphs or list(GOOD), status=status, **kw,
+        )
+        ex.save_context(ex.context_path(self.out, "stil", chapter), page)
+
+    def write_mottos(self, items) -> None:
+        ex.mottos_path(self.out).write_text(yaml.safe_dump({"mottos": items}, allow_unicode=True), encoding="utf-8")
+
+
+def motto(**over) -> dict:
+    base = {"chapter": "001", "text": "Die Welt ist alles, was der Fall ist.", "source": "Wittgenstein", "year": 1921,
+            "public_domain": "Autor † 1951, Werk gemeinfrei"}
+    base.update(over)
+    return base
+
+
+class ValidatorTests(unittest.TestCase):
+    def test_gueltig(self) -> None:
+        self.assertEqual(ex.validate_context(GOOD), [])
+
+    def test_anzahl_laenge_und_umbruch(self) -> None:
+        self.assertIn("genau 3", ex.validate_context(GOOD[:2])[0])
+        self.assertTrue(any("Zu kurz" in e for e in ex.validate_context([para(1, 200)] * 3)))
+        self.assertTrue(any("Zu lang" in e for e in ex.validate_context([para(1, 600)] * 3)))
+        self.assertTrue(any("zu kurz" in e for e in ex.validate_context([para(1, 100), para(2, 700), para(3, 500)])))
+        self.assertTrue(any("Zeilenumbruch" in e for e in ex.validate_context(["a\nb" + "x" * 400, GOOD[1], GOOD[2]])))
+
+    def test_grenzen_inklusive(self) -> None:
+        self.assertEqual(ex.validate_context([para(1, 367), para(2, 367), para(3, 366)]), [])  # 1100
+        self.assertEqual(ex.validate_context([para(1, 484), para(2, 483), para(3, 483)]), [])  # 1450
+        self.assertTrue(ex.validate_context([para(1, 484), para(2, 483), para(3, 484)]))  # 1451
+
+
+class LlmTests(ExtrasTestCase):
+    def test_erster_versuch_gueltig(self) -> None:
+        client = FakeClient(reply(GOOD))
+        page = ex.build_llm_context(chapter_id="001", style="stil", chapter_text="Text", text_sha="x",
+                                    model=None, client=client)
+        self.assertEqual(page.status, "proposed")
+        self.assertEqual(page.model, ex.CONTEXT_MODEL)
+        self.assertEqual(page.warnings, [])
+        self.assertEqual(len(client.calls), 1)
+        self.assertEqual(page.usage["prompt_tokens"], 100)
+
+    def test_retry_mit_fehlern(self) -> None:
+        client = FakeClient(reply([para(1, 100)] * 3), reply(GOOD))
+        page = ex.build_llm_context(chapter_id="001", style="stil", chapter_text="Text", text_sha="x",
+                                    model="m", client=client)
+        self.assertEqual(len(client.calls), 2)
+        self.assertIn("Zu kurz", client.calls[1]["user"])
+        self.assertEqual(page.paragraphs, GOOD)
+        self.assertEqual(page.usage["prompt_tokens"], 200)
+
+    def test_bleibender_verstoss_wird_mit_warnung_gespeichert(self) -> None:
+        bad = [para(1, 600)] * 3
+        client = FakeClient(reply(bad), reply(bad))
+        page = ex.build_llm_context(chapter_id="001", style="stil", chapter_text="T", text_sha="x",
+                                    model="m", client=client)
+        self.assertTrue(page.warnings)
+        with self.assertRaises(ex.ExtrasError):
+            ex.set_context_status(page, "approved")
+
+    def test_kein_json_zweimal_ist_fehler(self) -> None:
+        client = FakeClient("kein json", "auch nicht")
+        with self.assertRaises(ef.EnrichError):
+            ex.build_llm_context(chapter_id="001", style="stil", chapter_text="T", text_sha="x",
+                                 model="m", client=client)
+
+
+class EnrichContextTests(ExtrasTestCase):
+    def test_dry_run_ruft_nichts_auf_und_schaetzt(self) -> None:
+        client = FakeClient()
+        result = ex.enrich_context(repo_root=self.root, book=self.book, style="stil", chapters=["001", "002"],
+                                   dry_run=True, client=client)
+        self.assertEqual(client.calls, [])
+        self.assertEqual(result["estimate"]["calls"], 2)
+        self.assertEqual(result["written"], 0)
+        self.assertFalse(ex.context_path(self.out, "stil", "001").exists())
+
+    def test_schreibt_cache_und_schuetzt(self) -> None:
+        client = FakeClient(reply(GOOD))
+        result = ex.enrich_context(repo_root=self.root, book=self.book, style="stil", chapters=["001"], client=client)
+        self.assertEqual(result["written"], 1)
+        page = ex.load_context(ex.context_path(self.out, "stil", "001"))
+        self.assertEqual(page.status, "proposed")
+        again = ex.enrich_context(repo_root=self.root, book=self.book, style="stil", chapters=["001"], client=client)
+        self.assertEqual(again["chapters"][0]["action"], "cache")
+        # freigegeben: auch overwrite ersetzt nicht
+        ex.set_context_status(page, "approved")
+        ex.save_context(ex.context_path(self.out, "stil", "001"), page)
+        prot = ex.enrich_context(repo_root=self.root, book=self.book, style="stil", chapters=["001"],
+                                 overwrite=True, client=client)
+        self.assertEqual(prot["chapters"][0]["action"], "geschuetzt")
+        self.assertEqual(len(client.calls), 1)
+
+    def test_overwrite_ersetzt_unfreigegebene(self) -> None:
+        self.write_page("001", status="proposed")
+        client = FakeClient(reply([para(7, 400), para(8, 400), para(9, 400)]))
+        ex.enrich_context(repo_root=self.root, book=self.book, style="stil", chapters=["001"],
+                          overwrite=True, client=client)
+        page = ex.load_context(ex.context_path(self.out, "stil", "001"))
+        self.assertTrue(page.paragraphs[0].startswith("Absatz 7"))
+
+    def test_kapitel_ohne_text(self) -> None:
+        result = ex.enrich_context(repo_root=self.root, book=self.book, style="stil", chapters=["099"], dry_run=True)
+        self.assertEqual(result["chapters"][0]["action"], "ohne-text")
+
+    def test_unlesbare_datei_ist_fehler(self) -> None:
+        path = ex.context_path(self.out, "stil", "001")
+        path.parent.mkdir(parents=True)
+        path.write_text("{kaputt", encoding="utf-8")
+        with self.assertRaises(ex.ExtrasError):
+            ex.enrich_context(repo_root=self.root, book=self.book, style="stil", chapters=["001"], dry_run=True)
+
+
+class MottoTests(ExtrasTestCase):
+    def test_gueltiger_eintrag(self) -> None:
+        self.write_mottos([motto()])
+        loaded = ex.load_mottos(self.out)
+        self.assertEqual(loaded.warnings, [])
+        self.assertEqual(loaded.entries["001"]["year"], 1921)
+
+    def test_unvollstaendige_eintraege_werden_nicht_gedruckt(self) -> None:
+        self.write_mottos([
+            motto(public_domain=""), motto(chapter="002", source=""), motto(chapter="003", year="gestern"),
+            motto(chapter="004", text="x" * 301), motto(chapter="../1"),
+        ])
+        loaded = ex.load_mottos(self.out)
+        self.assertEqual(loaded.entries, {})
+        self.assertEqual(len(loaded.warnings), 5)
+        self.assertIn("Gemeinfreiheit", loaded.warnings[0])
+
+    def test_doppelt_und_kaputte_datei(self) -> None:
+        self.write_mottos([motto(), motto(text="anderes")])
+        loaded = ex.load_mottos(self.out)
+        self.assertEqual(loaded.entries["001"]["text"], "Die Welt ist alles, was der Fall ist.")
+        self.assertIn("übersprungen", loaded.warnings[0])
+        ex.mottos_path(self.out).write_text("mottos: [\n", encoding="utf-8")
+        self.assertIn("unlesbar", ex.load_mottos(self.out).warnings[0])
+        ex.mottos_path(self.out).write_text("foo: 1\n", encoding="utf-8")
+        self.assertIn("Liste", ex.load_mottos(self.out).warnings[0])
+
+    def test_fehlende_datei_ist_leer(self) -> None:
+        loaded = ex.load_mottos(self.out)
+        self.assertEqual((loaded.entries, loaded.warnings), ({}, []))
+
+    def test_speichern_prueft_alles(self) -> None:
+        ex.save_mottos(self.out, [motto(), motto(chapter="002")])
+        self.assertEqual(sorted(ex.load_mottos(self.out).entries), ["001", "002"])
+        with self.assertRaises(ex.ExtrasError):
+            ex.save_mottos(self.out, [motto(public_domain="")])
+        with self.assertRaises(ex.ExtrasError):
+            ex.save_mottos(self.out, [motto(), motto()])
+        self.assertEqual(sorted(ex.load_mottos(self.out).entries), ["001", "002"])  # unveraendert
+
+
+class PlanTests(ExtrasTestCase):
+    def plan(self, **kw):
+        opts = {"context": True, "epigraph": True}
+        opts.update(kw)
+        return ex.build_extras_plan(self.out, "stil", self.chapters(), **opts)
+
+    def test_nur_freigegebene_seiten(self) -> None:
+        self.write_page("001", status="approved")
+        self.write_page("002", status="proposed")
+        plan = self.plan()
+        self.assertEqual(list(plan.context), ["001"])
+        self.assertTrue(plan)
+        self.assertEqual(plan.summary()["context_pages"], 1)
+
+    def test_leer_ohne_daten_und_module_aus(self) -> None:
+        self.write_page("001")
+        self.write_mottos([motto()])
+        self.assertFalse(self.plan(context=False, epigraph=False))
+        self.assertTrue(self.plan(epigraph=False, context=True))
+        plan = self.plan(context=False, epigraph=True)
+        self.assertEqual((list(plan.context), list(plan.mottos)), ([], ["001"]))
+
+    def test_veraltet_warnt_aber_bleibt(self) -> None:
+        self.write_page("001", sha="alt")
+        plan = self.plan()
+        self.assertIn("001", plan.context)
+        self.assertEqual(plan.stale_chapters, ["001"])
+        self.assertTrue(plan.warnings)
+
+    def test_freigegebene_ungueltige_seite_wird_nicht_gedruckt(self) -> None:
+        self.write_page("001", paragraphs=[para(1, 100)] * 3)
+        plan = self.plan()
+        self.assertEqual(plan.context, {})
+        self.assertIn("ungültig", plan.warnings[0])
+
+    def test_unlesbare_datei_warnt_statt_abzubrechen(self) -> None:
+        path = ex.context_path(self.out, "stil", "001")
+        path.parent.mkdir(parents=True)
+        path.write_text("{kaputt", encoding="utf-8")
+        plan = self.plan()
+        self.assertIn("Keine Kontextseite", plan.warnings[0])
+
+    def test_zitat_fuer_kapitel_ausserhalb_des_exports_entfaellt(self) -> None:
+        self.write_mottos([motto(chapter="009")])
+        self.assertEqual(self.plan().mottos, {})
+
+    def test_render_markdown_html_plain(self) -> None:
+        self.write_page("001")
+        self.write_mottos([motto(text="Zitat mit *Stern* & <b>")])
+        plan = self.plan()
+        md = "\n".join(plan.markdown("001"))
+        self.assertIn("::: {.epigraph}", md)
+        self.assertIn("{.epigraph-source}", md)
+        self.assertIn("\\*Stern\\*", md)
+        self.assertIn("[Im Spiegel der Zeit]{.context-title}", md)
+        self.assertIn("**Zeitfenster.**", md)
+        self.assertEqual(plan.markdown("002"), [])
+        out = "\n".join(plan.html("001"))
+        self.assertIn('<aside class="context-page">', out)
+        self.assertIn("&lt;b&gt;", out)
+        self.assertNotIn("<b>", out)
+        self.assertIn("— Wittgenstein, 1921", out)
+        self.assertEqual(plan.motto_plain("001")[1], "— Wittgenstein, 1921")
+        self.assertEqual(plan.context_plain("001")[1][0], "Genauer hingeschaut")
+        self.assertIsNone(plan.context_plain("002"))
+        self.assertTrue(plan.has_opener("001"))
+        self.assertFalse(plan.has_opener("002"))
+
+
+class StatusTests(ExtrasTestCase):
+    def test_freigabe_nur_wenn_gueltig(self) -> None:
+        page = ex.ContextPage(chapter="001", style="stil", text_sha256="x", source="manual", paragraphs=GOOD)
+        ex.set_context_status(page, "approved")
+        self.assertEqual(page.status, "approved")
+        ex.set_context_status(page, "rejected")
+        page.paragraphs = [para(1, 100)] * 3
+        with self.assertRaises(ex.ExtrasError):
+            ex.set_context_status(page, "approved")
+        with self.assertRaises(ex.ExtrasError):
+            ex.set_context_status(page, "egal")
+
+    def test_check(self) -> None:
+        self.write_page("001", sha="alt")
+        self.write_page("002", paragraphs=[para(1, 100)] * 3, status="proposed")
+        problems = ex.check_extras(self.out, "stil", ["001", "002"])
+        self.assertEqual(len(problems), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

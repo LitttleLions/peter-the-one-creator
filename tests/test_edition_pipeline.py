@@ -190,10 +190,42 @@ class StagesTests(PipelineTestCase):
         self.assertEqual(len(warnings), 2)
 
     def test_export_warnt_vor_noch_nicht_umgesetzten_modulen(self) -> None:
-        self.set_edition({"context_page": {"enabled": True}, "epigraph": {"enabled": True}})
+        self.set_edition({"relation_map": {"enabled": True}, "map": {"enabled": True}})
         warnings = self.stages()["export"]["warnings"]
         self.assertEqual(len(warnings), 2)
         self.assertIn("noch nicht umgesetzt", warnings[0])
+
+    def test_kontextseiten_und_zitate_stufen(self) -> None:
+        from lib import edition_extras as ex
+
+        stages = self.stages()
+        self.assertEqual((stages["context"]["state"], stages["mottos"]["state"]), ("skipped", "skipped"))
+        self.set_edition({"context_page": {"enabled": True}, "epigraph": {"enabled": True}})
+        stages = self.stages()
+        self.assertEqual(stages["context"]["state"], "todo")
+        self.assertEqual(stages["mottos"]["state"], "todo")
+        self.assertEqual(len(stages["export"]["warnings"]), 2)
+        para = ("Satz über die Zeit und ihre Dinge. " * 12)[:399] + "."
+        for chapter in ("001", "002"):
+            scenes = ef.read_scenes(self.out, "stil", chapter)
+            ex.save_context(ex.context_path(self.out, "stil", chapter), ex.ContextPage(
+                chapter=chapter, style="stil", text_sha256=ef._scenes_digest(scenes), source="manual",
+                paragraphs=[para] * 3, status="approved" if chapter == "001" else "proposed",
+            ))
+        stages = self.stages()
+        self.assertEqual(stages["context"]["state"], "todo")  # 002 wartet auf Prüfung
+        self.assertEqual((stages["context"]["approved"], stages["context"]["proposed"]), (1, 1))
+        page = ex.load_context(ex.context_path(self.out, "stil", "002"))
+        page.status = "rejected"
+        ex.save_context(ex.context_path(self.out, "stil", "002"), page)
+        self.assertEqual(self.stages()["context"]["state"], "done")
+        page.text_sha256 = "alt"
+        ex.save_context(ex.context_path(self.out, "stil", "002"), page)
+        self.assertEqual(self.stages()["context"]["state"], "stale")
+        ex.save_mottos(self.out, [{"chapter": "001", "text": "Z", "source": "Q", "year": 1900, "public_domain": "gemeinfrei"}])
+        stages = self.stages()
+        self.assertEqual(stages["mottos"]["state"], "done")
+        self.assertEqual(stages["export"]["warnings"], [])
 
     def test_notenzusammenfassung_nennt_kapitel_und_gesamtzahl(self) -> None:
         self.set_edition({"footnotes": {"enabled": True}})

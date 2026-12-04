@@ -278,6 +278,20 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(by_name["Mstislaw Sergejewitsch Los"], "approved")
         self.assertEqual(by_name["Alexei Iwanowitsch Gussew"], "rejected")
 
+    def test_hauptfigur_und_listentext_bleiben_bei_neuer_analyse_erhalten(self) -> None:
+        first = ba.merge_bible(book_id="a", style="s", analyses=self.analyses(), entries=ENTRIES)
+        for char in first["characters"]:
+            if "Los" in char["name"]:
+                char["main"] = True
+                char["cast_text"] = "Ingenieur und Erfinder."
+                char["role_at_intro"] = "Alte Rolle"  # Freigabe entfällt, Handpflege nicht
+        again = ba.merge_bible(book_id="a", style="s", analyses=self.analyses(), entries=ENTRIES, previous=first)
+        by_name = {c["name"]: c for c in again["characters"]}
+        los = by_name["Mstislaw Sergejewitsch Los"]
+        self.assertTrue(los["main"])
+        self.assertEqual(los["cast_text"], "Ingenieur und Erfinder.")
+        self.assertNotIn("main", by_name["Alexei Iwanowitsch Gussew"])
+
     def test_geaenderte_rolle_setzt_freigabe_zurueck_ablehnung_bleibt(self) -> None:
         first = ba.merge_bible(book_id="a", style="s", analyses=self.analyses(), entries=ENTRIES)
         for char in first["characters"]:

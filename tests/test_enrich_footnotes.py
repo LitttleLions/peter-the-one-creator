@@ -5,6 +5,7 @@ import sys
 import tempfile
 import types
 import unittest
+import unittest.mock
 from pathlib import Path
 
 
@@ -241,7 +242,7 @@ def chapter(cid: str, *scenes: str):
 
 class PlanTests(unittest.TestCase):
     def write(self, root: Path, cid: str, footnotes: list[dict], style="s") -> None:
-        folder = root / "work" / "enrichment" / style
+        folder = root / "enrichment" / style
         folder.mkdir(parents=True, exist_ok=True)
         enr = ef.EnrichmentFile(chapter=cid, style=style, text_sha256="x", source="openrouter", footnotes=footnotes)
         (folder / f"{cid}.json").write_text(json.dumps(enr.to_dict()), encoding="utf-8")
@@ -377,6 +378,172 @@ class PlanTests(unittest.TestCase):
         self.assertIn("Papyrossa[^fn_003_01]", text)
         self.assertIn("Werst[^fn_003_02]", text)
         self.assertEqual([n["number"] for n in plan.applied], [1, 2])
+
+
+class HardeningTests(unittest.TestCase):
+    def test_teilwort_ist_keine_phrase(self) -> None:
+        valid, errors = ef.validate_footnotes(
+            [item(scene=1, paragraph=1, phrase="Wer", note="Nein.")], {1: ["Noch eine Werst bis Moskau."]}, cap=5
+        )
+        self.assertEqual(valid, [])
+        self.assertTrue(any("nicht im Absatz" in e for e in errors))
+
+    def test_ganzes_wort_mit_satzzeichen_gilt(self) -> None:
+        valid, _ = ef.validate_footnotes(
+            [item(scene=1, paragraph=1, phrase="Werst")], {1: ["Eine Werst, dann noch eine."]}, cap=5
+        )
+        self.assertEqual(len(valid), 1)
+
+    def test_einfuegen_trifft_nur_das_ganze_wort(self) -> None:
+        plan = ef.FootnotePlan(applied=[{**item(scene=1, paragraph=1, phrase="Wer"), "id": "fn_1_01", "chapter": "1", "number": 1}])
+        self.assertEqual(plan.apply_markdown("1", 1, "Werst ist nicht Wer da."), "Werst ist nicht Wer[^fn_1_01] da.")
+
+    def test_kapitelschluessel_numerisch(self) -> None:
+        self.assertLess(ef.chapter_key("9"), ef.chapter_key("10"))
+        self.assertLess(ef.chapter_key("003"), ef.chapter_key("003a"))
+
+    def test_kaputte_datei_ist_fehler_nicht_leer(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "003.json"
+            path.write_text("{kaputt", encoding="utf-8")
+            with self.assertRaises(ef.EnrichError):
+                ef.load_enrichment(path)
+            self.assertIsNone(ef.load_enrichment(Path(tmp) / "fehlt.json"))
+
+    def test_plan_meldet_kaputte_datei_als_warnung(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "enrichment" / "s"
+            folder.mkdir(parents=True)
+            (folder / "003.json").write_text("{kaputt", encoding="utf-8")
+            plan = ef.build_footnote_plan(Path(tmp), "s", [chapter("003", SCENE1)])
+        self.assertEqual(plan.applied, [])
+        self.assertTrue(any("003" in w and "unlesbar" in w for w in plan.warnings))
+
+    def test_schreiben_ist_atomar_ohne_tmp_rest(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "x" / "003.json"
+            ef.write_json_atomic(path, {"a": 1})
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), {"a": 1})
+            self.assertEqual([p.name for p in path.parent.iterdir()], ["003.json"])
+
+    def test_markdown_wird_im_notentext_maskiert(self) -> None:
+        plan = ef.FootnotePlan(applied=[{**item(), "id": "fn_3_01", "chapter": "3", "number": 1, "note": "a < b * c [x] & $5"}])
+        self.assertEqual(plan.definitions_markdown("3")[0], r"[^fn_3_01]: a \< b \* c \[x\] \& \$5")
+
+    def test_geschuetzte_noten_ueberleben_neuerzeugung(self) -> None:
+        old_items = ef.number_footnotes("003", [
+            item(note="Von Hand geschrieben."),
+            item(paragraph=3, phrase="Papyrossa", note="Zigarette.", type_="culture"),
+        ])
+        old_items[0]["status"] = "approved"
+        old_items[0]["edited"] = True
+        old_items[1]["status"] = "proposed"
+        old = ef.EnrichmentFile(chapter="003", style="s", text_sha256="x", source="heuristic", footnotes=old_items)
+        fresh = ef.EnrichmentFile(
+            chapter="003", style="s", text_sha256="y", source="openrouter",
+            footnotes=ef.number_footnotes("003", [item(note="KI-Text zu Werst."), item(scene=1, paragraph=1, phrase="Tor", note="Eingang.", type_="culture")]),
+        )
+        ef.preserve_protected(fresh, old, SCENES, cap=5)
+        by_phrase = {n["phrase"]: n for n in fresh.footnotes}
+        self.assertEqual(by_phrase["Werst"]["note"], "Von Hand geschrieben.")
+        self.assertEqual(by_phrase["Werst"]["status"], "approved")
+        self.assertTrue(by_phrase["Werst"]["edited"])
+        self.assertIn("Tor", by_phrase)
+        self.assertNotIn("Papyrossa", by_phrase)  # nur vorgeschlagen, nicht geschuetzt
+        self.assertEqual([n["id"] for n in fresh.footnotes], ["fn_003_01", "fn_003_02"])
+
+    def test_geschuetzte_note_mit_ungueltiger_phrase_entfaellt(self) -> None:
+        old_items = ef.number_footnotes("003", [item(note="Alt.")])
+        old_items[0]["status"] = "approved"
+        old = ef.EnrichmentFile(chapter="003", style="s", text_sha256="x", source="openrouter", footnotes=old_items)
+        fresh = ef.EnrichmentFile(chapter="003", style="s", text_sha256="y", source="openrouter", footnotes=[])
+        ef.preserve_protected(fresh, old, {1: ["Hier steht nichts."]}, cap=5)
+        self.assertEqual(fresh.footnotes, [])
+
+    def test_obergrenze_gilt_fuer_neue_vorschlaege_nicht_fuer_geschuetzte(self) -> None:
+        old_items = ef.number_footnotes("003", [item(note="Geschützt.")])
+        old_items[0]["status"] = "approved"
+        old = ef.EnrichmentFile(chapter="003", style="s", text_sha256="x", source="openrouter", footnotes=old_items)
+        fresh = ef.EnrichmentFile(
+            chapter="003", style="s", text_sha256="y", source="openrouter",
+            footnotes=ef.number_footnotes("003", [item(scene=1, paragraph=1, phrase="Tor", note="Eingang.", type_="culture")]),
+        )
+        ef.preserve_protected(fresh, old, SCENES, cap=1)
+        self.assertEqual([n["phrase"] for n in fresh.footnotes], ["Werst"])
+
+
+class RunTests(unittest.TestCase):
+    """enrich_chapters mit Fake-Client in einem Wegwerf-Buch."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.book = {"id": "demo"}
+        import lib.enrich_footnotes as module
+
+        self.module = module
+        self.output_root = self.root / "work"
+        patches = [
+            unittest.mock.patch.object(module, "book_output_root", lambda repo, book: self.output_root),
+            unittest.mock.patch.object(module, "read_scenes", lambda out, style, cid: dict(SCENES_BY_CHAPTER.get(cid, {}))),
+        ]
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def run_chapters(self, chapters, client=None, **kwargs):
+        return self.module.enrich_chapters(
+            repo_root=self.root, book=self.book, style="s", chapters=chapters,
+            provider=kwargs.pop("provider", "openrouter"), client=client, **kwargs,
+        )
+
+    def reply(self, *items: dict) -> str:
+        return json.dumps({"footnotes": list(items)})
+
+    def test_cache_und_wiederaufnahme(self) -> None:
+        client = FakeClient([self.reply(item(scene=1, paragraph=2)), self.reply(item(scene=1, paragraph=1, phrase="Moskau", note="Hauptstadt.", type_="history"))])
+        first = self.run_chapters(["003"], client)
+        self.assertEqual(first["written"], 1)
+        again = self.run_chapters(["003", "004"], client)
+        self.assertEqual([r["action"] for r in again["chapters"]], ["cache", "openrouter"])
+        self.assertEqual(len(client.calls), 2)
+
+    def test_dry_run_schreibt_und_fragt_nichts(self) -> None:
+        client = FakeClient([])
+        report = self.run_chapters(["003"], client, dry_run=True)
+        self.assertEqual(report["written"], 0)
+        self.assertEqual(client.calls, [])
+        self.assertFalse(self.module.enrichment_path(self.output_root, "s", "003").exists())
+
+    def test_overwrite_behaelt_freigegebene_note(self) -> None:
+        client = FakeClient([self.reply(item(scene=1, paragraph=2, note="Erste Fassung."))])
+        self.run_chapters(["003"], client)
+        path = self.module.enrichment_path(self.output_root, "s", "003")
+        enrichment = self.module.load_enrichment(path)
+        self.module.set_footnote_status(enrichment, ["fn_003_01"], "approved")
+        self.module.save_enrichment(path, enrichment)
+        client2 = FakeClient([self.reply(item(scene=1, paragraph=2, note="Zweite Fassung."))])
+        self.run_chapters(["003"], client2, overwrite=True)
+        kept = self.module.load_enrichment(path).footnotes[0]
+        self.assertEqual(kept["note"], "Erste Fassung.")
+        self.assertEqual(kept["status"], "approved")
+
+    def test_fruehere_noten_gelten_als_bekannte_begriffe(self) -> None:
+        client = FakeClient([self.reply(item(scene=1, paragraph=2)), self.reply()])
+        self.run_chapters(["003", "004"], client)
+        self.assertIn("Werst", client.calls[1])
+
+    def test_kaputte_datei_bricht_den_lauf_ab(self) -> None:
+        path = self.module.enrichment_path(self.output_root, "s", "003")
+        path.parent.mkdir(parents=True)
+        path.write_text("{kaputt", encoding="utf-8")
+        with self.assertRaises(self.module.EnrichError):
+            self.run_chapters(["003"], FakeClient([]))
+        self.assertEqual(path.read_text(encoding="utf-8"), "{kaputt")
+
+
+SCENES_BY_CHAPTER = {"003": SCENES, "004": {1: ef.scene_paragraphs("Noch eine Werst bis Moskau.")}}
 
 
 class CheckTests(unittest.TestCase):

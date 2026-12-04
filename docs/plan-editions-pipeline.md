@@ -1,0 +1,98 @@
+# Plan: Editions-Pipeline (Phase 4 Rest, Phase 5, Pilot)
+
+Stand: 2026-12-04. Branch `feature/editions-module`, kein Push, nichts auf `main`.
+Grundlage: Review durch Opus gegen den Code, eingearbeitet in den vereinbarten Plan.
+Status je Punkt: `[ ]` offen, `[~]` in Arbeit, `[x]` erledigt (mit Commit).
+
+Ziel: Ein neues Buch wird im Dashboard in Stufen für die Edition vorbereitet
+(Fußnoten, Personenverzeichnis, weitere Module), mit menschlichen Freigaben und
+Kostenanzeige vor jedem KI-Lauf. Aelita bleibt Referenzbuch; danach Pilot an einem zweiten Buch.
+
+## Feste Regeln
+
+- Nie auf `main`, kein Push, pro Phase ein Commit mit grünen Tests.
+- `books/*/source/` und `work/scenes/` nie anfassen. Zusätze liegen in `work/enrichment/` und `work/bible/`, Anhängen erst beim Export.
+- KI-Texte nur mit Status `approved` im Buch. Neue Prüfregeln starten als WARNING.
+- Teure Calls nur mit Dry-Run, vorher Kosten schätzen und fragen.
+- PDF: Fußnoten nur am Kapitelende. EPUB: echte Pop-up-Fußnoten über Pandoc. Jedes Modul pro Buch schaltbar.
+
+## Entscheidungen
+
+| Nr | Frage | Stand |
+|---|---|---|
+| E1 | `work/bible/` und `work/enrichment/` auf dem Feature-Branch versionieren? Empfehlung: ja, sie enthalten die menschlichen Freigaben | offen (Sicherung der Aelita-Bibel vorab angelegt) |
+| E2 | Welches Buch ist das zweite Pilotbuch? Bei `structure_groups` liegen EPUB-Noten am Ende der Gruppendatei | offen |
+| E3 | Preisquelle für Kostenschätzung: `price_in_usd_per_mtok` / `price_out_usd_per_mtok` in `config/models.yaml` mit Stand-Datum (Empfehlung) | Empfehlung wird umgesetzt, sofern nicht widersprochen |
+
+Ohne Nachfrage entschieden: Plan als Parameter an die Renderer (Szenen bleiben unverändert); Glossar nur aus freigegebenen Noten;
+`provider=auto` heißt „Cache, sonst Heuristik“; freigegebene oder bearbeitete Noten sind gegen `--overwrite` geschützt;
+keine Job-Orchestrierung im Backend (das Frontend startet die nächste Stufe); Schätzung synchron statt als Dry-Run-Job;
+Anmerkungstitel im PDF als `<p>`, nicht als Überschrift.
+
+## Phase 4: Fußnoten fertigstellen
+
+- [x] **4.5 Härtung des Kerns** (erledigt; Titel von `notes_html` bleibt bis 4.10 `<h2>`) (`tools/lib/enrich_footnotes.py`, Tests)
+  - Atomares Schreiben (tmp, dann replace). Kaputte JSON löst `EnrichError` aus, kein stilles `None`.
+  - Phrasen gelten nur an Wortgrenzen (Validator, Plan, Einfügung).
+  - `build_footnote_plan(output_root, …)` statt `base_dir`.
+  - Feld `edited`; freigegebene oder bearbeitete Noten bleiben bei `--overwrite` und beim Ersatz der Heuristik erhalten, solange die Phrase gültig ist.
+  - Notentext wird für Markdown maskiert.
+  - `known_terms` enthält Phrasen nicht abgelehnter Noten früherer Kapitel.
+  - Tests: Teilwort, kaputte Datei, Erhalt bei Overwrite, Maskierung, `enrich_chapters` mit Fake-Client (Cache, Wiederaufnahme).
+- [ ] **4.6 Härtung der Analyse** (`book_analysis.py`, `analyze_book.py`)
+  - Merge der Bibel immer über alle Kapitel-Caches (Teil-Analyse darf nichts löschen).
+  - Atomares Schreiben, auch bei `--characters`.
+  - Test: Volllauf, dann `--chapter 005`, Figurenzahl und Status bleiben gleich.
+  - Vorher Sicherung der Aelita-Bibel (E1).
+- [ ] **4.7 CLI `tools/enrich_chapter.py`**
+  - Flags: `--book --style --chapter/--from/--to --provider --model --intensity --dry-run [--json] --overwrite --missing --status list|approve|reject --ids/--all --check`.
+  - Intensität per Default aus `export.yaml`. Dry-Run liefert Aufrufe, Tokens (inkl. Ausgabe und Retry) und, falls Preis bekannt, USD.
+  - `--status` und `--check` nicht mit Generierung kombinierbar.
+- [ ] **4.8 Backend-Aktion `enrich`** (`workbench_api.py`, `main.py`)
+  - Kapitel per Regex `^\d{3}[a-z]?$`, Stil gegen vorhandene Stile prüfen (400 bei `../`).
+  - `provider=openrouter` verlangt `allow_paid_llm: true` (auch für `analyze_book`).
+- [ ] **4.9 Export EPUB/Markdown**
+  - Plan einmal in `main()` bauen (nur bei aktivem Modul), als Parameter an alle Renderer.
+  - Dry-Run nennt die Zahl der Noten. Test mit Pandoc: `epub:type="noteref"`, `check_epub` ohne Fehler.
+  - Modul aus: Ausgabe byte-gleich wie bisher.
+- [ ] **4.10 PDF: Anmerkungen am Kapitelende**
+  - `<section class="chapter-notes">` im Kapitel, Titel als `<p>`, durchlaufende Nummerierung, CSS (`break-inside`, `orphans`, `widows`).
+  - Paperback-Lauf Aelita: keine neuen Leerseiten, Bundsteg-Iteration läuft durch.
+- [ ] **4.11 DOCX**: hochgestellte Ziffern, Absatz „Anmerkungen“ mit Liste am Kapitelende.
+- [ ] **4.12 Glossar**: nur bei `glossary: true`, nur freigegebene Noten, nach den Anhängen.
+- [ ] **4.13 Warnungen und Manifest**: `check_enrichment` beim Export, `footnotes: {applied, skipped, stale_chapters, warnings}` im Manifest, Warnung bei Kyrillisch in Noten, alles WARNING.
+- [ ] **4.14 Probelauf Aelita (3 Kapitel)**: erst Dry-Run mit Kostenangabe, Go von Sebastian abwarten, dann Lauf, Freigabe, Export EPUB/PDF/Paperback, Stichprobe.
+
+**Commit-Gate Phase 4:** `test_enrich_footnotes`, `test_enrich_chapter`, `test_book_analysis`, `test_export_manuscript`, `test_print_export`, `test_workbench_api`, `test_edition`, `test_cast_list`, `test_book_project` grün; `test_backend_api` bis auf die zwei bekannten `translate_batch`-Fehler.
+
+## Phase 5: Stufenanzeige „Edition vorbereiten“
+
+Stufen: 1 Profil, 2 Analyse, 3 Figuren prüfen, 4 Namen, 5 Fußnoten, 6 Noten prüfen, 7 Export.
+
+- [ ] **5.1 Backend-Grundlagen**: Validierung `style`/`chapter`, Job-Sperre pro Buch (409), synchroner Endpunkt `POST …/edition/estimate`.
+- [ ] **5.2 Stufenzustand**: `GET …/edition/stages` (done/todo/blocked/stale aus Dateien, unter 300 ms bei 30 Kapiteln).
+- [ ] **5.3 Figuren-Endpunkte**: `GET/PUT …/bible/characters`, atomar, optimistische Sperre.
+- [ ] **5.4 Namen plan/apply**: Plan synchron, Apply mit Plan-Hash, Kommentare in `names.yaml` bleiben.
+- [ ] **5.5 Enrichment-Endpunkte**: Liste, Lesen, PUT je Kapitel (Status, Text setzt `edited`, Sammelfreigabe), Validator serverseitig.
+- [ ] **5.6 Gerüst Stufenanzeige + Stufen 1, 2, 7**: Kostendialog vor dem Job; Kette steuert das Frontend.
+- [ ] **5.7 Stufe 3 Figuren prüfen**: Warnmarken, „Alle übrigen freigeben“ mit Bestätigung.
+- [ ] **5.8 Stufe 4 Namen**: Plan als Tabelle, Anwenden.
+- [ ] **5.9 Stufen 5/6 Fußnoten und Noten prüfen**: Kapitelansicht, Kosten zuerst, `--missing`, Freigabe/Ablehnung/Bearbeitung, veraltete Kapitel markiert.
+- [ ] **5.10 Exportseite**: aktive Module, Zahl freigegebener Noten und Figuren, Warnung bei aktivem Modul ohne Freigaben.
+- [ ] **5.11 Tests und Sichtprobe**: `api.test.ts`, `test_backend_api.py`, Browser-Sichtprobe mit Sebastian.
+
+**Commit-Gate Phase 5:** Gate Phase 4 plus `test_dashboard_jobs`, `npm run test`, `npm run build`.
+
+## Phase P: Pilot zweites Buch
+
+- [ ] **P.1** Buch wählen (E2), Gruppen und fremdsprachige Stellen prüfen.
+- [ ] **P.2** Alle Stufen 1 bis 7 nur über das Dashboard, Kosten vorab freigeben.
+- [ ] **P.3** `check_epub`, Kindle Previewer, Paperback-Report, gemeinsame Review.
+
+## Top-Risiken
+
+1. Verlust der Freigaben (Teil-Analyse, kaputte JSON, Overwrite, nicht versionierte Bibel).
+2. Kosten (keine Preisdaten, Ausgabe und Retry nicht geschätzt, parallele Läufe).
+3. Falsch gesetzte Marker (Teilwörter, Markdown im Notentext, veraltete Texte).
+4. Satzspiegel im Paperback (Seitenzahl, Bundsteg, Lesezeichen).
+5. Backend-Sicherheit bei neuen Schreib-Endpunkten (Pfadvalidierung).

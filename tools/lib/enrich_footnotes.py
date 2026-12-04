@@ -75,6 +75,25 @@ def count_words(scenes: dict[int, list[str]]) -> int:
     return sum(len(p.split()) for paragraphs in scenes.values() for p in paragraphs)
 
 
+def phrase_pattern(phrase: str) -> re.Pattern[str]:
+    """Phrase nur als ganzes Wort (bzw. ganze Wortfolge): 'Wer' trifft nicht 'Werst'."""
+    left = r"(?<!\w)" if phrase[:1].isalnum() or phrase[:1] == "_" else ""
+    right = r"(?!\w)" if phrase[-1:].isalnum() or phrase[-1:] == "_" else ""
+    return re.compile(left + re.escape(phrase) + right)
+
+
+def phrase_starts(text: str, phrase: str) -> list[int]:
+    if not phrase:
+        return []
+    return [m.start() for m in phrase_pattern(phrase).finditer(text)]
+
+
+def chapter_key(chapter_id: str) -> tuple[int, str]:
+    """Kapitel-ID numerisch sortierbar ('9' < '10', '003a' nach '003')."""
+    match = re.match(r"(\d+)(.*)$", str(chapter_id))
+    return (int(match.group(1)), match.group(2)) if match else (10**9, str(chapter_id))
+
+
 # ---------------------------------------------------------------------------
 # Datenmodell
 # ---------------------------------------------------------------------------
@@ -173,14 +192,14 @@ def validate_footnotes(
             errors.append(f"Szene oder Absatz unbekannt: {_label(item)}")
             continue
         text = scenes[scene][paragraph - 1]
-        found = text.count(phrase)
-        if found == 0:
+        starts = phrase_starts(text, phrase)
+        if not starts:
             errors.append(f"Phrase steht nicht im Absatz: {_label(item)}")
             continue
-        if found > 1:
+        if len(starts) > 1:
             errors.append(f"Phrase kommt mehrfach im Absatz vor (eindeutig wählen): {_label(item)}")
             continue
-        start = text.index(phrase)
+        start = starts[0]
         span = (start, start + len(phrase))
         if any(span[0] < other[1] and other[0] < span[1] for other in spans.get((scene, paragraph), [])):
             errors.append(f"Phrase überlappt eine andere Note im Absatz: {_label(item)}")
@@ -241,6 +260,52 @@ def set_footnote_status(
     return changed
 
 
+def preserve_protected(new: EnrichmentFile, old: EnrichmentFile, scenes: dict[int, list[str]], *, cap: int) -> None:
+    """Freigegebene oder von Hand bearbeitete Noten bleiben bei einer Neuerzeugung erhalten.
+
+    Sie gelten nur, solange ihre Phrase im Text noch genau einmal an Wortgrenzen steht;
+    bei Konflikten (Überlappung, doppelter Begriff) gewinnt die geschützte Note. Neue
+    Vorschläge füllen nur den Rest bis zur Obergrenze auf.
+    """
+    protected = [
+        n for n in old.footnotes
+        if (n.get("status") == "approved" or n.get("edited")) and n.get("status") != "rejected"
+    ]
+    if not protected:
+        return
+    kept, _ = validate_footnotes(protected, scenes, cap=10**6)
+    if not kept:
+        return
+    by_place = {(n["scene"], n["paragraph"], n["phrase"]): n for n in protected}
+    kept_keys = {(n["scene"], n["paragraph"], n["phrase"]) for n in kept}
+    fresh = [
+        {k: n[k] for k in ("scene", "paragraph", "phrase", "note", "type")} for n in new.footnotes
+        if (n["scene"], n["paragraph"], n["phrase"]) not in kept_keys
+    ]
+    valid, _ = validate_footnotes([*kept, *fresh], scenes, cap=10**6)
+    room = max(0, cap - len(kept))
+    result: list[dict[str, Any]] = []
+    for note in valid:
+        key = (note["scene"], note["paragraph"], note["phrase"])
+        if key in kept_keys:
+            result.append(note)
+        elif room > 0:
+            result.append(note)
+            room -= 1
+    previous = {(n["scene"], n["paragraph"], n["phrase"]): n for n in new.footnotes}
+    numbered = number_footnotes(new.chapter, result)
+    for note in numbered:
+        key = (note["scene"], note["paragraph"], note["phrase"])
+        if key in by_place and key in kept_keys:
+            original = by_place[key]
+            note["status"] = original.get("status", "proposed")
+            if original.get("edited"):
+                note["edited"] = True
+        elif key in previous and previous[key].get("status") in STATUSES:
+            note["status"] = previous[key]["status"]
+    new.footnotes = numbered
+
+
 def carry_over_status(new: EnrichmentFile, old: EnrichmentFile) -> None:
     """Freigabe/Ablehnung aus einer alten Datei uebernehmen (gleiche Stelle und Phrase)."""
     earlier = {(n["scene"], n["paragraph"], n["phrase"]): n for n in old.footnotes}
@@ -278,7 +343,7 @@ def check_enrichment(
             warnings.append(f"{nid}: Typ fehlt oder ungültig.")
         scene = scenes.get(int(note.get("scene") or 0))
         paragraph = int(note.get("paragraph") or 0)
-        if scene is None or not 1 <= paragraph <= len(scene) or scene[paragraph - 1].count(note.get("phrase", "")) != 1:
+        if scene is None or not 1 <= paragraph <= len(scene) or len(phrase_starts(scene[paragraph - 1], note.get("phrase", ""))) != 1:
             warnings.append(f"{nid}: Phrase '{note.get('phrase')}' steht nicht mehr genau einmal im Absatz.")
     return warnings
 
@@ -449,7 +514,7 @@ def build_candidates(
         phrase = _clean(term.get("term"))
         for scene, paragraphs in sorted(scenes.items()):
             hit = next(
-                (n for n, text in enumerate(paragraphs, start=1) if phrase and text.count(phrase) == 1), None
+                (n for n, text in enumerate(paragraphs, start=1) if len(phrase_starts(text, phrase)) == 1), None
             )
             if hit:
                 kind = term.get("kind") if term.get("kind") in FOOTNOTE_TYPES else "culture"
@@ -470,6 +535,12 @@ def build_candidates(
 # ---------------------------------------------------------------------------
 
 _SUPERSCRIPT = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
+_MD_SPECIAL = re.compile(r"([\\*_\[\]<>`#^~|$@&])")
+
+
+def _md_escape(text: str) -> str:
+    """Notentext ist Klartext: Zeichen mit Markdown-Bedeutung werden maskiert."""
+    return _MD_SPECIAL.sub(r"\\\1", text)
 
 
 def superscript(number: int) -> str:
@@ -485,12 +556,16 @@ def enrichment_path(output_root: Path, style: str, chapter_id: str) -> Path:
 
 
 def load_enrichment(path: Path) -> EnrichmentFile | None:
+    """None nur, wenn die Datei fehlt. Eine unlesbare Datei ist ein Fehler, damit keine Freigaben still verloren gehen."""
     if not path.exists():
         return None
     try:
-        return EnrichmentFile.from_dict(json.loads(path.read_text(encoding="utf-8")))
-    except (OSError, json.JSONDecodeError):
-        return None
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise EnrichError(f"Datei unlesbar ({path.name}): {exc}. Bitte prüfen oder aus der Sicherung wiederherstellen.") from exc
+    if not isinstance(data, dict):
+        raise EnrichError(f"Datei unlesbar ({path.name}): kein JSON-Objekt.")
+    return EnrichmentFile.from_dict(data)
 
 
 @dataclass
@@ -515,8 +590,9 @@ class FootnotePlan:
                 continue
             number += 1
             here = [n for n in notes if n["paragraph"] == number]
-            for note in sorted(here, key=lambda n: parts[index].find(n["phrase"]), reverse=True):
-                position = parts[index].find(note["phrase"])
+            located = [(phrase_starts(parts[index], n["phrase"]), n) for n in here]
+            located = [(starts[0], n) for starts, n in located if starts]
+            for position, note in sorted(located, key=lambda pair: pair[0], reverse=True):
                 end = position + len(note["phrase"])
                 parts[index] = parts[index][:end] + marker(note) + parts[index][end:]
         return "".join(parts)
@@ -540,7 +616,7 @@ class FootnotePlan:
     def definitions_markdown(self, chapter_id: str) -> list[str]:
         lines: list[str] = []
         for note in self._notes(chapter_id):
-            lines.extend([f"[^{note['id']}]: {note['note']}", ""])
+            lines.extend([f"[^{note['id']}]: {_md_escape(note['note'])}", ""])
         return lines
 
     def notes_html(self, chapter_id: str, heading: str) -> list[str]:
@@ -564,36 +640,48 @@ class FootnotePlan:
         return sorted(((n["phrase"], n["note"]) for n in self.applied), key=lambda row: row[0].casefold())
 
 
-def build_footnote_plan(base_dir: Path, style: str, chapters: Iterable[Any]) -> FootnotePlan:
-    """Freigegebene Noten fuer die Kapitel des Exports; buchweit nummeriert und eindeutig."""
+def build_footnote_plan(output_root: Path, style: str, chapters: Iterable[Any]) -> FootnotePlan:
+    """Freigegebene Noten fuer die Kapitel des Exports; buchweit nummeriert und eindeutig.
+
+    `output_root` ist das Arbeitsverzeichnis des Buchs (`book_output_root`), das
+    `enrichment/<stil>/` enthaelt. Eine unlesbare Datei wird als Warnung gemeldet.
+    """
     plan = FootnotePlan()
     seen: set[str] = set()
     counter = 0
     for chapter in chapters:
-        enrichment = load_enrichment(enrichment_path(base_dir / "work", style, chapter.chapter_id))
+        try:
+            enrichment = load_enrichment(enrichment_path(output_root, style, chapter.chapter_id))
+        except EnrichError as exc:
+            plan.warnings.append(f"Kapitel {chapter.chapter_id}: {exc} Keine Fußnoten für dieses Kapitel.")
+            continue
         if enrichment is None:
             continue
         paragraphs = {scene.number: scene_paragraphs(scene.text) for scene in chapter.scenes}
         taken: dict[tuple[int, int], list[tuple[int, int]]] = {}
+
+        def position(n: dict[str, Any]) -> int:
+            lines = paragraphs.get(n.get("scene"), [])
+            if 1 <= n.get("paragraph", 0) <= len(lines):
+                starts = phrase_starts(lines[n["paragraph"] - 1], n.get("phrase", ""))
+                return starts[0] if starts else 0
+            return 0
+
         ordered = sorted(
             (n for n in enrichment.footnotes if n.get("status") == "approved"),
-            key=lambda n: (
-                n.get("scene", 0),
-                n.get("paragraph", 0),
-                (paragraphs.get(n.get("scene"), [""] * 99)[n.get("paragraph", 1) - 1].find(n.get("phrase", ""))
-                 if 1 <= n.get("paragraph", 0) <= len(paragraphs.get(n.get("scene"), [])) else 0),
-            ),
+            key=lambda n: (n.get("scene", 0), n.get("paragraph", 0), position(n)),
         )
         for note in ordered:
             scene_paragraph = paragraphs.get(note["scene"], [])
             paragraph = note["paragraph"]
             text = scene_paragraph[paragraph - 1] if 1 <= paragraph <= len(scene_paragraph) else ""
-            if not note.get("note", "").strip() or text.count(note["phrase"]) != 1:
+            starts = phrase_starts(text, note["phrase"])
+            if not note.get("note", "").strip() or len(starts) != 1:
                 plan.warnings.append(
                     f"{note['id']}: Phrase '{note['phrase']}' nicht mehr genau einmal im Absatz, übersprungen."
                 )
                 continue
-            start = text.index(note["phrase"])
+            start = starts[0]
             span = (start, start + len(note["phrase"]))
             if any(span[0] < o[1] and o[0] < span[1] for o in taken.get((note["scene"], paragraph), [])):
                 plan.warnings.append(f"{note['id']}: überlappt eine andere Note, übersprungen.")
@@ -630,9 +718,40 @@ def _scenes_digest(scenes: dict[int, list[str]]) -> str:
     return text_digest("\n\n".join("\n\n".join(p) for _, p in sorted(scenes.items())))
 
 
-def _write_json(path: Path, data: dict[str, Any]) -> None:
+def write_json_atomic(path: Path, data: dict[str, Any]) -> None:
+    """Erst in eine Nachbardatei schreiben, dann ersetzen: ein Abbruch laesst keine halbe Datei zurueck."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+_write_json = write_json_atomic
+
+
+def save_enrichment(path: Path, enrichment: EnrichmentFile) -> None:
+    write_json_atomic(path, enrichment.to_dict())
+
+
+def earlier_terms(output_root: Path, style: str, chapter_id: str, bible: dict[str, Any] | None) -> list[str]:
+    """Begriffe, die in frueheren Kapiteln schon erklaert sind (Bibel und nicht abgelehnte Noten)."""
+    here = chapter_key(chapter_id)
+    terms = [
+        str(t["term"]) for t in (bible or {}).get("terms") or []
+        if t.get("term") and chapter_key(str(t.get("first_chapter"))) < here
+    ]
+    folder = enrichment_dir(output_root, style)
+    for path in sorted(folder.glob("*.json")) if folder.exists() else []:
+        if chapter_key(path.stem) >= here:
+            continue
+        try:
+            other = load_enrichment(path)
+        except EnrichError:
+            continue
+        for note in (other.footnotes if other else []):
+            if note.get("status") != "rejected" and note.get("phrase"):
+                terms.append(str(note["phrase"]))
+    return list(dict.fromkeys(terms))
 
 
 def _load_bible(output_root: Path) -> dict[str, Any] | None:
@@ -690,11 +809,7 @@ def enrich_chapters(
         say(f"Kapitel {chapter_id}: {action}")
         digest = _scenes_digest(scenes)
         if action == "openrouter":
-            known = [
-                t["term"]
-                for t in (bible or {}).get("terms") or []
-                if str(t.get("first_chapter")) < chapter_id
-            ]
+            known = earlier_terms(output_root, style, chapter_id, bible)
             result = build_llm_footnotes(
                 chapter_id=chapter_id, style=style, scenes=scenes, text_sha=digest, model=model,
                 intensity=intensity, client=client, known_terms=known,
@@ -703,7 +818,8 @@ def enrich_chapters(
             result = build_candidates(chapter_id=chapter_id, style=style, scenes=scenes, text_sha=digest, bible=bible)
         if old is not None:
             carry_over_status(result, old)
-        _write_json(path, result.to_dict())
+            preserve_protected(result, old, scenes, cap=cap)
+        save_enrichment(path, result)
         written += 1
         for warning in result.warnings:
             say(f"  Hinweis: {warning}")

@@ -434,6 +434,8 @@ describe("edition wizard api", () => {
     await saveMottos("aelita", { revision: "r2", entries: [] });
     await startEnrichContextJob({ action: "enrich_context", book_id: "aelita", style: "s", scope: "chapter", chapter: "003", allow_paid_llm: true });
     await saveBibleCharacters("aelita", { revision: "r3", edits: { aelita: { main: true, cast_text: "Titelfigur." } } });
+    await startEnrichContextJob({ action: "enrich_context", book_id: "aelita", style: "s", mottos: true, allow_paid_llm: true });
+    await estimateEditionStep("aelita", { step: "mottos", style: "s", provider: "openrouter" });
     expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/books/aelita/edition/context/003?style=s", expect.any(Object));
     expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/books/aelita/edition/context/003?style=s", expect.objectContaining({
       method: "PUT", body: expect.stringContaining('"status":"approved"')
@@ -445,6 +447,12 @@ describe("edition wizard api", () => {
     }));
     expect(fetchMock).toHaveBeenNthCalledWith(6, "/api/books/aelita/bible/characters", expect.objectContaining({
       body: expect.stringContaining('"cast_text":"Titelfigur."')
+    }));
+    expect(fetchMock).toHaveBeenNthCalledWith(7, "/api/jobs", expect.objectContaining({
+      body: expect.stringContaining('"mottos":true')
+    }));
+    expect(fetchMock).toHaveBeenNthCalledWith(8, "/api/books/aelita/edition/estimate", expect.objectContaining({
+      body: expect.stringContaining('"step":"mottos"')
     }));
   });
 

@@ -839,17 +839,47 @@ function ContextPage({ bookId, style, chapter, locked, onBack, onChanged }: {
 
 const EMPTY_MOTTO: MottoEntry = { chapter: "", text: "", source: "", year: "", public_domain: "" };
 
-function MottosPanel({ bookId, locked, onChanged }: BodyProps) {
+const MOTTO_STATUS_LABEL = { proposed: "Offen", approved: "Freigegeben", rejected: "Abgelehnt" } as const;
+
+function MottosPanel({ bookId, style, locked, onJobStarted, onChanged }: BodyProps) {
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ["mottos", bookId], queryFn: () => getMottos(bookId) });
   const [draft, setDraft] = useState<MottoEntry[] | null>(null);
+  const [scopeChapter, setScopeChapter] = useState("");
+  const [overwrite, setOverwrite] = useState(false);
+  const model = useBookModel(bookId, "context");
   const revision = query.data?.revision;
   useEffect(() => setDraft(null), [revision]);
+  const scope = scopeChapter.trim() ? ("chapter" as const) : ("book" as const);
+  const estimateRequest = {
+    step: "mottos" as const, style, provider: "openrouter" as const, model, scope,
+    chapter: scopeChapter.trim() || undefined, overwrite
+  };
+  const estimateMutation = useMutation({ mutationFn: () => estimateEditionStep(bookId, estimateRequest) });
+  const startMutation = useMutation({
+    mutationFn: async () => {
+      const estimate = await estimateEditionStep(bookId, estimateRequest);
+      if (estimate.paid && !window.confirm(costConfirmText(estimate, "Die Erzeugung der Zeit-Zitate"))) {
+        return null;
+      }
+      return startEnrichContextJob({
+        action: "enrich_context", book_id: bookId, style, mottos: true, scope,
+        chapter: scopeChapter.trim() || undefined, model, overwrite, allow_paid_llm: true
+      });
+    },
+    onSuccess: (result) => {
+      if (result) {
+        onJobStarted(result.job.job_id);
+      }
+    }
+  });
   const saveMutation = useMutation({
     mutationFn: () =>
       saveMottos(bookId, {
         revision: query.data!.revision,
-        entries: (draft ?? []).map((entry) => ({ ...entry, year: Number(entry.year) }))
+        entries: (draft ?? []).map((entry) =>
+          entry.kind === "typical" ? entry : { ...entry, year: Number(entry.year) }
+        )
       }),
     onSuccess: (result) => {
       queryClient.setQueryData(["mottos", bookId], result);
@@ -869,24 +899,90 @@ function MottosPanel({ bookId, locked, onChanged }: BodyProps) {
   return (
     <div className="stack-panel">
       <p className="hint">
-        Das Zitat steht unter der Kapitelüberschrift. Es kommt nur aus dieser Liste, nie aus der KI: je Kapitel höchstens
-        eines, mit Quelle, Jahr und Beleg, dass es gemeinfrei ist. Einträge mit Lücken werden nicht gedruckt.
+        Das Zitat steht unter der Kapitelüberschrift, je Kapitel höchstens eines. Zwei Arten: ein echtes Zitat mit Quelle,
+        Jahr und Beleg, dass es gemeinfrei ist, oder ein zeittypischer KI-Vorschlag. Der darf erfunden sein, soll die Zeit
+        erklären und wird erst nach deiner Freigabe gedruckt, mit dem Zusatz „{query.data.typical_label ?? "zeittypisch, nicht als Quelle belegt"}“.
+        Einträge mit Lücken werden nicht gedruckt.
       </p>
+      <div className="form-grid">
+        <label className="form-field">
+          <span>Nur Kapitel (leer = ganzes Buch)</span>
+          <input value={scopeChapter} placeholder="z. B. 003" onChange={(event) => setScopeChapter(event.target.value)} />
+        </label>
+        <ModelPicker bookId={bookId} topic="context" />
+      </div>
+      <div className="toggle-row">
+        <label>
+          <input type="checkbox" checked={overwrite} onChange={(event) => setOverwrite(event.target.checked)} />
+          <span>Nicht freigegebene Vorschläge neu erzeugen (freigegebene, bearbeitete und kuratierte Zitate bleiben)</span>
+        </label>
+      </div>
+      {estimateMutation.isError && <div className="error-box">{errorText(estimateMutation.error)}</div>}
+      {startMutation.isError && <div className="error-box">{errorText(startMutation.error)}</div>}
+      {estimateMutation.data && (
+        <div className="command-preview" data-testid="estimate-result">
+          <span>Kostenvorschau (Trockenlauf: schreibt nichts, ruft keine API auf)</span>
+          <pre className="log-tail compact">{estimateMutation.data.text}</pre>
+        </div>
+      )}
+      <div className="action-row">
+        <button className="button secondary" type="button" disabled={estimateMutation.isPending} onClick={() => estimateMutation.mutate()}>
+          Kosten schätzen
+        </button>
+        <button className="button primary" type="button" disabled={locked || draft !== null || startMutation.isPending} onClick={() => startMutation.mutate()}>
+          Zitate vorschlagen
+        </button>
+      </div>
+      {draft !== null && <div className="hint">Ungespeicherte Änderungen: erst speichern, dann neue Vorschläge erzeugen.</div>}
       {query.data.warnings.map((warning) => <div className="hint" key={warning}>{warning}</div>)}
-      {entries.map((entry, index) => (
+      {entries.map((entry, index) => entry.kind === "typical" ? (
+        <div className="note-card" key={index}>
+          <div className="form-grid">
+            <label className="form-field"><span>Kapitel</span>
+              <input value={entry.chapter} onChange={(event) => patch(index, { chapter: event.target.value })} />
+            </label>
+            <label className="form-field"><span>Zuschreibung</span>
+              <input
+                value={entry.source}
+                placeholder="z. B. Stimme eines Moskauer Kaufmanns, um 1700"
+                onChange={(event) => patch(index, { source: event.target.value, edited: true, status: "proposed" })}
+              />
+            </label>
+            <div className="form-field"><span>Status</span>
+              <span className="issue-badge">{MOTTO_STATUS_LABEL[entry.status ?? "proposed"]}</span>
+              {entry.edited && <span className="hint">bearbeitet</span>}
+            </div>
+          </div>
+          <label className="form-field">
+            <span>Zeittypisches Zitat ({entry.text.length}/{query.data.max_chars})</span>
+            <textarea rows={2} value={entry.text} onChange={(event) => patch(index, { text: event.target.value, edited: true, status: "proposed" })} />
+          </label>
+          <div className="action-row">
+            <button className="button primary compact" type="button" disabled={entry.status === "approved"} onClick={() => patch(index, { status: "approved" })}>
+              Freigeben
+            </button>
+            <button className="button secondary compact" type="button" disabled={entry.status === "rejected"} onClick={() => patch(index, { status: "rejected" })}>
+              Ablehnen
+            </button>
+            <button className="button secondary compact" type="button" onClick={() => setDraft(entries.filter((_, i) => i !== index))}>
+              Entfernen
+            </button>
+          </div>
+        </div>
+      ) : (
         <div className="note-card" key={index}>
           <div className="form-grid">
             <label className="form-field"><span>Kapitel</span>
               <input value={entry.chapter} placeholder="003" onChange={(event) => patch(index, { chapter: event.target.value })} />
             </label>
             <label className="form-field"><span>Jahr</span>
-              <input value={String(entry.year)} inputMode="numeric" onChange={(event) => patch(index, { year: event.target.value })} />
+              <input value={String(entry.year ?? "")} inputMode="numeric" onChange={(event) => patch(index, { year: event.target.value })} />
             </label>
             <label className="form-field"><span>Quelle</span>
               <input value={entry.source} placeholder="Autor, Werk" onChange={(event) => patch(index, { source: event.target.value })} />
             </label>
             <label className="form-field"><span>Beleg Gemeinfreiheit</span>
-              <input value={entry.public_domain} placeholder="z. B. Autor † 1910" onChange={(event) => patch(index, { public_domain: event.target.value })} />
+              <input value={entry.public_domain ?? ""} placeholder="z. B. Autor † 1910" onChange={(event) => patch(index, { public_domain: event.target.value })} />
             </label>
           </div>
           <label className="form-field">

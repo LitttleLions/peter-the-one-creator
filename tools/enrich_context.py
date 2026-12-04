@@ -46,6 +46,7 @@ from lib.edition_extras import (  # noqa: E402
     context_length,
     context_path,
     enrich_context,
+    enrich_mottos,
     load_context,
     save_context,
     set_context_status,
@@ -69,8 +70,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--overwrite", action="store_true", help="vorhandene Dateien neu erzeugen (freigegebene/bearbeitete bleiben)")
     parser.add_argument("--status", choices=("list", "approve", "reject"), help="Seiten auflisten, freigeben oder ablehnen")
     parser.add_argument("--check", action="store_true", help="Pruefregeln anzeigen (nur Hinweise, Exit-Code 0)")
+    parser.add_argument(
+        "--mottos", action="store_true",
+        help="statt Kontextseiten zeittypische Zeit-Zitate vorschlagen (work/mottos.yaml, Status proposed)",
+    )
     args = parser.parse_args(argv)
     generating = args.dry_run or args.overwrite or args.model
+    if args.mottos and (args.status or args.check):
+        parser.error("--mottos gilt nur zum Erzeugen (Freigabe der Zitate im Dashboard)")
     if (args.status or args.check) and generating:
         parser.error("--status/--check lassen sich nicht mit Erzeugungs-Optionen kombinieren")
     if args.status and args.check:
@@ -148,7 +155,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"Hinweis: {problem}")
             print(f"{len(problems)} Hinweis(e). Soll: {CONTEXT_MIN_CHARS}-{CONTEXT_MAX_CHARS} Zeichen je Seite.")
             return 0
-        report = enrich_context(
+        run = enrich_mottos if args.mottos else enrich_context
+        report = run(
             repo_root=REPO_ROOT, book=book, style=style, chapters=select_chapters(all_ids, args),
             model=args.model, overwrite=args.overwrite, dry_run=args.dry_run,
             log=(lambda _m: None) if args.as_json else print,

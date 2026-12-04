@@ -588,7 +588,7 @@ export type EditionStagesResponse = {
 };
 
 export type EditionEstimateRequest = {
-  step: "analyze" | "footnotes" | "context";
+  step: "analyze" | "footnotes" | "context" | "mottos";
   style: string;
   provider: "none" | "openrouter";
   model?: string;
@@ -642,6 +642,7 @@ export type EnrichContextJobRequest = {
   style: string;
   scope?: "book" | "chapter" | "range";
   chapter?: string;
+  mottos?: boolean;
   overwrite?: boolean;
   allow_paid_llm?: boolean;
   model?: string;
@@ -734,8 +735,13 @@ export type MottoEntry = {
   chapter: string;
   text: string;
   source: string;
-  year: number | string;
-  public_domain: string;
+  year?: number | string;
+  public_domain?: string;
+  // Zeittypische KI-Vorschläge: kind "typical", erst nach Freigabe gedruckt.
+  kind?: "typical";
+  status?: "proposed" | "approved" | "rejected";
+  edited?: boolean;
+  model?: string;
 };
 
 export type MottosResponse = {
@@ -743,8 +749,11 @@ export type MottosResponse = {
   revision: string;
   entries: MottoEntry[];
   valid_chapters: string[];
+  pending_chapters?: string[];
   warnings: string[];
   max_chars: number;
+  max_source?: number;
+  typical_label?: string;
 };
 
 export type BibleCharacter = {

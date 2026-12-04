@@ -8,10 +8,11 @@ Kontextseite: drei Absaetze (Zeitfenster, Genauer hingeschaut, Zum Weiterdenken)
 zusammen 1100-1450 Zeichen. Die KI liefert nur Vorschlaege (`proposed`); nur
 `approved` kommt ins Buch.
 
-Zeit-Zitat: kommt AUSSCHLIESSLICH aus der kuratierten Datei `work/mottos.yaml`
-(Kapitel, Text, Quelle, Jahr, Gemeinfrei-Beleg). Es gibt keinen KI-Lauf, der
-Zitate "aus dem Gedaechtnis" erzeugt; Eintraege ohne vollstaendige Angaben
-werden nicht gedruckt.
+Zeit-Zitat: steht in `work/mottos.yaml`. Zwei Arten von Eintraegen:
+- belegt: Kapitel, Text, Quelle, Jahr, Gemeinfrei-Beleg (von Hand gepflegt);
+- zeittypisch (`kind: typical`): von der KI vorgeschlagen, darf erfunden sein und soll die
+  Zeit erklaeren. Gedruckt nur nach Freigabe (`status: approved`), mit dem Vermerk
+  "zeittypisch, nicht als Quelle belegt". Eintraege ohne vollstaendige Angaben werden nicht gedruckt.
 """
 from __future__ import annotations
 
@@ -51,6 +52,13 @@ CONTEXT_HEADING = "Im Spiegel der Zeit"
 CONTEXT_MAX_OUTPUT_TOKENS = 1500
 MOTTO_MAX_CHARS = 300
 MOTTOS_FILE = "mottos.yaml"
+MOTTO_KIND_TYPICAL = "typical"
+MOTTO_TYPICAL_LABEL = "zeittypisch, nicht als Quelle belegt"
+MOTTO_STATUSES = ("proposed", "approved", "rejected")
+MOTTO_MAX_SOURCE = 120
+MOTTO_INPUT_CHARS = 6000  # So viel Kapiteltext reicht der KI fuer ein Zitat
+MOTTO_MAX_OUTPUT_TOKENS = 400
+_CYRILLIC = re.compile("[\u0400-\u04ff]")
 _CHAPTER_ID = re.compile(r"^[0-9]{1,4}[a-z]?$")
 
 
@@ -363,7 +371,8 @@ def mottos_path(output_root: Path) -> Path:
 
 @dataclass
 class MottoSet:
-    entries: dict[str, dict[str, Any]] = field(default_factory=dict)  # Kapitel -> gueltiger Eintrag
+    entries: dict[str, dict[str, Any]] = field(default_factory=dict)  # Kapitel -> gedruckter Eintrag
+    pending: dict[str, dict[str, Any]] = field(default_factory=dict)  # zeittypisch, noch nicht freigegeben
     warnings: list[str] = field(default_factory=list)
 
 
@@ -377,6 +386,8 @@ def validate_motto(item: Any, *, this_year: int | None = None) -> tuple[dict[str
     source = _clean(item.get("source"))
     proof = _clean(item.get("public_domain"))
     year = item.get("year")
+    if _clean(item.get("kind")) == MOTTO_KIND_TYPICAL:
+        return _validate_typical(item, chapter, text, source)
     if not _CHAPTER_ID.match(chapter):
         errors.append(f"Kapitel {chapter!r} ist ungültig.")
     if not text:
@@ -393,6 +404,36 @@ def validate_motto(item: Any, *, this_year: int | None = None) -> tuple[dict[str
     if errors:
         return None, errors
     return {"chapter": chapter, "text": text, "source": source, "year": year, "public_domain": proof}, []
+
+
+def _validate_typical(item: dict[str, Any], chapter: str, text: str, source: str) -> tuple[dict[str, Any] | None, list[str]]:
+    """Zeittypisches Zitat: darf erfunden sein, braucht aber Text und eine freie Zuschreibung ohne Belegpflicht."""
+    errors: list[str] = []
+    status = _clean(item.get("status")) or "proposed"
+    if not _CHAPTER_ID.match(chapter):
+        errors.append(f"Kapitel {chapter!r} ist ungültig.")
+    if not text:
+        errors.append("Text fehlt.")
+    elif len(text) > MOTTO_MAX_CHARS:
+        errors.append(f"Text zu lang ({len(text)} Zeichen, höchstens {MOTTO_MAX_CHARS}).")
+    if not source:
+        errors.append("Zuschreibung fehlt (z. B. „Stimme eines Moskauer Kaufmanns, um 1700“).")
+    elif len(source) > MOTTO_MAX_SOURCE:
+        errors.append(f"Zuschreibung zu lang ({len(source)} Zeichen, höchstens {MOTTO_MAX_SOURCE}).")
+    if _CYRILLIC.search(text) or _CYRILLIC.search(source):
+        errors.append("Kyrillische Zeichen sind nicht erlaubt (Zitat muss deutsch sein).")
+    if status not in MOTTO_STATUSES:
+        errors.append(f"Ungültiger Status: {status!r}.")
+    if errors:
+        return None, errors
+    entry: dict[str, Any] = {
+        "chapter": chapter, "text": text, "source": source, "kind": MOTTO_KIND_TYPICAL, "status": status,
+    }
+    if item.get("edited"):
+        entry["edited"] = True
+    if _clean(item.get("model")):
+        entry["model"] = _clean(item.get("model"))
+    return entry, []
 
 
 def load_mottos(output_root: Path) -> MottoSet:
@@ -416,8 +457,11 @@ def load_mottos(output_root: Path) -> MottoSet:
         if entry is None:
             result.warnings.append(f"{label}: {' '.join(errors)} Wird nicht gedruckt.")
             continue
-        if entry["chapter"] in result.entries:
+        if entry["chapter"] in result.entries or entry["chapter"] in result.pending:
             result.warnings.append(f"{label}: Kapitel {entry['chapter']} hat schon ein Zitat, übersprungen.")
+            continue
+        if entry.get("kind") == MOTTO_KIND_TYPICAL and entry.get("status") != "approved":
+            result.pending[entry["chapter"]] = entry  # Vorschlag oder abgelehnt: wird nicht gedruckt, ist aber kein Fehler
             continue
         result.entries[entry["chapter"]] = entry
     return result
@@ -447,6 +491,199 @@ def save_mottos(output_root: Path, entries: list[dict[str, Any]]) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Zeit-Zitat: KI-Vorschlag (zeittypisch, darf erfunden sein)
+# ---------------------------------------------------------------------------
+
+_MOTTO_SYSTEM = (
+    "Du bist Lektor einer kommentierten Klassiker-Ausgabe. Zu einem Kapitel schreibst du ein kurzes, "
+    "zeittypisches Zitat, das heutigen Lesern die Zeit und Welt des Kapitels erklaert. Das Zitat darf "
+    "erfunden sein; es wird als \"zeittypisch, nicht als Quelle belegt\" gekennzeichnet. "
+    "Antworte ausschliesslich mit einem JSON-Objekt."
+)
+
+
+def _motto_prompt(*, chapter_id: str, chapter_text: str, title: str, author: str, errors: list[str] | None = None) -> str:
+    retry = ""
+    if errors:
+        retry = "\nDeine letzte Antwort war ungueltig. Behebe:\n" + "\n".join(f"- {e}" for e in errors) + "\n"
+    book = f"„{title}“" + (f" von {author}" if author else "")
+    return f"""Buch: {book}. Kapitel {chapter_id}.{retry}
+
+Schreibe ein zeittypisches Zitat (Wort einer Zeitgenossin oder eines Zeitgenossen, Sprichwort, Brief- oder Predigtsatz), das die Zeit, Stimmung oder Lebenswelt dieses Kapitels erklaert.
+
+Regeln:
+- Deutsch, ein bis zwei Saetze, hoechstens 260 Zeichen. Keine kyrillischen Zeichen.
+- Es darf erfunden sein. Schreibe es aber so, wie ein Mensch dieser Zeit und dieses Milieus es gesagt haben koennte.
+- Schreibe es keiner realen, namentlich genannten Person zu. Die Zuschreibung ist allgemein: Stand, Ort, ungefaehre Zeit, z. B. "Stimme eines Moskauer Kaufmanns, um 1700" (hoechstens 100 Zeichen).
+- Keine Spoiler: der Leser kennt nur dieses Kapitel und die davor.
+- Keine Anfuehrungszeichen im Text, keine Markdown-Formatierung.
+
+Antworte mit genau diesem JSON:
+{{"text": "Das Zitat", "source": "Zuschreibung"}}
+
+Kapiteltext (Anfang):
+{chapter_text[:MOTTO_INPUT_CHARS]}
+"""
+
+
+def build_llm_motto(
+    *,
+    chapter_id: str,
+    chapter_text: str,
+    model: str | None,
+    title: str = "",
+    author: str = "",
+    client: Any | None = None,
+    retries: int = 1,
+) -> dict[str, Any]:
+    """Ein zeittypisches Zitat als Eintrag (`status: proposed`); bei Verstoessen eine Wiederholung."""
+    model_name = model or CONTEXT_MODEL
+    if client is None:
+        try:
+            client = OpenRouterClient.for_structured(model_name)
+        except OpenRouterError as exc:
+            raise EnrichError(str(exc)) from exc
+    errors: list[str] = []
+    for _ in range(retries + 1):
+        try:
+            raw = client.chat(
+                system=_MOTTO_SYSTEM,
+                user=_motto_prompt(
+                    chapter_id=chapter_id, chapter_text=chapter_text, title=title, author=author, errors=errors or None
+                ),
+                temperature=0.7,
+                max_tokens=MOTTO_MAX_OUTPUT_TOKENS,
+            )
+        except OpenRouterError as exc:
+            raise EnrichError(f"Kapitel {chapter_id}: {exc}") from exc
+        try:
+            data = _extract_json(raw)
+        except VignetteError as exc:
+            errors = [f"Antwort ist kein JSON ({str(exc)[:100]})"]
+            continue
+        if not isinstance(data, dict):
+            errors = ["Antwort ist kein JSON-Objekt."]
+            continue
+        entry, errors = validate_motto({
+            "chapter": chapter_id, "text": str(data.get("text") or "").strip("„“\"' "),
+            "source": data.get("source"), "kind": MOTTO_KIND_TYPICAL, "status": "proposed", "model": model_name,
+        })
+        if entry is not None:
+            return entry
+    raise EnrichError(f"Kapitel {chapter_id}: {errors[0] if errors else 'keine Antwort'}")
+
+
+def _read_motto_items(output_root: Path) -> list[Any]:
+    path = mottos_path(output_root)
+    if not path.exists():
+        return []
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError) as exc:
+        raise ExtrasError(f"{MOTTOS_FILE} ist unlesbar ({exc}). Erst die Datei reparieren, nicht überschreiben.") from exc
+    items = data.get("mottos") if isinstance(data, dict) else None
+    if not isinstance(items, list):
+        if data:
+            raise ExtrasError(f"{MOTTOS_FILE} hat nicht die erwartete Form (Liste 'mottos'). Erst die Datei reparieren.")
+        return []
+    return items
+
+
+def _write_motto_items(output_root: Path, items: list[Any]) -> None:
+    """Schreibt die Liste unveraendert (auch fremde, evtl. unvollstaendige Eintraege), mit Sicherung."""
+    path = mottos_path(output_root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        shutil.copy2(path, path.with_name(path.name + ".bak"))
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(yaml.safe_dump({"mottos": items}, allow_unicode=True, sort_keys=False, width=100), encoding="utf-8")
+    tmp.replace(path)
+
+
+def enrich_mottos(
+    *,
+    repo_root: Path,
+    book: dict[str, Any],
+    style: str,
+    chapters: list[str],
+    model: str | None = None,
+    overwrite: bool = False,
+    dry_run: bool = False,
+    client: Any | None = None,
+    log: Callable[[str], None] | None = None,
+) -> dict[str, Any]:
+    """Zeittypische Zitat-Vorschlaege (je Kapitel einer); mit `dry_run` nur Plan und Kostenschaetzung.
+
+    Vorhandene Eintraege bleiben ohne `overwrite` unberuehrt. Auch mit `overwrite` werden belegte,
+    freigegebene und von Hand bearbeitete Eintraege nie ersetzt (Aktion `geschuetzt`).
+    """
+    say = log or (lambda _m: None)
+    output_root = book_output_root(repo_root, book)
+    items = _read_motto_items(output_root)
+    by_chapter = {
+        _clean(item.get("chapter")): index for index, item in enumerate(items) if isinstance(item, dict)
+    }
+    rows: list[dict[str, Any]] = []
+    estimated_chars = 0
+    pending: list[tuple[str, str]] = []
+    for chapter_id in chapters:
+        scenes = read_scenes(output_root, style, chapter_id)
+        if not scenes:
+            rows.append({"chapter": chapter_id, "action": "ohne-text"})
+            continue
+        index = by_chapter.get(chapter_id)
+        if index is not None and not overwrite:
+            rows.append({"chapter": chapter_id, "action": "cache"})
+            continue
+        if index is not None:
+            old = items[index]
+            if old.get("kind") != MOTTO_KIND_TYPICAL or old.get("status") == "approved" or old.get("edited"):
+                rows.append({"chapter": chapter_id, "action": "geschuetzt"})
+                continue
+        text = _chapter_text(scenes)[:MOTTO_INPUT_CHARS]
+        rows.append({"chapter": chapter_id, "action": "openrouter", "chars": len(text)})
+        estimated_chars += len(text)
+        pending.append((chapter_id, text))
+    written = 0
+    if not dry_run:
+        for chapter_id, text in pending:
+            say(f"Kapitel {chapter_id}: openrouter")
+            entry = build_llm_motto(
+                chapter_id=chapter_id, chapter_text=text, model=model,
+                title=str(book.get("title") or ""), author=str(book.get("author") or ""), client=client,
+            )
+            # Datei je Kapitel frisch lesen: parallele Handpflege geht nicht verloren, ein Abbruch behaelt die fertigen.
+            fresh = _read_motto_items(output_root)
+            slot = next(
+                (i for i, item in enumerate(fresh) if isinstance(item, dict) and _clean(item.get("chapter")) == chapter_id),
+                None,
+            )
+            if slot is None:
+                fresh.append(entry)
+            elif fresh[slot].get("kind") == MOTTO_KIND_TYPICAL and fresh[slot].get("status") != "approved" and not fresh[slot].get("edited"):
+                fresh[slot] = entry
+            else:
+                say(f"  Kapitel {chapter_id}: inzwischen belegt oder freigegeben, Vorschlag verworfen.")
+                continue
+            _write_motto_items(output_root, fresh)
+            written += 1
+    input_tokens = estimated_chars // CHARS_PER_TOKEN + 450 * len(pending)
+    output_tokens = 120 * len(pending)
+    return {
+        "book_id": book.get("id"),
+        "style": style,
+        "dry_run": dry_run,
+        "chapters": rows,
+        "written": written,
+        "estimated_input_tokens": input_tokens,
+        "estimate": build_estimate(
+            model=(model or CONTEXT_MODEL) if pending else None,
+            calls=len(pending), input_tokens=input_tokens, output_tokens=output_tokens,
+        ),
+    }
+
+
+# ---------------------------------------------------------------------------
 # Plan fuer den Export
 # ---------------------------------------------------------------------------
 
@@ -456,6 +693,8 @@ def _quote(text: str) -> str:
 
 
 def _motto_source(entry: dict[str, Any]) -> str:
+    if entry.get("kind") == MOTTO_KIND_TYPICAL:
+        return f"{entry['source']} ({MOTTO_TYPICAL_LABEL})"
     return f"{entry['source']}, {entry['year']}"
 
 
@@ -786,8 +1025,11 @@ def mottos_view(output_root: Path) -> dict[str, Any]:
         "revision": review.file_revision(path),
         "entries": items,
         "valid_chapters": sorted(loaded.entries),
+        "pending_chapters": sorted(loaded.pending),
         "warnings": warnings + loaded.warnings,
         "max_chars": MOTTO_MAX_CHARS,
+        "max_source": MOTTO_MAX_SOURCE,
+        "typical_label": MOTTO_TYPICAL_LABEL,
     }
 
 

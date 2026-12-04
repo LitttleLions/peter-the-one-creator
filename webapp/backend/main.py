@@ -169,6 +169,7 @@ class ActionPlanRequest(BaseModel):
     no_reference: bool = False
     allow_paid_generation: bool = False
     allow_paid_llm: bool = False
+    mottos: bool = False
     intensity: str | None = None
     skip_existing: bool = False
     include_test: bool = False
@@ -952,6 +953,7 @@ def _build_action_command(plan: ActionPlanRequest, repo_root: Path) -> list[str]
                     overwrite=plan.overwrite,
                     dry_run=plan.dry_run,
                     allow_paid_llm=plan.allow_paid_llm,
+                    mottos=plan.mottos,
                 )
             )
         except ValueError as exc:

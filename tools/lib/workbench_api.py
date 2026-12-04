@@ -186,6 +186,7 @@ class EnrichContextOptions:
     overwrite: bool = False
     dry_run: bool = False
     allow_paid_llm: bool = False
+    mottos: bool = False  # zeittypische Zeit-Zitate statt Kontextseiten
 
 
 @dataclass(frozen=True)
@@ -670,6 +671,8 @@ def build_enrich_context_command(options: EnrichContextOptions) -> list[str]:
         cmd.append("--overwrite")
     if options.dry_run:
         cmd.append("--dry-run")
+    if options.mottos:
+        cmd.append("--mottos")
     return cmd
 
 

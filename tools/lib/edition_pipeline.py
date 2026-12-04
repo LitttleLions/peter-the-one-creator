@@ -30,6 +30,7 @@ from lib.edition_extras import (
     ExtrasError,
     context_overview,
     enrich_context,
+    enrich_mottos,
     load_mottos,
 )
 from lib.enrich_footnotes import (
@@ -46,7 +47,7 @@ from lib.output_paths import book_output_root
 
 # Diese Job-Arten schreiben in Bibel, Kapitel-Caches, Anreicherung oder Exportordner.
 LOCKED_KINDS = frozenset({"analyze_book", "enrich", "enrich_context", "export"})
-STEPS = ("analyze", "footnotes", "context")
+STEPS = ("analyze", "footnotes", "context", "mottos")
 
 _SAFE_STYLE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 _SAFE_CHAPTER = re.compile(r"^\d{1,4}[a-z]?$")
@@ -168,6 +169,12 @@ def estimate_step(
             )
         elif step == "context":
             report = enrich_context(
+                repo_root=repo_root, book=book, style=style, chapters=chapters, model=model,
+                overwrite=overwrite, dry_run=True,
+            )
+            estimate = report["estimate"]
+        elif step == "mottos":
+            report = enrich_mottos(
                 repo_root=repo_root, book=book, style=style, chapters=chapters, model=model,
                 overwrite=overwrite, dry_run=True,
             )
@@ -444,11 +451,16 @@ def edition_stages(*, repo_root: Path, book: dict[str, Any], style: str) -> dict
         valid = len(motto_set.entries)
         if motto_set.warnings:
             state, summary = "todo", motto_set.warnings[0]
-        elif valid == 0:
-            state, summary = "todo", "Noch kein Zitat eingetragen (nur aus gemeinfreien Quellen, mit Beleg)."
+        elif valid == 0 and not motto_set.pending:
+            state, summary = "todo", "Noch kein Zitat: per KI vorschlagen (zeittypisch) oder mit Beleg von Hand eintragen."
+        elif motto_set.pending:
+            state, summary = "todo", f"{valid} freigegeben, {len(motto_set.pending)} Vorschläge warten auf Freigabe."
         else:
             state, summary = "done", f"{valid} Zitat(e) für {valid} Kapitel."
-        stages.append(_stage("mottos", 8, state, summary, valid=valid, warnings=list(motto_set.warnings)))
+        stages.append(_stage(
+            "mottos", 8, state, summary, valid=valid, pending=len(motto_set.pending),
+            warnings=list(motto_set.warnings),
+        ))
 
     # Stufe 9: Export (immer möglich; Warnungen statt Sperre)
     warnings: list[str] = []

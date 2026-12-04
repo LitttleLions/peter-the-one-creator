@@ -1153,6 +1153,41 @@ class BackendApiTests(unittest.TestCase):
         self.assertIn("tools/enrich_context.py", command)
         self.assertEqual(busy.status_code, 409)
 
+    def test_zeit_zitate_zeittypisch_estimate_job_und_freigabe(self) -> None:
+        self._prepare_review_data()
+        with patch("lib.edition_extras.OpenRouterClient", side_effect=AssertionError("Netzwerk")):
+            estimate = self.client.post(
+                "/api/books/sample/edition/estimate", json={"step": "mottos", "style": "stil"}
+            )
+        self.assertEqual(estimate.status_code, 200, estimate.text)
+        self.assertGreaterEqual(estimate.json()["estimate"]["calls"], 1)
+        self.assertFalse((self.repo_root / "books" / "sample" / "work" / "mottos.yaml").exists())
+        body = {
+            "action": "enrich_context", "book_id": "sample", "style": "stil", "scope": "chapter",
+            "chapter": "001", "mottos": True,
+        }
+        self.assertEqual(self.client.post("/api/jobs", json=body).status_code, 400)  # kostet Geld
+        with patch("webapp.backend.main.dashboard_jobs.start_job") as start_job:
+            start_job.return_value = {
+                "job_id": "job-motto", "status": "running", "book_id": "sample", "style": "stil",
+                "provider": "openrouter", "kind": "enrich_context", "started_at": "2026-12-04T12:00:00",
+                "log_path": "var/dashboard-jobs/job-motto.log",
+            }
+            ok = self.client.post("/api/jobs", json={**body, "allow_paid_llm": True})
+        self.assertEqual(ok.status_code, 200, ok.text)
+        command = start_job.call_args.args[0] if start_job.call_args.args else start_job.call_args.kwargs.get("command")
+        self.assertIn("--mottos", command)
+        mottos = self.client.get("/api/books/sample/edition/mottos").json()
+        typical = {
+            "chapter": "001", "text": "Wer kein Holz hat, friert.", "source": "Stimme eines Bauern, um 1690",
+            "kind": "typical", "status": "approved",
+        }
+        saved = self.client.put(
+            "/api/books/sample/edition/mottos", json={"revision": mottos["revision"], "entries": [typical]}
+        )
+        self.assertEqual(saved.status_code, 200, saved.text)
+        self.assertEqual(saved.json()["valid_chapters"], ["001"])
+
     def test_edition_estimate_heuristik_ist_kostenlos(self) -> None:
         response = self.client.post(
             "/api/books/sample/edition/estimate",

@@ -253,6 +253,96 @@ class MottoTests(ExtrasTestCase):
         self.assertIn("von Hand", backup.read_text(encoding="utf-8"))
 
 
+def typical(**over) -> dict:
+    base = {"chapter": "001", "text": "Wer im Winter kein Holz hat, hat im Sommer keine Ruhe.",
+            "source": "Stimme eines Bauern, um 1690", "kind": "typical", "status": "proposed"}
+    base.update(over)
+    return base
+
+
+def motto_reply(text="Der Winter frisst, wer kein Holz hat.", source="Stimme eines Bauern, um 1690") -> str:
+    return json.dumps({"text": text, "source": source}, ensure_ascii=False)
+
+
+class TypicalMottoTests(ExtrasTestCase):
+    def test_zeittypisch_braucht_keinen_beleg_aber_text_und_zuschreibung(self) -> None:
+        entry, errors = ex.validate_motto(typical())
+        self.assertEqual(errors, [])
+        self.assertEqual(entry["kind"], "typical")
+        _, errors = ex.validate_motto(typical(source=""))
+        self.assertTrue(errors)
+        _, errors = ex.validate_motto(typical(text="Привет"))
+        self.assertTrue(any("Kyrillisch" in e for e in errors))
+        _, errors = ex.validate_motto(typical(status="egal"))
+        self.assertTrue(errors)
+
+    def test_nur_freigegebene_zeittypische_werden_gedruckt_und_gekennzeichnet(self) -> None:
+        self.write_mottos([
+            typical(chapter="001", status="approved"), typical(chapter="002"),
+            motto(chapter="003"),
+        ])
+        loaded = ex.load_mottos(self.out)
+        self.assertEqual(sorted(loaded.entries), ["001", "003"])
+        self.assertEqual(sorted(loaded.pending), ["002"])
+        self.assertEqual(loaded.warnings, [])
+        plan = ex.build_extras_plan(self.out, "stil", self.chapters(), context=False, epigraph=True)
+        text, source = plan.motto_plain("001")
+        self.assertIn("nicht als Quelle belegt", source)
+        self.assertIsNone(plan.motto_plain("002"))
+
+    def test_belegtes_zitat_bleibt_unveraendert_gedruckt(self) -> None:
+        self.write_mottos([motto()])
+        plan = ex.build_extras_plan(self.out, "stil", self.chapters(), context=False, epigraph=True)
+        self.assertEqual(plan.motto_plain("001")[1], "— Wittgenstein, 1921")
+
+    def test_dry_run_ruft_nichts_auf_und_schaetzt(self) -> None:
+        client = FakeClient()
+        result = ex.enrich_mottos(repo_root=self.root, book=self.book, style="stil", chapters=["001", "002"],
+                                  dry_run=True, client=client)
+        self.assertEqual(client.calls, [])
+        self.assertEqual(result["estimate"]["calls"], 2)
+        self.assertFalse(ex.mottos_path(self.out).exists())
+
+    def test_erzeugt_vorschlag_und_laesst_fremde_eintraege_unberuehrt(self) -> None:
+        self.write_mottos([motto(chapter="002"), {"chapter": "009", "text": "unvollstaendig"}])
+        client = FakeClient(motto_reply())
+        result = ex.enrich_mottos(repo_root=self.root, book=self.book, style="stil", chapters=["001", "002"], client=client)
+        self.assertEqual(result["written"], 1)
+        self.assertEqual(len(client.calls), 1)
+        items = yaml.safe_load(ex.mottos_path(self.out).read_text(encoding="utf-8"))["mottos"]
+        self.assertEqual([i["chapter"] for i in items], ["002", "009", "001"])
+        self.assertEqual(items[1], {"chapter": "009", "text": "unvollstaendig"})
+        new = items[2]
+        self.assertEqual((new["kind"], new["status"]), ("typical", "proposed"))
+        self.assertIn("model", new)
+
+    def test_overwrite_ersetzt_nur_offene_zeittypische(self) -> None:
+        self.write_mottos([typical(chapter="001"), typical(chapter="002", status="approved")])
+        client = FakeClient(motto_reply("Neuer Satz ueber die Zeit."))
+        result = ex.enrich_mottos(repo_root=self.root, book=self.book, style="stil", chapters=["001", "002"],
+                                  overwrite=True, client=client)
+        actions = {r["chapter"]: r["action"] for r in result["chapters"]}
+        self.assertEqual(actions, {"001": "openrouter", "002": "geschuetzt"})
+        items = yaml.safe_load(ex.mottos_path(self.out).read_text(encoding="utf-8"))["mottos"]
+        self.assertEqual(items[0]["text"], "Neuer Satz ueber die Zeit.")
+
+    def test_ohne_overwrite_bleibt_vorhandenes(self) -> None:
+        self.write_mottos([typical(chapter="001")])
+        client = FakeClient()
+        result = ex.enrich_mottos(repo_root=self.root, book=self.book, style="stil", chapters=["001"], client=client)
+        self.assertEqual(result["chapters"][0]["action"], "cache")
+        self.assertEqual(client.calls, [])
+
+    def test_retry_bei_ungueltiger_antwort(self) -> None:
+        client = FakeClient(motto_reply(text="Привет"), motto_reply())
+        entry = ex.build_llm_motto(chapter_id="001", chapter_text="x", model=None, client=client)
+        self.assertEqual(len(client.calls), 2)
+        self.assertEqual(entry["status"], "proposed")
+        with self.assertRaises(ex.EnrichError):
+            ex.build_llm_motto(chapter_id="001", chapter_text="x", model=None,
+                               client=FakeClient(motto_reply(text=""), motto_reply(text="")))
+
+
 class PlanTests(ExtrasTestCase):
     def plan(self, **kw):
         opts = {"context": True, "epigraph": True}

@@ -26,6 +26,24 @@ if str(TOOLS_DIR) not in sys.path:
 
 from lib import dashboard_jobs  # noqa: E402
 from lib.book_project import book_project  # noqa: E402
+from lib.edition_review import (  # noqa: E402
+    ConflictError,
+    ReviewError,
+    characters_view,
+    names_apply,
+    names_plan,
+    notes_overview,
+    notes_view,
+    update_characters,
+    update_notes,
+)
+from lib.edition_pipeline import (  # noqa: E402
+    LOCKED_KINDS,
+    PipelineError,
+    edition_stages,
+    estimate_step,
+    running_book_job,
+)
 from lib.edition import (  # noqa: E402
     EditionConfigError,
     available_profiles,
@@ -180,6 +198,35 @@ class EditionUpdateRequest(BaseModel):
     modules: dict[str, Any] = {}
 
 
+class EditionEstimateRequest(BaseModel):
+    step: str
+    style: str
+    provider: str = "openrouter"
+    model: str | None = None
+    intensity: str = "medium"
+    scope: str = "book"
+    chapter: str | None = None
+    start_chapter: str | None = None
+    end_chapter: str | None = None
+    overwrite: bool = False
+
+
+class CharactersUpdateRequest(BaseModel):
+    revision: str
+    statuses: dict[str, str] = {}
+    approve_rest: bool = False
+
+
+class NamesApplyRequest(BaseModel):
+    plan_hash: str
+
+
+class NotesUpdateRequest(BaseModel):
+    revision: str
+    changes: list[dict[str, Any]] = []
+    approve_rest: bool = False
+
+
 class GitignoreSettingsUpdateRequest(BaseModel):
     large_assets: bool
 
@@ -240,6 +287,24 @@ def _book_summary(book: dict[str, Any], repo_root: Path) -> dict[str, Any]:
         "missing_scenes": missing,
         "book_root": book.get("book_root"),
     }
+
+
+def _ensure_book_idle(repo_root: Path, book_id: str) -> None:
+    busy = running_book_job(repo_root, book_id)
+    if busy:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Fuer dieses Buch laeuft bereits ein Job ({busy.get('kind')}, {busy.get('job_id')}).",
+        )
+
+
+def _review_call(func: Any, *args: Any, **kwargs: Any) -> Any:
+    try:
+        return func(*args, **kwargs)
+    except ConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ReviewError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 def _load_book_or_404(repo_root: Path, book_id: str) -> dict[str, Any]:
@@ -1347,6 +1412,129 @@ def create_app(repo_root: Path = REPO_ROOT) -> FastAPI:
         export_path.write_text(new_text, encoding="utf-8", newline="")
         return jsonable({"book_id": book_id, "saved": True, **edition, "profiles": available_profiles()}, root)
 
+    @app.get("/api/books/{book_id}/bible/characters")
+    def api_bible_characters_get(book_id: str, request: Request) -> dict[str, Any]:
+        root = _repo_root(request)
+        book = _load_book_or_404(root, book_id)
+        return jsonable({"book_id": book_id, **_review_call(characters_view, book_output_root(root, book))}, root)
+
+    @app.put("/api/books/{book_id}/bible/characters")
+    def api_bible_characters_update(
+        book_id: str, payload: CharactersUpdateRequest, request: Request
+    ) -> dict[str, Any]:
+        root = _repo_root(request)
+        book = _load_book_or_404(root, book_id)
+        _ensure_book_idle(root, book_id)
+        view = _review_call(
+            update_characters,
+            book_output_root(root, book),
+            revision=payload.revision,
+            statuses=payload.statuses,
+            approve_rest=payload.approve_rest,
+        )
+        return jsonable({"book_id": book_id, "saved": True, **view}, root)
+
+    @app.get("/api/books/{book_id}/edition/names-plan")
+    def api_edition_names_plan(book_id: str, request: Request) -> dict[str, Any]:
+        root = _repo_root(request)
+        book = _load_book_or_404(root, book_id)
+        return jsonable(
+            {"book_id": book_id, **_review_call(names_plan, root, book, book_output_root(root, book))}, root
+        )
+
+    @app.post("/api/books/{book_id}/edition/names-apply")
+    def api_edition_names_apply(
+        book_id: str, payload: NamesApplyRequest, request: Request
+    ) -> dict[str, Any]:
+        root = _repo_root(request)
+        book = _load_book_or_404(root, book_id)
+        _ensure_book_idle(root, book_id)
+        result = _review_call(names_apply, root, book, book_output_root(root, book), payload.plan_hash)
+        return jsonable({"book_id": book_id, **result}, root)
+
+    @app.get("/api/books/{book_id}/edition/notes")
+    def api_edition_notes_overview(
+        book_id: str, request: Request, style: str | None = Query(default=None)
+    ) -> dict[str, Any]:
+        root = _repo_root(request)
+        book = _load_book_or_404(root, book_id)
+        chosen = style or str(book.get("style_mode") or "")
+        rows = _review_call(notes_overview, book_output_root(root, book), chosen)
+        return jsonable({"book_id": book_id, "style": chosen, "chapters": rows}, root)
+
+    @app.get("/api/books/{book_id}/edition/notes/{chapter}")
+    def api_edition_notes_get(
+        book_id: str, chapter: str, request: Request, style: str | None = Query(default=None)
+    ) -> dict[str, Any]:
+        root = _repo_root(request)
+        book = _load_book_or_404(root, book_id)
+        chosen = style or str(book.get("style_mode") or "")
+        view = _review_call(notes_view, book_output_root(root, book), chosen, chapter)
+        return jsonable({"book_id": book_id, **view}, root)
+
+    @app.put("/api/books/{book_id}/edition/notes/{chapter}")
+    def api_edition_notes_update(
+        book_id: str,
+        chapter: str,
+        payload: NotesUpdateRequest,
+        request: Request,
+        style: str | None = Query(default=None),
+    ) -> dict[str, Any]:
+        root = _repo_root(request)
+        book = _load_book_or_404(root, book_id)
+        _ensure_book_idle(root, book_id)
+        chosen = style or str(book.get("style_mode") or "")
+        view = _review_call(
+            update_notes,
+            book_output_root(root, book),
+            chosen,
+            chapter,
+            revision=payload.revision,
+            changes=payload.changes,
+            approve_rest=payload.approve_rest,
+        )
+        return jsonable({"book_id": book_id, "saved": True, **view}, root)
+
+    @app.get("/api/books/{book_id}/edition/stages")
+    def api_book_edition_stages(
+        book_id: str, request: Request, style: str | None = Query(default=None)
+    ) -> dict[str, Any]:
+        """Zustand der Stufen „Edition vorbereiten“, aus den Dateien berechnet."""
+        root = _repo_root(request)
+        book = _load_book_or_404(root, book_id)
+        chosen = style or str(book.get("style_mode") or "")
+        try:
+            result = edition_stages(repo_root=root, book=book, style=chosen)
+        except PipelineError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return jsonable(result, root)
+
+    @app.post("/api/books/{book_id}/edition/estimate")
+    def api_book_edition_estimate(
+        book_id: str, payload: EditionEstimateRequest, request: Request
+    ) -> dict[str, Any]:
+        """Kostenrichtwert fuer Analyse oder Fussnoten: Dry-Run, kein Netzwerk, keine Schreibzugriffe."""
+        root = _repo_root(request)
+        book = _load_book_or_404(root, book_id)
+        try:
+            result = estimate_step(
+                repo_root=root,
+                book=book,
+                step=payload.step,
+                style=payload.style,
+                provider=payload.provider,
+                model=payload.model,
+                intensity=payload.intensity,
+                scope=payload.scope,
+                chapter=payload.chapter,
+                start_chapter=payload.start_chapter,
+                end_chapter=payload.end_chapter,
+                overwrite=payload.overwrite,
+            )
+        except PipelineError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return jsonable({"book_id": book_id, **result}, root)
+
     @app.get("/api/website/books")
     def api_website_books(
         request: Request,
@@ -1562,6 +1750,16 @@ def create_app(repo_root: Path = REPO_ROOT) -> FastAPI:
         _validate_ollama_model(plan)
         command = _build_action_command(plan, root)
         book_id, style, provider, kind = _background_job_metadata(plan)
+        if kind in LOCKED_KINDS:
+            busy = running_book_job(root, book_id)
+            if busy:
+                raise HTTPException(
+                    status_code=409,
+                    detail=(
+                        f"Fuer dieses Buch laeuft bereits ein Job ({busy.get('kind')}, "
+                        f"{busy.get('job_id')}). Erst abwarten oder stoppen."
+                    ),
+                )
         job = dashboard_jobs.start_job(
             command,
             book_id=book_id,

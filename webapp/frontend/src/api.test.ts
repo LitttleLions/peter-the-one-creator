@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { formatProgress, getBookEdition, getBookNames, getBookWebsite, getLog, getLogs, getWebsiteBooks, jobEventsUrl, parseSseJobPayload, planAction, saveBookEdition, saveBookSettings, saveBookWebsite, startAnalyzeBookJob, startBuildShelfWebsiteJob, startBuildWebpageDistJob, startExportJob, startReviewJob, startTranslateBatchJob } from "./api";
+import { applyNamesPlan, estimateEditionStep, formatProgress, getEditionStages, getNotesChapter, isConflictError, saveBibleCharacters, saveNotesChapter, startEnrichJob, getBookEdition, getBookNames, getBookWebsite, getLog, getLogs, getWebsiteBooks, jobEventsUrl, parseSseJobPayload, planAction, saveBookEdition, saveBookSettings, saveBookWebsite, startAnalyzeBookJob, startBuildShelfWebsiteJob, startBuildWebpageDistJob, startExportJob, startReviewJob, startTranslateBatchJob } from "./api";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -369,5 +369,58 @@ describe("api helpers", () => {
       method: "PUT",
       body: expect.stringContaining('"profile":"klassiker-standard"')
     }));
+  });
+});
+
+describe("edition wizard api", () => {
+  function mockOk(body: unknown) {
+    return vi.spyOn(globalThis, "fetch").mockResolvedValue({ ok: true, json: async () => body } as Response);
+  }
+
+  it("liest Stufen mit kodiertem Stil", async () => {
+    const fetchMock = mockOk({ book_id: "aelita", style: "stil 03", busy: null, stages: [] });
+    await getEditionStages("aelita", "stil 03");
+    expect(fetchMock).toHaveBeenCalledWith("/api/books/aelita/edition/stages?style=stil%2003", expect.any(Object));
+  });
+
+  it("schaetzt Kosten per POST", async () => {
+    const fetchMock = mockOk({ paid: false });
+    await estimateEditionStep("aelita", { step: "footnotes", style: "s", provider: "openrouter" });
+    expect(fetchMock).toHaveBeenCalledWith("/api/books/aelita/edition/estimate", expect.objectContaining({
+      method: "POST",
+      body: expect.stringContaining('"step":"footnotes"')
+    }));
+  });
+
+  it("startet Enrich-Jobs mit Kostenfreigabe", async () => {
+    const fetchMock = mockOk({ job: { job_id: "j" }, command: [] });
+    await startEnrichJob({ action: "enrich", book_id: "aelita", style: "s", provider: "openrouter", allow_paid_llm: true });
+    expect(fetchMock).toHaveBeenCalledWith("/api/jobs", expect.objectContaining({
+      body: expect.stringContaining('"allow_paid_llm":true')
+    }));
+  });
+
+  it("speichert Figuren und Noten mit Revision", async () => {
+    const fetchMock = mockOk({});
+    await saveBibleCharacters("aelita", { revision: "r1", statuses: { a: "approved" } });
+    await getNotesChapter("aelita", "001", "s");
+    await saveNotesChapter("aelita", "001", "s", { revision: "r2", changes: [{ id: "fn_001_01", status: "approved" }] });
+    await applyNamesPlan("aelita", "h1");
+    expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/books/aelita/bible/characters", expect.objectContaining({
+      method: "PUT", body: expect.stringContaining('"revision":"r1"')
+    }));
+    expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/books/aelita/edition/notes/001?style=s", expect.any(Object));
+    expect(fetchMock).toHaveBeenNthCalledWith(3, "/api/books/aelita/edition/notes/001?style=s", expect.objectContaining({
+      method: "PUT", body: expect.stringContaining('"revision":"r2"')
+    }));
+    expect(fetchMock).toHaveBeenNthCalledWith(4, "/api/books/aelita/edition/names-apply", expect.objectContaining({
+      body: '{"plan_hash":"h1"}'
+    }));
+  });
+
+  it("erkennt Konflikte an der Statuszahl", () => {
+    expect(isConflictError(new Error("409 Conflict: {}"))).toBe(true);
+    expect(isConflictError(new Error("400 Bad Request"))).toBe(false);
+    expect(isConflictError("409")).toBe(false);
   });
 });

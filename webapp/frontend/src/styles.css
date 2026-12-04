@@ -1058,3 +1058,84 @@ textarea.setting-editor {
     grid-column: 2;
   }
 }
+
+/* Edition vorbereiten: Stufenanzeige */
+.stage-card {
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  background: hsl(var(--background));
+}
+
+.stage-card[data-state="skipped"],
+.stage-card[data-state="blocked"] {
+  opacity: 0.75;
+}
+
+.stage-head {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  text-align: left;
+}
+
+.stage-state {
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.stage-summary {
+  min-width: 0;
+  overflow: hidden;
+  color: hsl(var(--muted-foreground));
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stage-body {
+  border-top: 1px solid hsl(var(--border));
+  padding: 16px;
+}
+
+.note-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.note-card[data-status="approved"] {
+  border-color: hsl(var(--success) / 0.5);
+}
+
+.note-card[data-status="rejected"] {
+  opacity: 0.6;
+}
+
+.note-context {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.note-context mark {
+  background: hsl(var(--warning) / 0.3);
+  padding: 0 2px;
+}
+
+.form-field textarea {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+}

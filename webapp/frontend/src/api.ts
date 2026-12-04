@@ -1,6 +1,7 @@
 import type {
   ActionPlanResponse,
   AnalyzeBookRequest,
+  BibleCharactersResponse,
   BookStylesResponse,
   BookNamesResponse,
   BookSettingsSaveRequest,
@@ -10,8 +11,12 @@ import type {
   BuildShelfWebsiteRequest,
   BuildWebpageDistRequest,
   ChaptersResponse,
+  EditionEstimateRequest,
+  EditionEstimateResponse,
   EditionModules,
   EditionSettings,
+  EditionStagesResponse,
+  EnrichJobRequest,
   GitignoreSettings,
   ExportInfoResponse,
   ExportJobRequest,
@@ -27,6 +32,10 @@ import type {
   ModelsResponse,
   OptimizeAssetsRequest,
   MarketingContext,
+  NamesPlanResponse,
+  NoteChange,
+  NotesChapterResponse,
+  NotesOverviewResponse,
   MarketingJobRequest,
   XClipJobRequest,
   HiggsfieldModelsResponse,
@@ -320,4 +329,76 @@ export function formatProgress(job?: JobDetail | null): string {
     return "kein Fortschritt";
   }
   return `${job.progress.done}/${job.progress.total}`;
+}
+
+export function isConflictError(error: unknown): boolean {
+  return error instanceof Error && error.message.startsWith("409");
+}
+
+function bookUrl(bookId: string, path: string, style?: string): string {
+  const params = style ? `?style=${encodeURIComponent(style)}` : "";
+  return `/api/books/${encodeURIComponent(bookId)}/${path}${params}`;
+}
+
+export function getEditionStages(bookId: string, style?: string): Promise<EditionStagesResponse> {
+  return requestJson<EditionStagesResponse>(bookUrl(bookId, "edition/stages", style));
+}
+
+export function estimateEditionStep(bookId: string, payload: EditionEstimateRequest): Promise<EditionEstimateResponse> {
+  return requestJson<EditionEstimateResponse>(bookUrl(bookId, "edition/estimate"), {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
+}
+
+export function startEnrichJob(payload: EnrichJobRequest): Promise<JobStartResponse> {
+  return requestJson<JobStartResponse>("/api/jobs", {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
+}
+
+export function getBibleCharacters(bookId: string): Promise<BibleCharactersResponse> {
+  return requestJson<BibleCharactersResponse>(bookUrl(bookId, "bible/characters"));
+}
+
+export function saveBibleCharacters(
+  bookId: string,
+  payload: { revision: string; statuses?: Record<string, string>; approve_rest?: boolean }
+): Promise<BibleCharactersResponse> {
+  return requestJson<BibleCharactersResponse>(bookUrl(bookId, "bible/characters"), {
+    method: "PUT",
+    body: JSON.stringify(payload)
+  });
+}
+
+export function getNamesPlan(bookId: string): Promise<NamesPlanResponse> {
+  return requestJson<NamesPlanResponse>(bookUrl(bookId, "edition/names-plan"));
+}
+
+export function applyNamesPlan(bookId: string, planHash: string): Promise<{ applied: number }> {
+  return requestJson<{ applied: number }>(bookUrl(bookId, "edition/names-apply"), {
+    method: "POST",
+    body: JSON.stringify({ plan_hash: planHash })
+  });
+}
+
+export function getNotesOverview(bookId: string, style: string): Promise<NotesOverviewResponse> {
+  return requestJson<NotesOverviewResponse>(bookUrl(bookId, "edition/notes", style));
+}
+
+export function getNotesChapter(bookId: string, chapter: string, style: string): Promise<NotesChapterResponse> {
+  return requestJson<NotesChapterResponse>(bookUrl(bookId, `edition/notes/${encodeURIComponent(chapter)}`, style));
+}
+
+export function saveNotesChapter(
+  bookId: string,
+  chapter: string,
+  style: string,
+  payload: { revision: string; changes?: NoteChange[]; approve_rest?: boolean }
+): Promise<NotesChapterResponse> {
+  return requestJson<NotesChapterResponse>(bookUrl(bookId, `edition/notes/${encodeURIComponent(chapter)}`, style), {
+    method: "PUT",
+    body: JSON.stringify(payload)
+  });
 }

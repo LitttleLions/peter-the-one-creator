@@ -70,17 +70,17 @@ Anmerkungstitel im PDF als `<p>`, nicht als Überschrift.
 
 Stufen: 1 Profil, 2 Analyse, 3 Figuren prüfen, 4 Namen, 5 Fußnoten, 6 Noten prüfen, 7 Export.
 
-- [ ] **5.1 Backend-Grundlagen**: Validierung `style`/`chapter`, Job-Sperre pro Buch (409), synchroner Endpunkt `POST …/edition/estimate`.
-- [ ] **5.2 Stufenzustand**: `GET …/edition/stages` (done/todo/blocked/stale aus Dateien, unter 300 ms bei 30 Kapiteln).
-- [ ] **5.3 Figuren-Endpunkte**: `GET/PUT …/bible/characters`, atomar, optimistische Sperre.
-- [ ] **5.4 Namen plan/apply**: Plan synchron, Apply mit Plan-Hash, Kommentare in `names.yaml` bleiben.
-- [ ] **5.5 Enrichment-Endpunkte**: Liste, Lesen, PUT je Kapitel (Status, Text setzt `edited`, Sammelfreigabe), Validator serverseitig.
-- [ ] **5.6 Gerüst Stufenanzeige + Stufen 1, 2, 7**: Kostendialog vor dem Job; Kette steuert das Frontend.
-- [ ] **5.7 Stufe 3 Figuren prüfen**: Warnmarken, „Alle übrigen freigeben“ mit Bestätigung.
-- [ ] **5.8 Stufe 4 Namen**: Plan als Tabelle, Anwenden.
-- [ ] **5.9 Stufen 5/6 Fußnoten und Noten prüfen**: Kapitelansicht, Kosten zuerst, `--missing`, Freigabe/Ablehnung/Bearbeitung, veraltete Kapitel markiert.
-- [ ] **5.10 Exportseite**: aktive Module, Zahl freigegebener Noten und Figuren, Warnung bei aktivem Modul ohne Freigaben.
-- [ ] **5.11 Tests und Sichtprobe**: `api.test.ts`, `test_backend_api.py`, Browser-Sichtprobe mit Sebastian.
+- [x] **5.1 Backend-Grundlagen** (`tools/lib/edition_pipeline.py`): Validierung `style`/`chapter`, Job-Sperre pro Buch für analyze_book/enrich/export (409, auch für alle schreibenden Freigabe-Endpunkte), synchroner Endpunkt `POST …/edition/estimate` (Dry-Run, kein Netzwerk).
+- [x] **5.2 Stufenzustand**: `GET …/edition/stages` (done/todo/blocked/stale/skipped aus Dateien; Berechnung Aelita 30 Kapitel ca. 80 ms, Endpunkt gesamt ca. 270 ms inkl. `load_books`).
+- [x] **5.3 Figuren-Endpunkte** (`tools/lib/edition_review.py`): `GET/PUT …/bible/characters`, atomar, Revision (409 bei veraltetem Stand), „alle übrigen freigeben“, Warnmarken (kein Rollenhinweis, Aussehen ohne Beleg, Name auch als Begriff/Ort).
+- [x] **5.4 Namen plan/apply**: `GET …/edition/names-plan`, `POST …/edition/names-apply` mit Plan-Hash (409 bei veraltetem Plan). Abweichung: `write_names` schreibt die Datei neu (Kommentare gehen verloren, wie bei allen bisherigen Schreibern); stattdessen entsteht vorher `names.yaml.bak`.
+- [x] **5.5 Enrichment-Endpunkte**: `GET …/edition/notes`, `GET/PUT …/edition/notes/{kapitel}`: Status, Text/Typ (setzt `edited`), Sammelfreigabe; Freigabe und Bearbeitung laufen durch den Validator (nichts wird gespeichert, wenn er ablehnt); Kapitel nur aus der Kapitelliste, Schreiben nur unter `work/enrichment/<stil>/`.
+- [x] **5.6 Gerüst Stufenanzeige + Stufen 1, 2, 7** (`EditionWizard.tsx`, ersetzt das alte Analyse-Panel): Kostenschätzung und Bestätigungsdialog vor jedem OpenRouter-Lauf; nach Jobende öffnet sich die nächste offene Stufe (keine automatische Kette bezahlter Läufe).
+- [x] **5.7 Stufe 3 Figuren prüfen**: Warnmarken, „Alle übrigen freigeben“ mit Bestätigung.
+- [x] **5.8 Stufe 4 Namen**: Plan als Tabelle, Anwenden mit Bestätigung.
+- [x] **5.9 Stufen 5/6 Fußnoten und Noten prüfen**: Kosten zuerst, Kapitelübersicht, Kapitelansicht mit Absatzkontext, Freigabe/Ablehnung/Bearbeitung, veraltete Kapitel markiert (`--missing` entfällt, siehe 4.7). Sichtprobe der Notenansicht steht aus (Aelita hat das Modul aus).
+- [x] **5.10 Stufe 7 Export**: Zahl freigegebener Noten und Figuren, Warnung bei aktivem Modul ohne Freigaben, Link zur Exportseite. Die eigentliche Exportseite bleibt unverändert.
+- [~] **5.11 Tests und Sichtprobe**: `api.test.ts`, `editionStages.test.ts`, `test_edition_pipeline.py`, `test_edition_review.py`, `test_backend_api.py` grün (796 Python-, 39 Frontend-Tests, Build ok). Browser-Sichtprobe Aelita: Stufen 1 bis 4 und Kostenschätzung geprüft; gemeinsame Sichtprobe mit Sebastian steht aus.
 
 **Commit-Gate Phase 5:** Gate Phase 4 plus `test_dashboard_jobs`, `npm run test`, `npm run build`.
 

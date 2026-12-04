@@ -559,3 +559,151 @@ export type AnalyzeBookRequest = {
   overwrite?: boolean;
   dry_run?: boolean;
 };
+
+export type StageState = "done" | "todo" | "blocked" | "stale" | "skipped";
+
+export type EditionStage = {
+  id: "profile" | "analysis" | "characters" | "names" | "footnotes" | "notes_review" | "export";
+  number: number;
+  title: string;
+  state: StageState;
+  summary: string;
+  warnings?: string[];
+  stale_chapters?: string[];
+  proposed?: number;
+  approved?: number;
+  rejected?: number;
+  pending?: number;
+  approved_notes?: number;
+  approved_characters?: number;
+};
+
+export type EditionStagesResponse = {
+  book_id: string;
+  style: string;
+  busy: { job_id: string; kind: string } | null;
+  stages: EditionStage[];
+};
+
+export type EditionEstimateRequest = {
+  step: "analyze" | "footnotes";
+  style: string;
+  provider: "none" | "openrouter";
+  model?: string;
+  intensity?: "light" | "medium" | "dense";
+  scope?: "book" | "chapter" | "range";
+  chapter?: string;
+  start_chapter?: string;
+  end_chapter?: string;
+  overwrite?: boolean;
+};
+
+export type EditionEstimate = {
+  model: string | null;
+  calls: number;
+  input_tokens: number;
+  output_tokens: number;
+  usd: number | null;
+  usd_max: number | null;
+  price_known: boolean;
+};
+
+export type EditionEstimateResponse = {
+  book_id: string;
+  step: string;
+  style: string;
+  provider: string;
+  chapters: number;
+  counts: Record<string, number>;
+  stale: string[];
+  paid: boolean;
+  estimate: EditionEstimate | null;
+  text: string;
+};
+
+export type EnrichJobRequest = {
+  action: "enrich";
+  book_id: string;
+  style: string;
+  provider: "none" | "openrouter";
+  intensity?: "light" | "medium" | "dense";
+  scope?: "book" | "chapter" | "range";
+  chapter?: string;
+  overwrite?: boolean;
+  allow_paid_llm?: boolean;
+};
+
+export type BibleCharacter = {
+  id: string;
+  name: string;
+  aliases: string[];
+  first_chapter: string;
+  role_at_intro: string;
+  appearance: string;
+  status: "proposed" | "approved" | "rejected";
+  warnings: string[];
+};
+
+export type BibleCharactersResponse = {
+  book_id: string;
+  revision: string;
+  counts: Record<"proposed" | "approved" | "rejected", number>;
+  characters: BibleCharacter[];
+};
+
+export type NamesPlanResponse = {
+  book_id: string;
+  plan_hash: string;
+  actions: { kind: string; id: string; name: string; detail: string }[];
+};
+
+export type NotesOverviewRow = {
+  chapter: string;
+  has_file: boolean;
+  source?: string;
+  stale?: boolean;
+  proposed?: number;
+  approved?: number;
+  rejected?: number;
+  problem?: string;
+};
+
+export type NotesOverviewResponse = {
+  book_id: string;
+  style: string;
+  chapters: NotesOverviewRow[];
+};
+
+export type FootnoteType = "foreign" | "archaic" | "history" | "culture" | "unit";
+
+export type FootnoteNote = {
+  id: string;
+  scene: number;
+  paragraph: number;
+  phrase: string;
+  note: string;
+  type: FootnoteType;
+  status: "proposed" | "approved" | "rejected";
+  edited?: boolean;
+  context: string;
+};
+
+export type NotesChapterResponse = {
+  book_id: string;
+  chapter: string;
+  style: string;
+  revision: string;
+  source: string;
+  stale: boolean;
+  words: number;
+  warnings: string[];
+  counts: Record<"proposed" | "approved" | "rejected", number>;
+  footnotes: FootnoteNote[];
+};
+
+export type NoteChange = {
+  id: string;
+  status?: "proposed" | "approved" | "rejected";
+  note?: string;
+  type?: FootnoteType;
+};

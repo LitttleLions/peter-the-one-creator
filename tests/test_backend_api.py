@@ -842,6 +842,200 @@ class BackendApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("amazon_url", response.json()["detail"])
 
+    def _write_job(self, job_id: str, kind: str, status: str, book_id: str = "sample") -> None:
+        jobs_dir = self.repo_root / "var" / "dashboard-jobs"
+        (jobs_dir / f"{job_id}.json").write_text(
+            json.dumps({
+                "job_id": job_id, "book_id": book_id, "style": "stil", "provider": "none",
+                "kind": kind, "status": status, "pid": 4242,
+                "log_path": f"var/dashboard-jobs/{job_id}.log", "started_at": "2026-12-04T12:00:00",
+            }),
+            encoding="utf-8",
+        )
+
+    def test_job_start_sperrt_buch_bei_laufendem_job(self) -> None:
+        self._write_job("job-run", "analyze_book", "running")
+        body = {"action": "enrich", "book_id": "sample", "style": "stil", "provider": "none"}
+        with patch("lib.dashboard_jobs.process_running", return_value=True), patch(
+            "webapp.backend.main.dashboard_jobs.start_job"
+        ) as start_job:
+            busy = self.client.post("/api/jobs", json=body)
+            self.assertEqual(busy.status_code, 409)
+            start_job.assert_not_called()
+            export = self.client.post(
+                "/api/jobs",
+                json={
+                    "action": "export", "book_id": "sample", "style": "stil", "scope": "chapter",
+                    "chapter": "001", "export_format": "pdf", "allow_partial": True,
+                },
+            )
+            self.assertEqual(export.status_code, 409)
+
+    def test_job_start_sperre_ignoriert_beendete_und_andere_arten(self) -> None:
+        self._write_job("job-done", "analyze_book", "completed")
+        self._write_job("job-tr", "translate", "running")
+        body = {"action": "enrich", "book_id": "sample", "style": "stil", "provider": "none"}
+        with patch("lib.dashboard_jobs.process_running", return_value=True), patch(
+            "webapp.backend.main.dashboard_jobs.start_job"
+        ) as start_job:
+            start_job.return_value = {
+                "job_id": "job-new", "status": "running", "book_id": "sample", "style": "stil",
+                "provider": "none", "kind": "enrich", "started_at": "2026-12-04T12:00:00",
+                "log_path": "var/dashboard-jobs/job-new.log",
+            }
+            response = self.client.post("/api/jobs", json=body)
+        self.assertEqual(response.status_code, 200)
+
+    def test_edition_estimate_nennt_kosten_ohne_netzwerk(self) -> None:
+        with patch("lib.enrich_footnotes.OpenRouterClient", side_effect=AssertionError("Netzwerk")), patch(
+            "lib.book_analysis.OpenRouterClient", side_effect=AssertionError("Netzwerk")
+        ):
+            analyze = self.client.post(
+                "/api/books/sample/edition/estimate",
+                json={"step": "analyze", "style": "stil", "provider": "openrouter"},
+            )
+            notes = self.client.post(
+                "/api/books/sample/edition/estimate",
+                json={"step": "footnotes", "style": "stil", "provider": "openrouter"},
+            )
+        self.assertEqual(analyze.status_code, 200, analyze.text)
+        self.assertEqual(analyze.json()["estimate"]["calls"], 1)
+        self.assertTrue(analyze.json()["paid"])
+        self.assertEqual(notes.status_code, 200, notes.text)
+        self.assertEqual(notes.json()["counts"], {"openrouter": 1})
+        # Dry-Run schreibt nichts
+        work = self.repo_root / "books" / "sample" / "work"
+        self.assertFalse((work / "enrichment").exists())
+        self.assertFalse((work / "bible").exists())
+
+    def test_edition_stages_endpoint(self) -> None:
+        response = self.client.get("/api/books/sample/edition/stages")
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertEqual([s["id"] for s in body["stages"]][0], "profile")
+        self.assertEqual(len(body["stages"]), 7)
+        self.assertIsNone(body["busy"])
+        self.assertEqual(self.client.get("/api/books/sample/edition/stages?style=../x").status_code, 400)
+        self.assertEqual(self.client.get("/api/books/nope/edition/stages").status_code, 404)
+
+    def _prepare_review_data(self) -> Path:
+        work = self.repo_root / "books" / "sample" / "work"
+        (work / "scenes" / "de" / "stil" / "001" / "scene-01.md").write_text(
+            "Los stand am Tor.\n\nEr sah drei Werst weit.", encoding="utf-8"
+        )
+        (work / "bible").mkdir(parents=True)
+        (work / "bible" / "book_bible.json").write_text(json.dumps({"characters": [
+            {"id": "anna", "name": "Anna", "aliases": [], "status": "proposed", "first_chapter": "001"},
+            {"id": "boris", "name": "Boris", "aliases": [], "status": "proposed", "first_chapter": "001"},
+        ], "terms": [], "places": []}), encoding="utf-8")
+        enrichment = work / "enrichment" / "stil"
+        enrichment.mkdir(parents=True)
+        from lib import enrich_footnotes as ef
+
+        scenes = {1: ["Los stand am Tor.", "Er sah drei Werst weit."]}
+        ef.save_enrichment(enrichment / "001.json", ef.EnrichmentFile(
+            chapter="001", style="stil", text_sha256=ef._scenes_digest(scenes), source="manual",
+            footnotes=[{"id": "fn_001_01", "scene": 1, "paragraph": 2, "phrase": "Werst",
+                        "note": "Russisches Wegemaß, etwa 1,07 km.", "type": "unit", "status": "proposed"}],
+        ))
+        return work
+
+    def test_bible_characters_roundtrip_und_konflikt(self) -> None:
+        self._prepare_review_data()
+        view = self.client.get("/api/books/sample/bible/characters").json()
+        self.assertEqual(view["counts"]["proposed"], 2)
+        saved = self.client.put(
+            "/api/books/sample/bible/characters",
+            json={"revision": view["revision"], "statuses": {"boris": "rejected"}, "approve_rest": True},
+        )
+        self.assertEqual(saved.status_code, 200, saved.text)
+        self.assertEqual(saved.json()["counts"], {"proposed": 0, "approved": 1, "rejected": 1})
+        stale = self.client.put(
+            "/api/books/sample/bible/characters", json={"revision": view["revision"], "statuses": {}}
+        )
+        self.assertEqual(stale.status_code, 409)
+        bad = self.client.put(
+            "/api/books/sample/bible/characters",
+            json={"revision": saved.json()["revision"], "statuses": {"nope": "approved"}},
+        )
+        self.assertEqual(bad.status_code, 400)
+        self.assertEqual(self.client.get("/api/books/nope/bible/characters").status_code, 404)
+
+    def test_names_plan_und_apply(self) -> None:
+        self._prepare_review_data()
+        revision = self.client.get("/api/books/sample/bible/characters").json()["revision"]
+        self.client.put("/api/books/sample/bible/characters", json={"revision": revision, "approve_rest": True})
+        plan = self.client.get("/api/books/sample/edition/names-plan").json()
+        self.assertEqual(sorted(a["name"] for a in plan["actions"]), ["Anna", "Boris"])
+        wrong = self.client.post("/api/books/sample/edition/names-apply", json={"plan_hash": "x"})
+        self.assertEqual(wrong.status_code, 409)
+        done = self.client.post("/api/books/sample/edition/names-apply", json={"plan_hash": plan["plan_hash"]})
+        self.assertEqual(done.status_code, 200, done.text)
+        self.assertEqual(done.json()["applied"], 2)
+        self.assertEqual(self.client.get("/api/books/sample/edition/names-plan").json()["actions"], [])
+
+    def test_notes_endpoints(self) -> None:
+        self._prepare_review_data()
+        overview = self.client.get("/api/books/sample/edition/notes").json()
+        self.assertEqual(overview["chapters"][0]["proposed"], 1)
+        view = self.client.get("/api/books/sample/edition/notes/001").json()
+        self.assertIn("Werst", view["footnotes"][0]["context"])
+        saved = self.client.put(
+            "/api/books/sample/edition/notes/001",
+            json={"revision": view["revision"], "changes": [{"id": "fn_001_01", "status": "approved"}]},
+        )
+        self.assertEqual(saved.status_code, 200, saved.text)
+        self.assertEqual(saved.json()["counts"]["approved"], 1)
+        stale = self.client.put(
+            "/api/books/sample/edition/notes/001",
+            json={"revision": view["revision"], "changes": [{"id": "fn_001_01", "status": "rejected"}]},
+        )
+        self.assertEqual(stale.status_code, 409)
+        self.assertIn(self.client.get("/api/books/sample/edition/notes/..%2F001").status_code, (400, 404))
+        self.assertEqual(self.client.get("/api/books/sample/edition/notes/002").status_code, 400)
+        self.assertEqual(self.client.get("/api/books/sample/edition/notes?style=../x").status_code, 400)
+
+    def test_schreibende_endpunkte_sind_bei_laufendem_job_gesperrt(self) -> None:
+        self._prepare_review_data()
+        self._write_job("job-run", "enrich", "running")
+        view = self.client.get("/api/books/sample/edition/notes/001").json()
+        with patch("lib.dashboard_jobs.process_running", return_value=True):
+            put_notes = self.client.put(
+                "/api/books/sample/edition/notes/001",
+                json={"revision": view["revision"], "changes": [{"id": "fn_001_01", "status": "approved"}]},
+            )
+            put_chars = self.client.put(
+                "/api/books/sample/bible/characters", json={"revision": "x", "approve_rest": True}
+            )
+            apply_names = self.client.post("/api/books/sample/edition/names-apply", json={"plan_hash": "x"})
+            reading = self.client.get("/api/books/sample/edition/notes/001")
+        self.assertEqual([put_notes.status_code, put_chars.status_code, apply_names.status_code], [409, 409, 409])
+        self.assertEqual(reading.status_code, 200)
+
+    def test_edition_estimate_heuristik_ist_kostenlos(self) -> None:
+        response = self.client.post(
+            "/api/books/sample/edition/estimate",
+            json={"step": "footnotes", "style": "stil", "provider": "none"},
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertFalse(response.json()["paid"])
+        self.assertIsNone(response.json()["estimate"])
+
+    def test_edition_estimate_validiert_eingaben(self) -> None:
+        def post(**changes: object):
+            body = {"step": "analyze", "style": "stil", "provider": "openrouter", **changes}
+            return self.client.post("/api/books/sample/edition/estimate", json=body)
+
+        self.assertEqual(post(style="../x").status_code, 400)
+        self.assertEqual(post(step="export").status_code, 400)
+        self.assertEqual(post(scope="chapter", chapter="../1").status_code, 400)
+        self.assertEqual(post(scope="chapter", chapter="999").status_code, 400)  # kein Kapitel mit Text
+        self.assertEqual(post(provider="foo").status_code, 400)
+        missing = self.client.post(
+            "/api/books/nope/edition/estimate", json={"step": "analyze", "style": "stil"}
+        )
+        self.assertEqual(missing.status_code, 404)
+
     def test_job_start_rejects_dry_run(self) -> None:
         dry_run = self.client.post(
             "/api/jobs",

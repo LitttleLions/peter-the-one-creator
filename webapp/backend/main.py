@@ -112,6 +112,7 @@ from lib.workbench_api import (  # noqa: E402
 )
 from lib.workbench_state import book_by_id, chapter_rows, load_books, load_models  # noqa: E402
 from lib.ollama_client import list_ollama_models  # noqa: E402
+from lib import model_selection  # noqa: E402
 from lib.models_live import ModelsLiveError, live_models  # noqa: E402
 from lib.higgsfield_models import (  # noqa: E402
     list_higgsfield_models,
@@ -230,6 +231,13 @@ class CharactersUpdateRequest(BaseModel):
 
 class NamesApplyRequest(BaseModel):
     plan_hash: str
+
+
+class ModelSelectionRequest(BaseModel):
+    shortlist: list[str] | None = None
+    defaults: dict[str, str] | None = None
+    book_id: str | None = None
+    book: dict[str, str] | None = None
 
 
 class ContextUpdateRequest(BaseModel):
@@ -1744,6 +1752,26 @@ def create_app(repo_root: Path = REPO_ROOT) -> FastAPI:
             return live_models(root, refresh=refresh)
         except ModelsLiveError as exc:
             raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    @app.get("/api/model-selection")
+    def api_model_selection(request: Request, book_id: str | None = Query(default=None)) -> dict[str, Any]:
+        root = _repo_root(request)
+        if book_id:
+            _load_book_or_404(root, book_id)
+        return model_selection.view(root, book_id)
+
+    @app.put("/api/model-selection")
+    def api_model_selection_update(payload: ModelSelectionRequest, request: Request) -> dict[str, Any]:
+        root = _repo_root(request)
+        if payload.book_id:
+            _load_book_or_404(root, payload.book_id)
+        try:
+            return model_selection.update_selection(
+                root, shortlist=payload.shortlist, defaults=payload.defaults,
+                book_id=payload.book_id, book=payload.book,
+            )
+        except model_selection.SelectionError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.get("/api/higgsfield-models")
     def api_higgsfield_models(request: Request) -> dict[str, Any]:

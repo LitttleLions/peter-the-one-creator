@@ -45,6 +45,8 @@ import type {
   XClipJobRequest,
   HiggsfieldModelsResponse,
   LiveModelsResponse,
+  ModelSelection,
+  ModelSelectionUpdate,
   ReviewArtifactsResponse,
   ReviewFixRequest,
   ReviewJobRequest,
@@ -212,6 +214,18 @@ export function getModels(): Promise<ModelsResponse> {
 
 export function getLiveModels(refresh = false): Promise<LiveModelsResponse> {
   return requestJson<LiveModelsResponse>(`/api/models/live${refresh ? "?refresh=true" : ""}`);
+}
+
+export function getModelSelection(bookId?: string): Promise<ModelSelection> {
+  return requestJson<ModelSelection>(`/api/model-selection${bookId ? `?book_id=${encodeURIComponent(bookId)}` : ""}`);
+}
+
+export function saveModelSelection(payload: ModelSelectionUpdate): Promise<ModelSelection> {
+  return requestJson<ModelSelection>("/api/model-selection", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
 }
 
 export function getHiggsfieldModels(): Promise<HiggsfieldModelsResponse> {

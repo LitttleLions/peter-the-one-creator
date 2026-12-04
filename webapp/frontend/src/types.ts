@@ -666,6 +666,23 @@ export type LiveModelsResponse = {
   error: string | null;
 };
 
+export type ModelTopic = "analyze" | "footnotes" | "context";
+
+export type ModelSelection = {
+  shortlist: string[];
+  defaults: Record<ModelTopic, string>;
+  book: Partial<Record<ModelTopic, string>>;
+  effective: Record<ModelTopic, string>;
+  max_shortlist: number;
+};
+
+export type ModelSelectionUpdate = {
+  shortlist?: string[];
+  defaults?: Partial<Record<ModelTopic, string>>;
+  book_id?: string;
+  book?: Partial<Record<ModelTopic, string>>;
+};
+
 export type ContextStatus = "proposed" | "approved" | "rejected";
 
 export type ContextOverviewRow = {

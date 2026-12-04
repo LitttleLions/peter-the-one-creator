@@ -96,7 +96,7 @@ Stufen: 1 Profil, 2 Analyse, 3 Figuren prüfen, 4 Namen, 5 Fußnoten, 6 Noten pr
 ## Beifang 2026-12-04: Live-Modellauswahl
 
 - `tools/lib/models_live.py` holt die OpenRouter-Modellliste live (`GET /api/models/live`, `?refresh=true`): nur Textmodelle ohne `:batch`, Anbieter-Allowlist, höchstens 20 USD je Mio. Tokens, jünger als 12 Monate, 1 h Cache unter `var/cache/` mit Fallback auf den alten Stand. Die Kostenschätzung nimmt Preise notfalls aus diesem Cache.
-- Dashboard: Modellauswahl (je Schritt gemerkt) bei Analyse, Fußnoten und Kontextseiten; leer = Standardmodell des Schritts. Modell-IDs werden serverseitig geprüft.
+- Dashboard, Seite **Modelle** (nach dem Vorbild NovelWriter): lange Live-Liste mit Filtern (Suche, Anbieter, Ausgabepreis, Kontext, Sortierung); daraus eine Kurzliste (höchstens 8) und ein Standard je Thema (Analyse, Fußnoten, Kontextseiten). In der Edition wählt man je Buch und Thema nur noch aus der Kurzliste; Rangfolge Buchwahl, Standard, Standardmodell des Schritts. Gespeichert persönlich in `var/model-selection.json` (`lib/model_selection.py`, `GET/PUT /api/model-selection`). Modell-IDs werden serverseitig geprüft.
 - `OpenRouterClient.for_structured(model)` schaltet Reasoning ab und fällt auf `low` zurück, wenn ein Modell es verlangt.
 - Messung Kapitel 003 (Kontextseite): `gemini-2.5-flash-lite` 1870/1875 Zeichen (zu lang), `gemini-3.5-flash-lite` 1441 (gültig, knapp), `claude-haiku-5.5` 1526 (zu lang, Wiederholung), `claude-sonnet-5.5` 1243 (gültig, konkret, ca. 0,014 USD).
 

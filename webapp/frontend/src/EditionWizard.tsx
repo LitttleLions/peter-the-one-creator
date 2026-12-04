@@ -29,7 +29,7 @@ import {
   splitAtPhrase,
   type NoteDraft
 } from "./editionStages";
-import { ModelPicker, useStoredModel } from "./ModelPicker";
+import { ModelPicker, useBookModel } from "./ModelPicker";
 import type { BibleCharacter, EditionStage, FootnoteType, MottoEntry, StageState } from "./types";
 
 const STAGES_REFETCH_MS = 5_000;
@@ -203,8 +203,8 @@ function StageBody(props: BodyProps) {
 function RunPanel({ stage, bookId, style, footnoteIntensity, locked, onJobStarted, step }: BodyProps & { step: "analyze" | "footnotes" }) {
   const [provider, setProvider] = useState<"none" | "openrouter">("none");
   const [overwrite, setOverwrite] = useState(false);
-  const [storedModel, setModel] = useStoredModel(step);
-  const model = provider === "openrouter" && storedModel ? storedModel : undefined;
+  const bookModel = useBookModel(bookId, step);
+  const model = provider === "openrouter" ? bookModel : undefined;
   const isAnalysis = step === "analyze";
   const estimateMutation = useMutation({
     mutationFn: () =>
@@ -247,7 +247,7 @@ function RunPanel({ stage, bookId, style, footnoteIntensity, locked, onJobStarte
             <option value="openrouter">OpenRouter (KI, kostet Tokens)</option>
           </select>
         </label>
-        {provider === "openrouter" && <ModelPicker value={storedModel} onChange={setModel} />}
+        {provider === "openrouter" && <ModelPicker bookId={bookId} topic={step} />}
       </div>
       <div className="toggle-row">
         <label>
@@ -626,8 +626,7 @@ function ContextPanel({ bookId, style, locked, onJobStarted, onChanged }: BodyPr
   const [chapter, setChapter] = useState<string | null>(null);
   const [overwrite, setOverwrite] = useState(false);
   const [scopeChapter, setScopeChapter] = useState("");
-  const [storedModel, setModel] = useStoredModel("context");
-  const model = storedModel || undefined;
+  const model = useBookModel(bookId, "context");
   const overview = useQuery({ queryKey: ["context", bookId, style], queryFn: () => getContextOverview(bookId, style) });
   const scope = scopeChapter.trim() ? ("chapter" as const) : ("book" as const);
   const request = { step: "context" as const, style, provider: "openrouter" as const, model, scope, chapter: scopeChapter.trim() || undefined, overwrite };
@@ -665,7 +664,7 @@ function ContextPanel({ bookId, style, locked, onJobStarted, onChanged }: BodyPr
           <span>Nur Kapitel (leer = ganzes Buch)</span>
           <input value={scopeChapter} placeholder="z. B. 003" onChange={(event) => setScopeChapter(event.target.value)} />
         </label>
-        <ModelPicker value={storedModel} onChange={setModel} />
+        <ModelPicker bookId={bookId} topic="context" />
       </div>
       <div className="toggle-row">
         <label>

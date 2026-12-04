@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
   BookOpen,
+  Cpu,
   FileText,
   Globe,
   Home,
@@ -67,6 +68,7 @@ import {
 } from "./api";
 import { buildReviewPayload } from "./reviewPayload";
 import { EditionWizard } from "./EditionWizard";
+import { ModelsPage } from "./ModelsPage";
 import { EDITION_MODULES, FOOTNOTE_INTENSITIES, editionYamlPreview, setModuleOption, toggleModule } from "./edition";
 import type { BookSummary, BuildShelfWebsiteRequest, BuildWebpageDistRequest, ChapterRow, EditionModules, ExportJobRequest, ExtractChaptersRequest, IllustrationBatchRequest, InitBookRequest, JobDetail, LogItem, MarketingContext, MarketingJobRequest, MarketingMissingItem, NameRow, OptimizeAssetsRequest, ReviewFixRequest, ReviewJobRequest, TranslateBatchRequest, WebsiteSettings, XClipJobRequest } from "./types";
 import type { WorkspaceSettings } from "./types";
@@ -78,6 +80,7 @@ const navItems = [
   { label: "Review", path: "review", icon: ListChecks },
   { label: "Export", path: "export", icon: FileText },
   { label: "Edition", path: "edition", icon: Library },
+  { label: "Modelle", path: "models", icon: Cpu },
   { label: "Bilder", path: "images", icon: Image },
   { label: "Namen", path: "names", icon: NotebookTabs },
   { label: "Logs", path: "logs", icon: ScrollText },
@@ -281,6 +284,7 @@ function AppShell({
           <Route path="review" element={<ReviewPage book={activeBook} settings={settings} />} />
           <Route path="export" element={<ExportPage book={activeBook} settings={settings} />} />
           <Route path="edition" element={<EditionPage book={activeBook} settings={settings} />} />
+          <Route path="models" element={activeBook ? <ModelsPage bookId={activeBook.id} /> : <div className="boot-screen">Kein Buch geladen.</div>} />
           <Route path="images" element={<ImagesPage book={activeBook} settings={settings} />} />
           <Route path="names" element={<NamesPage book={activeBook} settings={settings} />} />
           <Route path="logs" element={<LogsPage book={activeBook} settings={settings} />} />

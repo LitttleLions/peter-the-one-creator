@@ -147,6 +147,17 @@ class BackendApiTests(unittest.TestCase):
             bad = self.client.get("/api/models/live")
         self.assertEqual((bad.status_code, bad.json()["detail"]), (502, "kein Schluessel"))
 
+    def test_modellauswahl_kurzliste_standard_und_buchwahl(self) -> None:
+        empty = self.client.get("/api/model-selection?book_id=sample").json()
+        self.assertEqual((empty["shortlist"], empty["effective"]["context"]), ([], ""))
+        put = self.client.put("/api/model-selection", json={"shortlist": ["a/eins", "b/zwei"], "defaults": {"context": "a/eins"}})
+        self.assertEqual(put.status_code, 200)
+        book = self.client.put("/api/model-selection", json={"book_id": "sample", "book": {"context": "b/zwei"}}).json()
+        self.assertEqual((book["effective"]["context"], book["book"]), ("b/zwei", {"context": "b/zwei"}))
+        self.assertEqual(self.client.get("/api/model-selection").json()["effective"]["context"], "a/eins")
+        self.assertEqual(self.client.put("/api/model-selection", json={"defaults": {"context": "x/fremd"}}).status_code, 400)
+        self.assertEqual(self.client.get("/api/model-selection?book_id=gibtsnicht").status_code, 404)
+
     def test_ungueltige_modell_id_wird_abgelehnt(self) -> None:
         response = self.client.post(
             "/api/books/sample/edition/estimate",

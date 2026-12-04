@@ -740,6 +740,7 @@ function ContextPanel({ bookId, style, locked, onJobStarted, onChanged }: BodyPr
                       : !row.has_file ? "Noch keine Seite"
                       : <>
                           {row.stale && <span className="issue-badge">Text geändert</span>}
+                          {(row.similar ?? []).length > 0 && <span className="issue-badge" title={(row.similar ?? []).join(" ")}>Wiederholt andere Seiten</span>}
                           {!row.valid && row.status !== "rejected" && <span className="issue-badge">Länge/Aufbau prüfen</span>}
                         </>}
                   </td>
@@ -798,6 +799,7 @@ function ContextPage({ bookId, style, chapter, locked, onBack, onChanged }: {
       </div>
       {view.stale && <div className="hint">Der Kapiteltext hat sich seit dem Erzeugen geändert. Bitte prüfen, ob die Seite noch passt.</div>}
       {view.warnings.map((warning) => <div className="hint" key={warning}>{warning}</div>)}
+      {(view.similar ?? []).map((hint) => <div className="hint" key={hint}>{hint}</div>)}
       {view.chapter_start && <p className="note-context">Kapitelanfang: {view.chapter_start}…</p>}
       {view.labels.map((label, index) => (
         <label className="form-field" key={label}>

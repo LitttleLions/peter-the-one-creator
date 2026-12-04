@@ -122,11 +122,11 @@ class RenderTests(unittest.TestCase):
             cover_ref=None, markdown_path=self.root / "work" / "e.md", extras=plan,
         )
 
-    def test_markdown_nach_ueberschrift_vor_text(self) -> None:
+    def test_markdown_zitat_vor_text_kontextseite_am_kapitelende(self) -> None:
         text = self.md(self.plan)
         self.assertLess(text.index("{#kapitel-001}"), text.index("::: {.epigraph}"))
-        self.assertLess(text.index("::: {.epigraph}"), text.index("::: {.context-page}"))
-        self.assertLess(text.index("::: {.context-page}"), text.index("Los stand am Tor."))
+        self.assertLess(text.index("::: {.epigraph}"), text.index("Los stand am Tor."))
+        self.assertLess(text.index("Los stand am Tor."), text.index("::: {.context-page}"))
         self.assertEqual(text.count("::: {.context-page}"), 1)  # Kapitel 002 hat keine
         self.assertIn("\\*zwei\\*", text)
         self.assertIn("[Im Spiegel der Zeit]{.context-title}", text)
@@ -148,7 +148,7 @@ class RenderTests(unittest.TestCase):
         self.assertIn("&lt;Dingen&gt;", out)
         self.assertIn(".context-page {", out)  # eingebettetes CSS
         self.assertLess(out.index('class="chapter-heading"'), out.index('class="epigraph"'))
-        self.assertLess(out.index('class="context-page"'), out.index('class="scene-text"'))
+        self.assertLess(out.index('class="scene-text"'), out.index('class="context-page"'))
         plain = render(None)
         self.assertNotIn("context-page", plain)
         self.assertNotIn("<style>", plain)
@@ -166,7 +166,7 @@ class RenderTests(unittest.TestCase):
         self.assertTrue(any("Zitat <eins>" in t for t in texts))
         xml = doc.element.xml
         self.assertIn("w:pBdr", xml)
-        self.assertLess(texts.index("IM SPIEGEL DER ZEIT"), texts.index("Los stand am Tor."))
+        self.assertLess(texts.index("Los stand am Tor."), texts.index("IM SPIEGEL DER ZEIT"))
         out2 = self.root / "y.docx"
         export.write_docx(out2, [chapter()], self.meta, style="s", scope="book", partial=False,
                           cover_path=self.root / "c.jpg")
@@ -215,7 +215,29 @@ class EpubTests(unittest.TestCase):
         self.assertIn('class="context-page"', page)
         self.assertIn("Im Spiegel der Zeit", page)
         self.assertLess(page.index("Kapitel 1"), page.index('class="context-page"'))
-        self.assertLess(page.index('class="context-page"'), page.index("Los stand am Tor"))
+        self.assertLess(page.index("Los stand am Tor"), page.index('class="context-page"'))
+
+
+class EpubSplitTests(unittest.TestCase):
+    """Mit Buchgruppen (Kapitel = H2) muss an H2 geteilt werden, sonst stehen die Noten am Buchende."""
+
+    def split_level(self, meta: dict) -> str:
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "e.md").write_text("# x\n", encoding="utf-8")
+            result = mock.Mock(returncode=0, stdout="", stderr="")
+            with mock.patch.object(export, "find_pandoc", return_value="pandoc"), \
+                    mock.patch.object(export.subprocess, "run", return_value=result) as run:
+                export.write_epub(root / "e.epub", root / "e.md", root / "c.jpg", meta)
+        return next(a for a in run.call_args[0][0] if a.startswith("--split-level="))
+
+    def test_gruppen_teilen_an_h2(self) -> None:
+        self.assertEqual(self.split_level({"structure_groups": [{"id": "a"}]}), "--split-level=2")
+
+    def test_ohne_gruppen_an_h1(self) -> None:
+        self.assertEqual(self.split_level({}), "--split-level=1")
 
 
 if __name__ == "__main__":

@@ -140,6 +140,99 @@ class LlmTests(ExtrasTestCase):
                                  model="m", client=client)
 
 
+def distinct(n: int) -> list[str]:
+    """Drei Absaetze ohne gemeinsame Satzanfaenge oder Wortfolgen mit anderen Seiten."""
+    names = ["Alpha", "Bravo", "Charlie", "Delta"]
+    word = names[n % len(names)]
+    return [
+        (f"{word} Eins steht im Jahr {1600 + n} und erklärt etwas völlig Eigenes über Ort{n}. " * 6)[:399] + ".",
+        (f"Zweitens zeigt {word} Zwei eine Einzelheit{n} mit ganz anderen Worten und Dingen{n}. " * 6)[:399] + ".",
+        (f"Schließlich bleibt {word} Drei als Frage{n} an die Gegenwart und ihre Gewohnheiten{n}. " * 6)[:399] + ".",
+    ]
+
+
+class RepetitionTests(ExtrasTestCase):
+    def test_aehnlichkeit_findet_gleiche_satzanfaenge_und_wortfolgen(self) -> None:
+        a = ["Das Kapitel spielt in einer Zeit des Umbruchs und der Not. Noch ein Satz folgt hier.", "x" * 5, "y" * 5]
+        b = ["Das Kapitel spielt im Land der Ferne und der Ruhe. Andere Worte folgen hier.", "z" * 5, "w" * 5]
+        findings = ex.context_similarity(a, {"002": b})
+        self.assertTrue(any("Das Kapitel spielt" in f and "002" in f for f in findings))
+        self.assertEqual(ex.context_similarity(distinct(1), {"002": distinct(2)}), [])
+        same = ex.context_similarity(GOOD, {"002": GOOD})
+        self.assertTrue(any("gleiche Wortfolgen" in f for f in same))
+        self.assertEqual(ex.context_similarity(GOOD, {}), [])
+
+    def test_gedaechtnis_nur_fruehere_kapitel(self) -> None:
+        def page(chapter: str, topic: str = "") -> ex.ContextPage:
+            return ex.ContextPage(chapter=chapter, style="stil", text_sha256="x", source="manual",
+                                  paragraphs=distinct(int(chapter)), topic=topic)
+
+        others = {"001": page("001", "Brotpreise 1682"), "003": page("003"), "002": page("002")}
+        covered, openers = ex.memory_for("003", others)
+        self.assertEqual(len(covered), 2)  # 001 und 002, nicht 003 selbst und keine spaeteren
+        self.assertEqual(covered[0], "Kapitel 001: Brotpreise 1682")  # gespeichertes Kurzthema
+        self.assertTrue(covered[1].startswith("Kapitel 002: "))  # sonst aus den Absaetzen abgeleitet
+        self.assertEqual(ex.memory_for("001", others)[0], [])
+        self.assertTrue(openers)
+
+    def test_prompt_enthaelt_gedaechtnis_und_satzanfaenge(self) -> None:
+        client = FakeClient(reply(distinct(1)))
+        ex.build_llm_context(
+            chapter_id="002", style="stil", chapter_text="T", text_sha="x", model="m", client=client,
+            covered=["Kapitel 001: Brotpreise 1682"], used_openers=["Das Kapitel spielt"],
+        )
+        prompt = client.calls[0]["user"]
+        self.assertIn("Schon behandelt", prompt)
+        self.assertIn("Kapitel 001: Brotpreise 1682", prompt)
+        self.assertIn("„Das Kapitel spielt …“", prompt)
+
+    def test_aehnlichkeit_loest_retry_aus_und_wird_nicht_als_fehler_gespeichert(self) -> None:
+        client = FakeClient(reply(GOOD), reply(distinct(3)))
+        page = ex.build_llm_context(
+            chapter_id="002", style="stil", chapter_text="T", text_sha="x", model="m", client=client,
+            others={"001": GOOD},
+        )
+        self.assertEqual(len(client.calls), 2)
+        self.assertIn("gleiche Wortfolgen", client.calls[1]["user"])
+        self.assertEqual(page.paragraphs, distinct(3))
+        self.assertEqual(page.warnings, [])
+
+    def test_verbleibende_aehnlichkeit_sperrt_die_freigabe_nicht(self) -> None:
+        client = FakeClient(reply(GOOD), reply(GOOD))
+        page = ex.build_llm_context(
+            chapter_id="002", style="stil", chapter_text="T", text_sha="x", model="m", client=client,
+            others={"001": GOOD},
+        )
+        self.assertEqual(page.warnings, [])
+        ex.set_context_status(page, "approved")
+
+    def test_topic_wird_gelesen_und_gespeichert(self) -> None:
+        raw = json.dumps({"paragraphs": GOOD, "topic": "Brotpreise 1682"}, ensure_ascii=False)
+        page = ex.build_llm_context(chapter_id="001", style="stil", chapter_text="T", text_sha="x", model="m",
+                                    client=FakeClient(raw))
+        self.assertEqual(page.topic, "Brotpreise 1682")
+        self.assertEqual(ex.ContextPage.from_dict(page.to_dict()).topic, "Brotpreise 1682")
+        self.assertEqual(ex.ContextPage.from_dict({"chapter": "1"}).topic, "")  # alte Dateien ohne Feld
+
+    def test_enrich_context_gibt_fruehere_seiten_ins_gedaechtnis(self) -> None:
+        ex.save_context(ex.context_path(self.out, "stil", "001"), ex.ContextPage(
+            chapter="001", style="stil", text_sha256="x", source="manual", paragraphs=distinct(1), topic="Brotpreise 1682",
+            status="approved", edited=True,
+        ))
+        client = FakeClient(reply(distinct(2)))
+        ex.enrich_context(repo_root=self.root, book=self.book, style="stil", chapters=["002"], client=client)
+        self.assertIn("Kapitel 001: Brotpreise 1682", client.calls[0]["user"])
+
+    def test_uebersicht_und_ansicht_zeigen_aehnlichkeit(self) -> None:
+        for chapter in ("001", "002"):
+            ex.save_context(ex.context_path(self.out, "stil", chapter), ex.ContextPage(
+                chapter=chapter, style="stil", text_sha256="x", source="manual", paragraphs=GOOD,
+            ))
+        rows = {r["chapter"]: r for r in ex.context_overview(self.out, "stil") if r.get("has_file")}
+        self.assertTrue(rows["001"]["similar"])
+        self.assertTrue(ex.context_view(self.out, "stil", "002")["similar"])
+
+
 class EnrichContextTests(ExtrasTestCase):
     def test_dry_run_ruft_nichts_auf_und_schaetzt(self) -> None:
         client = FakeClient()
@@ -397,11 +490,16 @@ class PlanTests(ExtrasTestCase):
         self.assertIn("::: {.epigraph}", md)
         self.assertIn("{.epigraph-source}", md)
         self.assertIn("\\*Stern\\*", md)
-        self.assertIn("[Im Spiegel der Zeit]{.context-title}", md)
-        self.assertIn("**Zeitfenster.**", md)
+        self.assertNotIn("context-title", md)  # Kontextseite steht am Kapitelende, nicht beim Zitat
+        ctx = "\n".join(plan.context_markdown("001"))
+        self.assertIn("[Im Spiegel der Zeit]{.context-title}", ctx)
+        self.assertIn("**Zeitfenster.**", ctx)
         self.assertEqual(plan.markdown("002"), [])
+        self.assertEqual(plan.context_markdown("002"), [])
         out = "\n".join(plan.html("001"))
-        self.assertIn('<aside class="context-page">', out)
+        self.assertNotIn("context-page", out)
+        self.assertIn('<aside class="context-page">', "\n".join(plan.context_html("001")))
+        self.assertEqual(plan.context_html("002"), [])
         self.assertIn("&lt;b&gt;", out)
         self.assertNotIn("<b>", out)
         self.assertIn("— Wittgenstein, 1921", out)

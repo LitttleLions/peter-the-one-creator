@@ -1325,6 +1325,9 @@ def render_export_markdown(
                 footnotes.apply_markdown(chapter.chapter_id, scene.number, scene.text) if footnotes else scene.text
             )
             lines.append("")
+        if extras:
+            # Kontextseite als Abschluss des Kapitels (Pandoc setzt die Noten ans Dateiende, also dahinter)
+            lines.extend(extras.context_markdown(chapter.chapter_id))
         if footnotes:
             lines.extend(footnotes.definitions_markdown(chapter.chapter_id))
     if scope == "book":
@@ -1678,6 +1681,8 @@ def render_pdf_html(
             else:
                 fragment = markdown_fragment_to_html(scene.text)
             lines.append(f'<div class="scene-text">{fragment}</div>')
+        if extras:
+            lines.extend(extras.context_html(chapter.chapter_id))
         if footnotes:
             # Anmerkungen nur am Kapitelende, im Kapitel (nicht am Seitenfuss, nicht am Buchende)
             lines.extend(footnotes.notes_html(chapter.chapter_id, notes_heading(meta)))
@@ -1924,10 +1929,8 @@ def write_pdf(path: Path, html_path: Path) -> None:
 
 
 def add_extras_docx(document: Any, extras: ExtrasPlan, chapter_id: str) -> None:
-    """Zeit-Zitat und gerahmte Kontextseite nach der Kapitelueberschrift (DOCX)."""
+    """Zeit-Zitat nach der Kapitelueberschrift (DOCX)."""
     from docx.enum.text import WD_ALIGN_PARAGRAPH
-    from docx.oxml import OxmlElement
-    from docx.oxml.ns import qn
     from docx.shared import Inches, Pt
 
     motto = extras.motto_plain(chapter_id)
@@ -1942,9 +1945,19 @@ def add_extras_docx(document: Any, extras: ExtrasPlan, chapter_id: str) -> None:
         source.add_run(motto[1]).font.size = Pt(9.5)
         source.alignment = WD_ALIGN_PARAGRAPH.CENTER
         source.paragraph_format.space_after = Pt(14)
+
+
+def add_context_docx(document: Any, extras: ExtrasPlan, chapter_id: str) -> None:
+    """Gerahmte Kontextseite am Kapitelende (DOCX), auf eigener Seite."""
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Inches, Pt
+
     parts = extras.context_plain(chapter_id)
     if not parts:
         return
+    document.add_page_break()
 
     def boxed(paragraph: Any) -> None:
         paragraph.paragraph_format.left_indent = Inches(0.3)
@@ -1980,7 +1993,6 @@ def add_extras_docx(document: Any, extras: ExtrasPlan, chapter_id: str) -> None:
         par.add_run(text).font.size = Pt(9.5)
         par.paragraph_format.space_after = Pt(6)
         boxed(par)
-    document.add_page_break()
 
 
 def write_docx(
@@ -2294,6 +2306,8 @@ def write_docx(
                     p.paragraph_format.first_line_indent = Inches(0.25)
                     p.paragraph_format.space_after = Pt(7)
                     p.paragraph_format.line_spacing = 1.12
+        if extras:
+            add_context_docx(document, extras, chapter.chapter_id)
         if footnotes and footnotes.plain_notes(chapter.chapter_id):
             title_par = document.add_paragraph()
             title_run = title_par.add_run(notes_heading(meta))
@@ -2652,13 +2666,16 @@ def write_epub(
         )
     path.parent.mkdir(parents=True, exist_ok=True)
     css_path = write_epub_css(markdown_path.parent / "epub.css", extras=extras)
+    split_level = 2 if meta.get("structure_groups") else 1
     cmd = [
         pandoc,
         str(markdown_path),
         "-o",
         str(path),
-        "--split-level=1",
-        "--epub-chapter-level=1",
+        # Mit Buchgruppen sind die Kapitel H2: an H2 teilen, sonst landen die Noten (Pandoc setzt sie
+        # ans Dateiende) am Ende des ganzen Buches statt am Ende des Kapitels.
+        f"--split-level={split_level}",
+        f"--epub-chapter-level={split_level}",
         f"--resource-path={markdown_path.parent.resolve()}",
         "--epub-title-page=false",
         f"--epub-cover-image={cover_path}",

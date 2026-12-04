@@ -356,8 +356,10 @@ def edition_stages(*, repo_root: Path, book: dict[str, Any], style: str) -> dict
         stages.append(_stage("notes_review", 6, "skipped", "Modul „Fußnoten“ ist aus."))
         note_counts = {"proposed": 0, "approved": 0, "rejected": 0}
         have_notes = 0
+        chapters_without_approved = 0
     else:
         have_notes, stale_notes, note_problems, chapters_with_open = 0, [], [], 0
+        chapters_without_approved = 0
         note_counts = {"proposed": 0, "approved": 0, "rejected": 0}
         for chapter_id in chapters:
             try:
@@ -369,11 +371,14 @@ def edition_stages(*, repo_root: Path, book: dict[str, Any], style: str) -> dict
                 continue
             have_notes += 1
             open_here = 0
+            approved_here = 0
             for note in data.footnotes:
                 status = str(note.get("status") or "proposed")
                 note_counts[status] = note_counts.get(status, 0) + 1
                 open_here += status == "proposed"
+                approved_here += status == "approved"
             chapters_with_open += bool(open_here)
+            chapters_without_approved += not approved_here
             if data.text_sha256 != _scenes_digest(read_scenes(output_root, style, chapter_id)):
                 stale_notes.append(chapter_id)
         if note_problems:
@@ -466,6 +471,12 @@ def edition_stages(*, repo_root: Path, book: dict[str, Any], style: str) -> dict
         warnings.append("Modul „Zeit-Zitat“ ist aktiv, aber kein gültiges Zitat vorhanden.")
     if footnotes_on and note_counts["approved"] == 0:
         warnings.append("Modul „Fußnoten“ ist aktiv, aber keine Note ist freigegeben.")
+    elif footnotes_on and note_counts["proposed"]:
+        warnings.append(
+            f"Modul „Fußnoten“: nur {note_counts['approved']} von {sum(note_counts.values())} Noten freigegeben; "
+            f"{chapters_without_approved} von {have_notes} Kapiteln ohne freigegebene Note, "
+            f"{note_counts['proposed']} Noten stehen nicht im Buch."
+        )
     if modules["cast_list"]["enabled"] and by_status["approved"] == 0:
         warnings.append("Modul „Personenverzeichnis“ ist aktiv, aber keine Figur ist freigegeben.")
     if modules["character_cards"]["enabled"] and not any(

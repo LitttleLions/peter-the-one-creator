@@ -189,6 +189,19 @@ class StagesTests(PipelineTestCase):
         warnings = self.stages()["export"]["warnings"]
         self.assertEqual(len(warnings), 2)
 
+    def test_export_warnt_bei_teilweise_freigegebenen_fussnoten(self) -> None:
+        self.set_edition({"footnotes": {"enabled": True}})
+        self.write_analysis("001")
+        self.write_analysis("002")
+        self.write_bible([])
+        self.write_notes("001", [note_dict("fn_001_01", "approved"), note_dict("fn_001_02", "proposed")])
+        self.write_notes("002", [note_dict("fn_002_01", "proposed"), note_dict("fn_002_02", "proposed")])
+        warnings = self.stages()["export"]["warnings"]
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("nur 1 von 4 Noten freigegeben", warnings[0])
+        self.assertIn("1 von 2 Kapiteln ohne freigegebene Note", warnings[0])
+        self.assertIn("3 Noten stehen nicht im Buch", warnings[0])
+
     def test_export_warnt_bei_schauplatzkarte_ohne_genug_orte(self) -> None:
         self.set_edition({"map": {"enabled": True}})
         warnings = self.stages()["export"]["warnings"]

@@ -99,6 +99,7 @@ class ContextPage:
     model: str | None = None
     usage: dict[str, Any] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
+    topic: str = ""  # Kurzthema fuer die Wiederholungssperre in spaeteren Kapiteln
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -112,6 +113,7 @@ class ContextPage:
             "edited": self.edited,
             "generated_at": _now(),
             "paragraphs": self.paragraphs,
+            "topic": self.topic,
             "usage": self.usage,
             "warnings": self.warnings,
         }
@@ -129,6 +131,7 @@ class ContextPage:
             model=data.get("model"),
             usage=dict(data.get("usage") or {}),
             warnings=list(data.get("warnings") or []),
+            topic=_clean(data.get("topic")),
         )
 
 
@@ -191,22 +194,37 @@ _SYSTEM_PROMPT = (
 
 
 def _user_prompt(
-    *, chapter_id: str, chapter_text: str, title: str, author: str, errors: list[str] | None = None
+    *, chapter_id: str, chapter_text: str, title: str, author: str, errors: list[str] | None = None,
+    covered: list[str] | None = None, used_openers: list[str] | None = None,
 ) -> str:
     retry = ""
     if errors:
         retry = (
-            "\nDeine letzte Antwort war ungültig. Schreibe die gesamte Kontextseite neu und behebe:\n"
+            "\nDeine letzte Antwort war ungültig oder wiederholt andere Kapitel. "
+            "Schreibe die gesamte Kontextseite neu und behebe:\n"
             + "\n".join(f"- {e}" for e in errors)
             + "\n"
         )
+    memory = ""
+    if covered:
+        memory += (
+            "\nSchon behandelt in früheren Kapiteln (nicht wiederholen, auch nicht umformuliert; suche etwas Neues):\n"
+            + "\n".join(f"- {line}" for line in covered)
+            + "\n"
+        )
+    if used_openers:
+        memory += (
+            "\nDiese Satzanfänge stehen schon auf anderen Kontextseiten; beginne keinen Satz so: "
+            + "; ".join(f"„{o} …“" for o in used_openers)
+            + "\n"
+        )
     book = f"„{title}“" + (f" von {author}" if author else "")
-    return f"""Buch: {book}. Kapitel {chapter_id}.{retry}
+    return f"""Buch: {book}. Kapitel {chapter_id}.{retry}{memory}
 
 Schreibe eine Kontextseite aus genau drei Absätzen. Die Überschriften setzt der Satz selbst, schreibe nur den Fließtext:
-1. {CONTEXT_LABELS[0]}: Die Zeit und Welt, in der das Buch entstand und spielt, soweit sie für dieses Kapitel wichtig ist (Verhältnisse, Wissensstand, Stimmung der Epoche).
+1. {CONTEXT_LABELS[0]}: Nur das, was in der Welt rund um dieses Kapitel gerade neu oder anders ist (ein konkretes Jahr, Ereignis oder Zustand). Den allgemeinen Hintergrund des Buches setzen frühere Kapitel voraus; wiederhole ihn nicht und erzähle die Handlung nicht nach.
 2. {CONTEXT_LABELS[1]}: Eine einzelne Einzelheit aus diesem Kapitel (Gegenstand, Brauch, Anspielung, Wissenschaft der Zeit) und was sie damals bedeutete.
-3. {CONTEXT_LABELS[2]}: Ein Gedanke oder eine Frage an den heutigen Leser zu einem Thema des Kapitels.
+3. {CONTEXT_LABELS[2]}: Ein Gedanke oder eine Frage an den heutigen Leser zu einem Thema des Kapitels, in jeder Kontextseite in anderer Form (Beobachtung, Vergleich, Gegenfrage); nicht mit „Der heutige Leser kann sich fragen“ beginnen.
 
 Regeln:
 - Umfang: zusammen {CONTEXT_MIN_CHARS} bis {CONTEXT_MAX_CHARS} Zeichen inklusive Leerzeichen. Jeder Absatz hat 370 bis 480 Zeichen (etwa 55 bis 70 Wörter, vier bis fünf Sätze), nicht mehr. Zähle nach.
@@ -215,8 +233,8 @@ Regeln:
 - Sachlich, im Präsens oder Präteritum, kein "ich", keine Anrede des Lesers im Imperativ, keine Aufzählungen, keine Markdown-Formatierung.
 - Erkläre Figuren und Handlung nicht nach; es geht um die Welt hinter dem Text.
 
-Antworte mit genau diesem JSON:
-{{"paragraphs": ["Absatz 1", "Absatz 2", "Absatz 3"]}}
+Antworte mit genau diesem JSON ("topic" ist ein Kurzthema von höchstens 140 Zeichen: der behandelte Zeitabschnitt und die Einzelheit aus Absatz 2):
+{{"paragraphs": ["Absatz 1", "Absatz 2", "Absatz 3"], "topic": "Kurzthema"}}
 
 Kapiteltext:
 {chapter_text}
@@ -231,6 +249,129 @@ def _parse_paragraphs(raw: str) -> list[str]:
     return normalize_paragraphs(items)
 
 
+def _parse_topic(raw: str) -> str:
+    try:
+        data = _extract_json(raw)
+    except VignetteError:
+        return ""
+    return _clean(data.get("topic"))[:160] if isinstance(data, dict) else ""
+
+
+# ---------------------------------------------------------------------------
+# Kontextseite: Wiederholungssperre (Gedaechtnis fuer die KI, Aehnlichkeitscheck)
+# ---------------------------------------------------------------------------
+
+SIMILAR_NGRAM = 5
+SIMILAR_SHARE = 0.10  # Anteil gleicher Fuenf-Wort-Folgen, ab dem eine Seite als aehnlich gilt
+OPENER_WORDS = 3
+MAX_COVERED = 24
+MAX_OPENERS = 12
+
+
+def _words(paragraphs: list[str]) -> list[str]:
+    return re.findall(r"\w+", " ".join(paragraphs).lower())
+
+
+def _ngrams(paragraphs: list[str], n: int = SIMILAR_NGRAM) -> set[tuple[str, ...]]:
+    words = _words(paragraphs)
+    return {tuple(words[i:i + n]) for i in range(len(words) - n + 1)}
+
+
+def _sentences(paragraphs: list[str]) -> list[str]:
+    return [s.strip() for p in paragraphs for s in re.split(r"(?<=[.!?])\s+", p) if s.strip()]
+
+
+def _openers(paragraphs: list[str]) -> dict[str, str]:
+    """Kleingeschriebener Satzanfang (erste Woerter) -> Schreibweise im Text; nur Saetze mit mehr als OPENER_WORDS + 1 Woertern."""
+    found: dict[str, str] = {}
+    for sentence in _sentences(paragraphs):
+        words = re.findall(r"\w+", sentence)
+        if len(words) > OPENER_WORDS + 1:
+            shown = " ".join(words[:OPENER_WORDS])
+            found.setdefault(shown.lower(), shown)
+    return found
+
+
+def context_similarity(paragraphs: list[str], others: dict[str, list[str]]) -> list[str]:
+    """Hinweise, wo diese Seite einer anderen Kontextseite des Buchs ähnelt (nur Warnungen, kein Fehler).
+
+    `others`: Kapitel -> Absaetze der anderen Seiten. Gemessen werden gleiche Satzanfaenge und gleiche
+    Fuenf-Wort-Folgen; beides trifft Textbausteine, die jede Seite neu verwendet.
+    """
+    findings: list[str] = []
+    mine = _openers(paragraphs)
+    shared: dict[str, list[str]] = {}
+    for chapter, other in sorted(others.items()):
+        for key in mine.keys() & _openers(other).keys():
+            shared.setdefault(key, []).append(chapter)
+    for key, chapters in sorted(shared.items(), key=lambda item: (-len(item[1]), item[0]))[:3]:
+        findings.append(f"Satzanfang „{mine[key]} …“ steht auch in Kapitel {', '.join(chapters[:4])}.")
+    grams = _ngrams(paragraphs)
+    for chapter, other in sorted(others.items()):
+        theirs = _ngrams(other)
+        if grams and theirs:
+            share = len(grams & theirs) / min(len(grams), len(theirs))
+            if share >= SIMILAR_SHARE:
+                findings.append(f"Ähnelt Kapitel {chapter}: {round(share * 100)} % gleiche Wortfolgen.")
+    return findings
+
+
+def _first_sentence(text: str, limit: int) -> str:
+    sentence = _sentences([text])[:1]
+    cut = sentence[0] if sentence else text
+    return cut if len(cut) <= limit else cut[: limit - 1].rstrip() + "…"
+
+
+def covered_line(page: ContextPage) -> str:
+    """Eine Zeile fuer das Gedaechtnis im Prompt: gespeichertes Kurzthema, sonst aus den Absaetzen abgeleitet."""
+    if page.topic:
+        return f"Kapitel {page.chapter}: {page.topic}"
+    parts = [_first_sentence(p, 150) for p in page.paragraphs[:2]]
+    return f"Kapitel {page.chapter}: " + " / ".join(parts)
+
+
+def load_other_pages(output_root: Path, style: str, chapter_id: str) -> dict[str, ContextPage]:
+    """Alle anderen vorhandenen, nicht abgelehnten Kontextseiten des Buchs (unlesbare werden uebergangen)."""
+    pages: dict[str, ContextPage] = {}
+    folder = context_dir(output_root, style)
+    if not folder.is_dir():
+        return pages
+    for path in sorted(folder.glob("*.json")):
+        if path.stem == chapter_id:
+            continue
+        try:
+            page = load_context(path)
+        except ExtrasError:
+            continue
+        if page is not None and page.status != "rejected" and page.paragraphs:
+            pages[path.stem] = page
+    return pages
+
+
+def memory_for(chapter_id: str, others: dict[str, ContextPage]) -> tuple[list[str], list[str]]:
+    """(schon behandelt, verbrauchte Satzanfaenge). Behandelt werden nur fruehere Kapitel: spaetere kennt der Leser noch nicht."""
+    def number(value: str) -> int:
+        match = re.search(r"\d+", value)
+        return int(match.group(0)) if match else 0
+
+    earlier = [page for key, page in sorted(others.items()) if number(key) < number(chapter_id)]
+    covered = [covered_line(page) for page in earlier][-MAX_COVERED:]
+    counts: dict[str, int] = {}
+    shown: dict[str, str] = {}
+    starts: set[str] = set()  # Absatzanfaenge sind die Stellen, an denen Textbausteine entstehen
+    for page in others.values():
+        for key, text in _openers(page.paragraphs).items():
+            counts[key] = counts.get(key, 0) + 1
+            shown.setdefault(key, text)
+        for paragraph in page.paragraphs:
+            words = re.findall(r"\w+", paragraph)
+            if len(words) > OPENER_WORDS + 1:
+                starts.add(" ".join(words[:OPENER_WORDS]).lower())
+    wanted = [k for k in counts if counts[k] >= 2 or k in starts]
+    top = sorted(wanted, key=lambda k: (-counts[k], k))[:MAX_OPENERS]
+    return covered, [shown[k] for k in top]
+
+
 def build_llm_context(
     *,
     chapter_id: str,
@@ -242,11 +383,16 @@ def build_llm_context(
     author: str = "",
     client: Any | None = None,
     retries: int = 1,
+    covered: list[str] | None = None,
+    used_openers: list[str] | None = None,
+    others: dict[str, list[str]] | None = None,
 ) -> ContextPage:
     """Kontextseite per KI; bei Verstoessen gegen den Validator eine Wiederholung mit den Fehlern.
 
     Bleibt nach dem Retry ein Verstoss, wird der Vorschlag trotzdem gespeichert (mit Warnungen),
     damit der Nutzer ihn von Hand kuerzen oder verlaengern kann; freigegeben wird er nur, wenn er gueltig ist.
+    `covered`/`used_openers` sind das Gedaechtnis aus frueheren Seiten; `others` (Kapitel -> Absaetze) dient dem
+    Aehnlichkeitscheck, dessen Funde einen Retry ausloesen, aber nie als Fehler gespeichert werden (Anzeige live im Dashboard).
     """
     model_name = model or CONTEXT_MODEL
     if client is None:
@@ -256,14 +402,16 @@ def build_llm_context(
             raise EnrichError(str(exc)) from exc
     usage: dict[str, Any] = {}
     paragraphs: list[str] = []
-    errors: list[str] = []
+    errors: list[str] = []  # Verstoesse gegen den Validator (werden gespeichert)
+    problems: list[str] = []  # Validator plus Aehnlichkeit (nur fuer den Retry)
+    topic = ""
     for attempt in range(retries + 1):
         try:
             raw = client.chat(
                 system=_SYSTEM_PROMPT,
                 user=_user_prompt(
                     chapter_id=chapter_id, chapter_text=chapter_text, title=title, author=author,
-                    errors=errors or None,
+                    errors=problems or None, covered=covered, used_openers=used_openers,
                 ),
                 temperature=0.4,
                 max_tokens=CONTEXT_MAX_OUTPUT_TOKENS,
@@ -277,16 +425,19 @@ def build_llm_context(
             paragraphs = _parse_paragraphs(raw)
         except VignetteError as exc:
             errors = [f"Antwort ist kein JSON mit 'paragraphs' ({str(exc)[:120]})"]
+            problems = list(errors)
             paragraphs = []
             continue
+        topic = _parse_topic(raw)
         errors = validate_context(paragraphs)
-        if not errors:
+        problems = errors + (context_similarity(paragraphs, others) if others else [])
+        if not problems:
             break
     if not paragraphs:
         raise EnrichError(f"Kapitel {chapter_id}: {errors[0] if errors else 'keine Antwort'}")
     return ContextPage(
         chapter=chapter_id, style=style, text_sha256=text_sha, source="openrouter", model=model_name,
-        paragraphs=paragraphs, usage=usage, warnings=errors,
+        paragraphs=paragraphs, usage=usage, warnings=errors, topic=topic,
     )
 
 
@@ -335,17 +486,22 @@ def enrich_context(
         if dry_run:
             continue
         say(f"Kapitel {chapter_id}: openrouter")
+        # Kapitel laufen der Reihe nach; jede frisch gespeicherte Seite gehoert zum Gedaechtnis der naechsten.
+        others = load_other_pages(output_root, style, chapter_id)
+        covered, used_openers = memory_for(chapter_id, others)
         page = build_llm_context(
             chapter_id=chapter_id, style=style, chapter_text=text, text_sha=_scenes_digest(scenes),
             model=model, title=str(book.get("title") or ""), author=str(book.get("author") or ""), client=client,
+            covered=covered, used_openers=used_openers,
+            others={key: other.paragraphs for key, other in others.items()},
         )
         save_context(path, page)
         written += 1
-        for warning in page.warnings:
+        for warning in page.warnings + context_similarity(page.paragraphs, {k: o.paragraphs for k, o in others.items()}):
             say(f"  Hinweis: {warning}")
     llm_rows = [r for r in rows if r["action"] == "openrouter"]
-    input_tokens = estimated_chars // CHARS_PER_TOKEN + 600 * len(llm_rows)
-    output_tokens = 600 * len(llm_rows)
+    input_tokens = estimated_chars // CHARS_PER_TOKEN + 1400 * len(llm_rows)  # Anweisung plus Gedaechtnis frueherer Seiten
+    output_tokens = 650 * len(llm_rows)
     return {
         "book_id": book.get("id"),
         "style": style,
@@ -739,6 +895,11 @@ class ExtrasPlan:
                 "::: {.epigraph}", "", md_escape(_quote(motto["text"])), "",
                 f"[— {md_escape(_motto_source(motto))}]{{.epigraph-source}}", "", ":::", "",
             ])
+        return lines
+
+    def context_markdown(self, chapter_id: str) -> list[str]:
+        """Kontextseite am Kapitelende."""
+        lines: list[str] = []
         paragraphs = self.context.get(chapter_id)
         if paragraphs:
             lines.extend(["::: {.context-page}", "", f"[{md_escape(self.heading)}]{{.context-title}}", ""])
@@ -759,6 +920,11 @@ class ExtrasPlan:
                 f'<p class="epigraph-source">— {html.escape(_motto_source(motto))}</p>',
                 "</div>",
             ])
+        return lines
+
+    def context_html(self, chapter_id: str) -> list[str]:
+        """Kontextseite am Kapitelende."""
+        lines: list[str] = []
         paragraphs = self.context.get(chapter_id)
         if paragraphs:
             lines.extend(['<aside class="context-page">', f'<p class="context-title">{html.escape(self.heading)}</p>'])
@@ -786,7 +952,7 @@ def extras_css() -> str:
 .epigraph .epigraph-source, .epigraph-source { display: block; font-style: normal; font-size: 0.85em; margin-top: 0.5em; }
 .context-page { margin: 1.6em 0 1.4em; padding: 0.9em 1.2em; border: 0.6pt solid #777; font-family: Arial, Helvetica, sans-serif;
   font-size: 0.82em; line-height: 1.4; text-align: left; break-inside: avoid; page-break-inside: avoid;
-  break-after: page; page-break-after: always; }
+  break-before: page; page-break-before: always; }
 .context-page p { text-indent: 0; margin: 0 0 0.6em; }
 .context-page p:last-child { margin-bottom: 0; }
 .context-title { display: block; text-align: center; font-weight: bold; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.95em;
@@ -897,6 +1063,7 @@ def context_overview(output_root: Path, style: str) -> list[dict[str, Any]]:
     from lib.book_analysis import chapter_ids
 
     rows = []
+    all_pages = {**load_other_pages(output_root, style, "")}
     for chapter in chapter_ids(output_root, style):
         row: dict[str, Any] = {"chapter": chapter, "has_file": False}
         try:
@@ -913,6 +1080,9 @@ def context_overview(output_root: Path, style: str) -> list[dict[str, Any]]:
                 "chars": context_length(page.paragraphs),
                 "valid": not validate_context(page.paragraphs),
                 "stale": bool(page.text_sha256 and scenes and page.text_sha256 != _scenes_digest(scenes)),
+                "similar": context_similarity(
+                    page.paragraphs, {k: o.paragraphs for k, o in all_pages.items() if k != chapter}
+                ),
             })
         rows.append(row)
     return rows
@@ -963,6 +1133,10 @@ def context_view(output_root: Path, style: str, chapter: str) -> dict[str, Any]:
         "max_chars": CONTEXT_MAX_CHARS,
         "errors": validate_context(page.paragraphs),
         "warnings": page.warnings,
+        "similar": context_similarity(
+            page.paragraphs,
+            {k: o.paragraphs for k, o in load_other_pages(output_root, style, chapter).items()},
+        ),
         "chapter_start": first[:400],
     }
 

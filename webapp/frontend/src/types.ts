@@ -696,6 +696,7 @@ export type ContextOverviewRow = {
   chars?: number;
   valid?: boolean;
   stale?: boolean;
+  similar?: string[];
   problem?: string;
 };
 
@@ -722,6 +723,7 @@ export type ContextPageResponse = {
   max_chars: number;
   errors: string[];
   warnings: string[];
+  similar?: string[];
   chapter_start: string;
 };
 

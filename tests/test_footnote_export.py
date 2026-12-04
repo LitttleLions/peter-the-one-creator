@@ -90,7 +90,10 @@ class PlanForExportTests(unittest.TestCase):
             write_enrichment(Path(tmp), approved_notes())
             plan, err = self.plan(Path(tmp))
             self.assertEqual([n["phrase"] for n in plan.applied], ["Werst"])
-            self.assertEqual(err, "")
+            self.assertEqual(plan.open_notes, 1)  # die zweite Fixture-Note ist noch offen
+            self.assertEqual(plan.open_chapters, ["001"])
+            self.assertIn("1 Noten warten noch auf Freigabe", err)
+            self.assertNotIn("geändert", err)
             err2 = io.StringIO()
             with contextlib.redirect_stderr(err2):
                 gone = export.footnote_plan_for_export(meta_with(), Path(tmp), "s", [make_chapter(TEXT.replace("Werst", "Meilen"))])

@@ -622,6 +622,8 @@ class FootnotePlan:
 
     stale_chapters: list[str] = field(default_factory=list)
     skipped: int = 0
+    open_notes: int = 0  # noch nicht freigegeben (Status proposed), stehen nicht im Buch
+    open_chapters: list[str] = field(default_factory=list)
 
     def __bool__(self) -> bool:
         return bool(self.applied)
@@ -631,6 +633,8 @@ class FootnotePlan:
         return {
             "applied": len(self.applied),
             "skipped": self.skipped,
+            "open": self.open_notes,
+            "open_chapters": list(self.open_chapters),
             "stale_chapters": list(self.stale_chapters),
             "warnings": list(self.warnings),
         }
@@ -737,6 +741,10 @@ def build_footnote_plan(output_root: Path, style: str, chapters: Iterable[Any]) 
             continue
         if enrichment is None:
             continue
+        waiting = sum(1 for n in enrichment.footnotes if (n.get("status") or "proposed") == "proposed")
+        if waiting:
+            plan.open_notes += waiting
+            plan.open_chapters.append(chapter.chapter_id)
         paragraphs = {scene.number: scene_paragraphs(scene.text) for scene in chapter.scenes}
         if enrichment.text_sha256 and enrichment.text_sha256 != _scenes_digest(paragraphs):
             plan.stale_chapters.append(chapter.chapter_id)
@@ -787,6 +795,11 @@ def build_footnote_plan(output_root: Path, style: str, chapters: Iterable[Any]) 
             counter += 1
             plan.applied.append({**note, "chapter": chapter.chapter_id, "number": counter})
     plan.applied.sort(key=lambda n: n["number"])
+    if plan.open_notes:
+        shown = ", ".join(plan.open_chapters[:6]) + (" …" if len(plan.open_chapters) > 6 else "")
+        plan.warnings.append(
+            f"{plan.open_notes} Noten warten noch auf Freigabe und stehen nicht im Buch (Kapitel {shown})."
+        )
     return plan
 
 

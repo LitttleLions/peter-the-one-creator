@@ -139,6 +139,7 @@ export function ContextList({ bookId, style, locked, onChanged }: {
                 Kapitel {page.chapter} · {STATUS_LABEL[page.status]}{page.edited ? " · bearbeitet" : ""}{page.stale ? " · Text geändert" : ""}
               </span>
             </label>
+            {(page.similar ?? []).map((hint) => <div className="hint" key={hint}>{hint}</div>)}
             {page.labels.map((label, index) => (
               <label className="form-field" key={label}>
                 <span>{label}</span>

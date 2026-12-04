@@ -68,6 +68,11 @@ export function NotesList({ bookId, style, locked, onChanged }: {
   const count = (status: NoteStatus) => all.filter((note) => note.status === status).length;
   const selectedVisible = visible.filter((note) => selected.has(noteKey(note)));
   const approvable = visible.filter((note) => note.status !== "approved");
+  const openInBook = all.filter((note) => note.status === "proposed");
+  const perChapter = query.data.chapters.map((row) => {
+    const here = all.filter((note) => note.chapter === row.chapter);
+    return { chapter: row.chapter, total: here.length, approved: here.filter((note) => note.status === "approved").length };
+  });
   const busy = saveMutation.isPending || locked;
 
   const patchDraft = (note: NoteListEntry, change: NoteDraft) =>
@@ -152,8 +157,23 @@ export function NotesList({ bookId, style, locked, onChanged }: {
           Auswahl ablehnen
         </button>
       </div>
+      <div className="action-row">
+        <button className="button primary compact" type="button" disabled={busy || openInBook.length === 0}
+          onClick={() => bulk(openInBook, "approved")}>
+          Alle offenen Noten des Buches freigeben ({openInBook.length})
+        </button>
+        <span className="hint">unabhängig vom Filter; nur freigegebene Noten kommen in den Export</span>
+      </div>
       <div className="hint">
         Freigegeben {count("approved")} · Offen {count("proposed")} · Abgelehnt {count("rejected")}
+      </div>
+      <div className="hint" data-testid="notes-per-chapter">
+        Je Kapitel freigegeben:{" "}
+        {perChapter.filter((row) => row.total > 0).map((row) => (
+          <span key={row.chapter} className={row.approved === 0 ? "issue-badge" : undefined}>
+            {row.chapter} {row.approved}/{row.total}{" "}
+          </span>
+        ))}
       </div>
       {notice && <div className="success-box">{notice}</div>}
       {saveMutation.isError && <div className="error-box">{errorText(saveMutation.error)}</div>}

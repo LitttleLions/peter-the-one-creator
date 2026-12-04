@@ -107,7 +107,7 @@ Notizen: Alle Punkte laut Plan umgesetzt, nur `styles.css`, keine Abweichung vom
 
 ## D4 – App-Rahmen und Übersicht (Hauptansicht)
 
-**Status:** wartet auf Nutzer · Datum: 2026-12-04 · Commit: (Hash wird im D5-Commit nachgetragen)
+**Status:** wartet auf Nutzer · Datum: 2026-12-04 · Commit: 54391cf
 
 - [x] D4.1 `:root`/`body` Grund `--canvas`
 - [x] D4.2 `.sidebar` schwebende Karte
@@ -132,17 +132,17 @@ Notizen: Alle 16 Regeln laut Plan in `styles.css`, keine Abweichung. Nur Build u
 
 ## D5 – Übersetzen, Stiltest, Review, Export
 
-**Status:** offen · Datum: – · Commit: –
+**Status:** wartet auf Nutzer · Datum: 2026-12-04 · Commit: (Hash wird im D6-Commit nachgetragen)
 
-- [ ] D5.1 `.compare-card` Fläche
-- [ ] D5.2 `.compare-card code` weiß, `--radius-item`
-- [ ] D5.3 `.style-test-text` weiß, Radius (Rand + Georgia bleiben)
-- [ ] D5.4 `.command-preview > span` Etikett-Typo
-- [ ] D5.5 Sichtprüfung 4 Seiten; Zusatzfunde hier notiert
-- [ ] D5.6 Prüfbefehle grün
-- [ ] D5.7 Bericht an den Nutzer (4 URLs)
+- [x] D5.1 `.compare-card` Fläche
+- [x] D5.2 `.compare-card code` weiß, `--radius-item`
+- [x] D5.3 `.style-test-text` weiß, Radius (Rand + Georgia bleiben)
+- [x] D5.4 `.command-preview > span` Etikett-Typo
+- [ ] D5.5 Sichtprüfung 4 Seiten; Zusatzfunde hier notiert (offen: Nutzer prüft, kein eigenes Durchklicken)
+- [x] D5.6 Prüfbefehle grün
+- [x] D5.7 Bericht an den Nutzer (4 URLs)
 
-Notizen:
+Notizen: D5.1–D5.4 laut Plan in `styles.css`, keine Abweichung. Nur Build und vitest geprüft. D5.5 (Selektoren mit `--background`-Grund oder 1px-Kastenrand in Karten) steht aus; Funde bitte melden.
 
 ## D6 – Edition und Modelle
 

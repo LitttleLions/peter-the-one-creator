@@ -699,6 +699,10 @@ th {
   gap: 10px;
 }
 
+.command-preview > span {
+  color: hsl(var(--muted-foreground));
+}
+
 .compare-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -713,9 +717,8 @@ th {
   display: grid;
   min-width: 0;
   gap: 10px;
-  border: 1px solid hsl(var(--border));
-  border-radius: var(--radius);
-  background: hsl(var(--card));
+  border-radius: var(--radius-inner);
+  background: hsl(var(--surface));
   padding: 14px;
 }
 
@@ -768,8 +771,8 @@ th {
 
 .compare-card code {
   overflow: hidden;
-  border-radius: 8px;
-  background: hsl(var(--muted));
+  border-radius: var(--radius-item);
+  background: hsl(var(--card));
   color: hsl(var(--muted-foreground));
   padding: 7px 9px;
   font-size: 12px;
@@ -782,8 +785,8 @@ th {
   max-height: 620px;
   overflow: auto;
   border: 1px solid hsl(var(--border));
-  border-radius: 12px;
-  background: hsl(var(--background));
+  border-radius: var(--radius-inner);
+  background: hsl(var(--card));
   color: hsl(var(--foreground));
   padding: 14px;
   font-family: Georgia, "Times New Roman", serif;
@@ -1219,7 +1222,8 @@ th,
 .top-status,
 .context-bar span,
 .missing-chip,
-.job-row em {
+.job-row em,
+.command-preview > span {
   font-family: var(--font-label);
   font-size: var(--text-label);
   font-style: normal;

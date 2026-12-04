@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
   BookOpen,
+  ChevronsUpDown,
   Cpu,
   FileText,
   Globe,
@@ -89,6 +90,13 @@ const navItems = [
   { label: "Logs", path: "logs", icon: ScrollText },
   { label: "Buch-Setup", path: "setup", icon: BookOpen },
   { label: "Buch-Settings", path: "settings", icon: Settings }
+];
+
+const navGroups = [
+  { label: "Arbeit", paths: ["overview", "translate", "style-test", "review"] },
+  { label: "Ausgabe", paths: ["export", "edition"] },
+  { label: "Material", paths: ["models", "images", "names"] },
+  { label: "System", paths: ["logs", "setup", "settings", "website"] }
 ];
 
 const FALLBACK_OPENROUTER_MODEL = "deepseek/deepseek-v4-pro";
@@ -815,48 +823,66 @@ function Sidebar({
           </button>
         </div>
 
-        <label className="field-label" htmlFor="book-select">Buch</label>
-        <select
-          id="book-select"
-          className="book-select"
-          value={activeBook?.id ?? ""}
-          onChange={(event) => {
-            if (event.target.value) {
-              navigate(`/books/${event.target.value}/${targetSection}`);
-              onMobileClose();
-            }
-          }}
-        >
-          {books.map((book) => (
-            <option key={book.id} value={book.id}>{book.title || book.id}</option>
-          ))}
-        </select>
+        <div className="book-card">
+          <div className="book-card-text">
+            <small>Buch</small>
+            <strong>{activeBook?.title || activeBook?.id || "Kein Buch"}</strong>
+            {activeBook && (
+              <span>{activeBook.source_lang?.toUpperCase() ?? "RU"} {"->"} {activeBook.target_lang?.toUpperCase() ?? "DE"}</span>
+            )}
+          </div>
+          <ChevronsUpDown size={16} />
+          <select
+            id="book-select"
+            className="book-card-select"
+            aria-label="Buch wechseln"
+            value={activeBook?.id ?? ""}
+            onChange={(event) => {
+              if (event.target.value) {
+                navigate(`/books/${event.target.value}/${targetSection}`);
+                onMobileClose();
+              }
+            }}
+          >
+            {books.map((book) => (
+              <option key={book.id} value={book.id}>{book.title || book.id}</option>
+            ))}
+          </select>
+        </div>
 
         <nav className="nav-list" aria-label="Hauptnavigation">
-          {activeBook && navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.path}
-                to={`/books/${activeBook.id}/${item.path}`}
-                className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-                onClick={onMobileClose}
-              >
-                <Icon size={18} />
-                <span>{item.label}</span>
-              </NavLink>
-            );
-          })}
-          <NavLink to="/website" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`} onClick={onMobileClose}>
-            <Globe size={18} />
-            <span>Website</span>
-          </NavLink>
+          {navGroups.map((group) => (
+            <div className="nav-group" key={group.label}>
+              <div className="nav-group-label">{group.label}</div>
+              {group.paths.map((path) => {
+                if (path === "website") {
+                  return (
+                    <NavLink key={path} to="/website" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`} onClick={onMobileClose}>
+                      <Globe size={18} />
+                      <span>Website</span>
+                    </NavLink>
+                  );
+                }
+                const item = navItems.find((entry) => entry.path === path);
+                if (!item || !activeBook) {
+                  return null;
+                }
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={`/books/${activeBook.id}/${item.path}`}
+                    className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+                    onClick={onMobileClose}
+                  >
+                    <Icon size={18} />
+                    <span>{item.label}</span>
+                  </NavLink>
+                );
+              })}
+            </div>
+          ))}
         </nav>
-
-        <div className="sidebar-note">
-          <Activity size={16} />
-          <span>React/FastAPI ist das primaere Dashboard. Streamlit bleibt Legacy.</span>
-        </div>
       </aside>
       {mobileOpen && <button className="nav-backdrop mobile-only" type="button" aria-label="Navigation schliessen" onClick={onMobileClose} />}
     </>

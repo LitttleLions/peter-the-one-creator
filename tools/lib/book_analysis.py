@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
+from lib.atomic_json import write_json_atomic
 from lib.illustration_vignette import (
     VignetteError,
     _extract_json,
@@ -756,17 +757,16 @@ def _paragraphs_digest(paragraph_list: list[str]) -> str:
 
 
 def _load_cached(path: Path) -> ChapterAnalysis | None:
+    """None nur, wenn die Datei fehlt; eine unlesbare Datei bricht ab, statt still neu (und kostenpflichtig) zu analysieren."""
     if not path.exists():
         return None
     try:
         return ChapterAnalysis.from_dict(json.loads(path.read_text(encoding="utf-8")))
-    except (OSError, json.JSONDecodeError):
-        return None
+    except (OSError, json.JSONDecodeError, AttributeError, TypeError) as exc:
+        raise AnalysisError(f"Kapitel-Analyse unlesbar ({path.name}): {exc}. Datei prüfen oder löschen.") from exc
 
 
-def _write_json(path: Path, data: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+_write_json = write_json_atomic
 
 
 def _requested_source(provider: str) -> str | None:
@@ -864,12 +864,22 @@ def analyze_book(
     if dry_run:
         return report
     if analyses:
+        # Die Bibel entsteht immer aus allen vorhandenen Kapitel-Analysen: eine Teil-Analyse
+        # (--chapter, --from/--to) darf weder Figuren noch Freigaben der uebrigen Kapitel verlieren.
+        for other in chapter_ids(output_root, style):
+            if other not in analyses:
+                cached_other = _load_cached(chapter_analysis_path(output_root, other))
+                if cached_other is not None:
+                    analyses[other] = cached_other
         previous = None
         if bible_path(output_root).exists():
             try:
                 previous = json.loads(bible_path(output_root).read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):
-                previous = None
+            except (OSError, json.JSONDecodeError) as exc:
+                raise AnalysisError(
+                    f"Buch-Bibel unlesbar ({bible_path(output_root).name}): {exc}. "
+                    "Nicht überschrieben, damit keine Freigaben verloren gehen."
+                ) from exc
         bible = merge_bible(
             book_id=str(book.get("id")), style=style, analyses=analyses, entries=entries, previous=previous
         )

@@ -39,7 +39,7 @@ Anmerkungstitel im PDF als `<p>`, nicht als Überschrift.
   - Notentext wird für Markdown maskiert.
   - `known_terms` enthält Phrasen nicht abgelehnter Noten früherer Kapitel.
   - Tests: Teilwort, kaputte Datei, Erhalt bei Overwrite, Maskierung, `enrich_chapters` mit Fake-Client (Cache, Wiederaufnahme).
-- [ ] **4.6 Härtung der Analyse** (`book_analysis.py`, `analyze_book.py`)
+- [x] **4.6 Härtung der Analyse** (erledigt; Sicherung `books/aelita/work/bible_backup_2026-12-04/`) (`book_analysis.py`, `analyze_book.py`)
   - Merge der Bibel immer über alle Kapitel-Caches (Teil-Analyse darf nichts löschen).
   - Atomares Schreiben, auch bei `--characters`.
   - Test: Volllauf, dann `--chapter 005`, Figurenzahl und Status bleiben gleich.

@@ -39,6 +39,7 @@ from lib.book_analysis import (  # noqa: E402
     plan_names_sync,
     set_character_status,
 )
+from lib.atomic_json import write_json_atomic  # noqa: E402
 from lib.book_project import find_book as find_book_project  # noqa: E402
 from lib.name_registry import load_names, write_names  # noqa: E402
 from lib.output_paths import book_output_root  # noqa: E402
@@ -91,7 +92,7 @@ def run_characters(book: dict, args: argparse.Namespace) -> int:
         return 1
     status = "approved" if args.characters == "approve" else "rejected"
     changed = set_character_status(bible, ids, status, all_proposed=args.all_proposed and status == "approved")
-    path.write_text(json.dumps(bible, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_json_atomic(path, bible)
     print(f"{len(changed)} Figur(en) auf {status} gesetzt." + (": " + ", ".join(changed) if changed else ""))
     return 0
 

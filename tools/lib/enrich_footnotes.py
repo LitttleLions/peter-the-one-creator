@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
+from lib.atomic_json import write_json_atomic
 from lib.illustration_vignette import VignetteError, _extract_json, text_digest
 from lib.openrouter_client import OpenRouterClient, OpenRouterError
 from lib.output_paths import book_output_root, find_scene_translations
@@ -716,14 +717,6 @@ def read_scenes(output_root: Path, style: str, chapter_id: str) -> dict[int, lis
 
 def _scenes_digest(scenes: dict[int, list[str]]) -> str:
     return text_digest("\n\n".join("\n\n".join(p) for _, p in sorted(scenes.items())))
-
-
-def write_json_atomic(path: Path, data: dict[str, Any]) -> None:
-    """Erst in eine Nachbardatei schreiben, dann ersetzen: ein Abbruch laesst keine halbe Datei zurueck."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    tmp.replace(path)
 
 
 _write_json = write_json_atomic

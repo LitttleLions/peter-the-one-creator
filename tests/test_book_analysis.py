@@ -463,6 +463,46 @@ class OrchestrationTests(unittest.TestCase):
             self.assertEqual(len(client.calls), 2)  # nichts ueberschrieben
             ba.analyze_book(repo_root=root, book=book, style="stil", provider="openrouter", client=FakeClient([json.dumps(payload())]), overwrite=True, chapters=["001"])
 
+    def test_teilanalyse_behaelt_alle_kapitel_und_freigaben(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            book = self.make_book(root)
+            names = root / "books" / "b" / "names.yaml"
+            names.write_text("entries:\n- source: Los\n  target: Los\n  aliases: []\n  type: person\n", encoding="utf-8")
+            book["names_file"] = "books/b/names.yaml"
+            output_root = root / "books" / "b" / "work"
+            ba.analyze_book(repo_root=root, book=book, style="stil", provider="none")
+            bible = ba.load_bible(output_root)
+            ba.set_character_status(bible, [], "approved", all_proposed=True)
+            (output_root / "bible" / "book_bible.json").write_text(json.dumps(bible), encoding="utf-8")
+            ba.analyze_book(repo_root=root, book=book, style="stil", provider="none", chapters=["002"], overwrite=True)
+            after = ba.load_bible(output_root)
+            self.assertEqual(sorted(after["chapters"]), ["001", "002"])
+            self.assertEqual(len(after["characters"]), len(bible["characters"]))
+            self.assertEqual([c["status"] for c in after["characters"]], ["approved"] * len(bible["characters"]))
+
+    def test_kaputte_kapitel_analyse_bricht_ab(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            book = self.make_book(root)
+            path = root / "books" / "b" / "work" / "bible" / "chapters" / "001.json"
+            path.parent.mkdir(parents=True)
+            path.write_text("{kaputt", encoding="utf-8")
+            with self.assertRaises(ba.AnalysisError):
+                ba.analyze_book(repo_root=root, book=book, style="stil", provider="none")
+            self.assertEqual(path.read_text(encoding="utf-8"), "{kaputt")
+
+    def test_kaputte_bibel_wird_nicht_ueberschrieben(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            book = self.make_book(root)
+            bible = root / "books" / "b" / "work" / "bible" / "book_bible.json"
+            bible.parent.mkdir(parents=True)
+            bible.write_text("{kaputt", encoding="utf-8")
+            with self.assertRaises(ba.AnalysisError):
+                ba.analyze_book(repo_root=root, book=book, style="stil", provider="none")
+            self.assertEqual(bible.read_text(encoding="utf-8"), "{kaputt")
+
     def test_unbekannter_provider(self) -> None:
         with self.assertRaises(ba.AnalysisError):
             ba.normalize_provider("gpt")

@@ -7,6 +7,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+import unittest.mock
 import zipfile
 from pathlib import Path
 
@@ -116,6 +117,90 @@ class MarkdownTests(unittest.TestCase):
             root = Path(tmp)
             self.assertEqual(self.md(root, None), self.md(root, ef.FootnotePlan()))
             self.assertNotIn("[^", self.md(root, None))
+
+
+class PdfHtmlTests(unittest.TestCase):
+    def html(self, root: Path, plan, chapters=None) -> str:
+        return export.render_pdf_html(
+            chapters or [make_chapter()], meta=meta_with(), style="s", scope="book", partial=False,
+            cover_path=root / "cover.jpg", html_path=root / "work" / "e.html", css_path=root / "work" / "e.css",
+            include_cover=False, footnotes=plan,
+        )
+
+    def plan(self, root: Path):
+        write_enrichment(root, approved_notes())
+        return export.footnote_plan_for_export(meta_with(), root, "s", [make_chapter()])
+
+    def test_noten_am_kapitelende_im_kapitel(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            text = self.html(root, self.plan(root))
+        self.assertIn('Werst<sup class="noteref"><a href="#fn-fn_001_01" id="fnref-fn_001_01">1</a></sup>', text)
+        self.assertNotIn("Papyrossa<sup", text)
+        notes = text.index('<section class="chapter-notes">')
+        self.assertGreater(notes, text.index("Papyrossa."))
+        self.assertEqual(text.count("</section>", notes), 2)  # Notenblock und Kapitel schliessen danach
+        self.assertLess(notes, text.rindex("</section>"))
+        self.assertIn('<ol start="1">', text)
+        self.assertIn('<li id="fn-fn_001_01">Wegemaß, etwa 1,07 km. Mit &lt;b&gt; &amp; * Zeichen.</li>', text)
+        self.assertIn('<p class="chapter-notes-title">Anmerkungen</p>', text)
+        self.assertNotRegex(text, r"<h\d[^>]*>Anmerkungen")
+
+    def test_ohne_plan_keine_noten(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            text = self.html(Path(tmp), None)
+        self.assertNotIn("chapter-notes", text.replace(".chapter-notes", ""))
+        self.assertNotIn("noteref", text)
+
+    def test_marker_ueberleben_den_markdown_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            plan = self.plan(root)
+            with unittest.mock.patch.dict(sys.modules, {"markdown": None}):
+                text = self.html(root, plan)
+        self.assertIn('<sup class="noteref"><a href="#fn-fn_001_01"', text)
+        self.assertNotIn("&lt;sup", text)
+
+    def test_css_kennt_noten_in_a5_und_paperback(self) -> None:
+        from lib.print_css import build_paperback_css
+        from lib.print_spec import PrintSpec
+
+        with tempfile.TemporaryDirectory() as tmp:
+            a5 = export.write_pdf_css(Path(tmp) / "a5.css").read_text(encoding="utf-8")
+            paperback = build_paperback_css(PrintSpec.from_dict({}, REPO_ROOT), Path(tmp) / "p.css", 80)
+        for css in (a5, paperback):
+            self.assertIn(".chapter-notes", css)
+            self.assertIn("sup.noteref", css)
+
+
+class DocxTests(unittest.TestCase):
+    def texts(self, root: Path, plan) -> list[str]:
+        from docx import Document
+
+        out = root / "out.docx"
+        export.write_docx(
+            out, [make_chapter()], meta_with(), style="s", scope="book", partial=False,
+            cover_path=root / "cover.jpg", footnotes=plan,
+        )
+        return [p.text for p in Document(str(out)).paragraphs]
+
+    def test_hochgestellte_ziffer_und_liste_am_kapitelende(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_enrichment(root, approved_notes())
+            plan = export.footnote_plan_for_export(meta_with(), root, "s", [make_chapter()])
+            texts = self.texts(root, plan)
+        joined = "\n".join(texts)
+        self.assertIn("drei Werst¹ weit", joined)
+        self.assertNotIn("Papyrossa¹", joined)
+        self.assertEqual(texts[-1][:2], "1 ")
+        self.assertIn("Wegemaß, etwa 1,07 km.", texts[-1])
+        self.assertEqual(texts[-2], "Anmerkungen")
+
+    def test_ohne_plan_keine_noten(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            texts = self.texts(Path(tmp), None)
+        self.assertNotIn("Anmerkungen", "\n".join(texts))
 
 
 @unittest.skipUnless(shutil.which("pandoc") or export.find_pandoc(), "Pandoc nicht installiert")

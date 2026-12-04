@@ -32,6 +32,7 @@ FOOTNOTE_TYPES = ("foreign", "archaic", "history", "culture", "unit")
 STATUSES = ("proposed", "approved", "rejected")
 MAX_NOTE_WORDS = 40
 MAX_PHRASE_CHARS = 60
+DEFAULT_NOTES_HEADING = "Anmerkungen"
 MAX_OUTPUT_TOKENS = 3000  # max_tokens je Aufruf in build_llm_footnotes
 INTENSITY_RATES = {"light": 1, "medium": 3, "dense": 6}  # Noten je 1000 Woerter
 
@@ -538,6 +539,7 @@ def build_candidates(
 # ---------------------------------------------------------------------------
 
 _SUPERSCRIPT = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
+_PH_OPEN, _PH_CLOSE = "", ""  # Private-Use-Zeichen, kommen in Buchtext nicht vor
 _MD_SPECIAL = re.compile(r"([\\*_\[\]<>`#^~|$@&])")
 
 
@@ -613,6 +615,23 @@ class FootnotePlan:
             ),
         )
 
+    def apply_placeholders(self, chapter_id: str, scene_no: int, text: str) -> str:
+        """Marker als Platzhalter: ueberstehen Markdown-Umwandlung und HTML-Maskierung; danach `resolve_html`."""
+        return self._apply(chapter_id, scene_no, text, lambda n: f"{_PH_OPEN}{n['id']}{_PH_CLOSE}")
+
+    def resolve_html(self, fragment: str) -> str:
+        by_id = {n["id"]: n for n in self.applied}
+
+        def replace(match: re.Match[str]) -> str:
+            note = by_id.get(match.group(1))
+            if note is None:
+                return ""
+            return (
+                f'<sup class="noteref"><a href="#fn-{note["id"]}" id="fnref-{note["id"]}">{note["number"]}</a></sup>'
+            )
+
+        return re.sub(f"{_PH_OPEN}(.+?){_PH_CLOSE}", replace, fragment)
+
     def apply_plain(self, chapter_id: str, scene_no: int, text: str) -> str:
         return self._apply(chapter_id, scene_no, text, lambda n: superscript(n["number"]))
 
@@ -628,7 +647,8 @@ class FootnotePlan:
             return []
         lines = [
             '<section class="chapter-notes">',
-            f"<h2>{html.escape(heading)}</h2>",
+            # kein h*-Tag: sonst entsteht je Kapitel ein PDF-Lesezeichen und eine Ueberschriftenebene zu viel
+            f'<p class="chapter-notes-title">{html.escape(heading)}</p>',
             f'<ol start="{notes[0]["number"]}">',
         ]
         for note in notes:

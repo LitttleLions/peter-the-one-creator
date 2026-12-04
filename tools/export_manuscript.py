@@ -45,7 +45,7 @@ from lib.book_project import find_book as find_book_project
 from lib.credits import apply_editor_credit, publisher_label
 from lib.cast_list import DEFAULT_HEADING as CAST_HEADING, cast_html, cast_markdown, cast_plain_rows, load_cast
 from lib.edition import load_edition, module_enabled
-from lib.enrich_footnotes import FootnotePlan, build_footnote_plan
+from lib.enrich_footnotes import DEFAULT_NOTES_HEADING as NOTES_HEADING, FootnotePlan, build_footnote_plan
 from lib.print_pdf import count_pdf_pages, export_paperback_interior, write_print_report
 from lib.print_spec import (
     CHAPTER_START_MODES,
@@ -964,6 +964,10 @@ def cast_heading(meta: dict[str, Any]) -> str:
     return str(front_matter_config(meta).get("cast_heading") or CAST_HEADING)
 
 
+def notes_heading(meta: dict[str, Any]) -> str:
+    return str(front_matter_config(meta).get("notes_heading") or NOTES_HEADING)
+
+
 def footnote_plan_for_export(
     meta: dict[str, Any], output_root: Path, style: str, chapters: list[ChapterExport]
 ) -> FootnotePlan | None:
@@ -1351,6 +1355,7 @@ def render_pdf_html(
     include_cover: bool = True,
     catalog_entries: list[CatalogEntry] | None = None,
     illustration_mode: str | None = None,
+    footnotes: FootnotePlan | None = None,
 ) -> str:
     title = document_title(meta, scope, chapters[0] if chapters else None)
     illustrations_by_key = illustration_map(illustrations or [])
@@ -1520,7 +1525,16 @@ def render_pdf_html(
                 lines.append(f'<div class="scene-separator">{html.escape(sep_text)}</div>')
             elif idx and str(scene_cfg.get("separator") or ""):
                 lines.append(f'<div class="scene-separator">{html.escape(str(scene_cfg.get("separator")))}</div>')
-            lines.append(f'<div class="scene-text">{markdown_fragment_to_html(scene.text)}</div>')
+            if footnotes:
+                fragment = footnotes.resolve_html(
+                    markdown_fragment_to_html(footnotes.apply_placeholders(chapter.chapter_id, scene.number, scene.text))
+                )
+            else:
+                fragment = markdown_fragment_to_html(scene.text)
+            lines.append(f'<div class="scene-text">{fragment}</div>')
+        if footnotes:
+            # Anmerkungen nur am Kapitelende, im Kapitel (nicht am Seitenfuss, nicht am Buchende)
+            lines.extend(footnotes.notes_html(chapter.chapter_id, notes_heading(meta)))
         lines.append("</section>")
 
     if scope == "book":
@@ -1645,6 +1659,12 @@ def write_pdf_css(path: Path) -> Path:
         "}\n"
         ".castpage .cast-item { margin: 0 0 1.6mm 4mm; text-indent: -4mm; font-size: 0.95em; line-height: 1.3; }\n"
         ".cast-name { font-weight: bold; }\n"
+        "sup.noteref { font-size: 0.72em; line-height: 0; vertical-align: super; text-indent: 0; }\n"
+        "sup.noteref a { color: inherit; text-decoration: none; }\n"
+        ".chapter-notes { margin-top: 9mm; padding-top: 3mm; border-top: 0.5pt solid #444; text-align: left; hyphens: none; }\n"
+        ".chapter-notes-title { margin: 0 0 2mm; font-size: 0.8em; letter-spacing: 0.14em; text-transform: uppercase; text-indent: 0; color: #444; break-after: avoid; }\n"
+        ".chapter-notes ol { margin: 0; padding-left: 1.7em; }\n"
+        ".chapter-notes li { margin: 0 0 1mm; font-size: 0.88em; line-height: 1.3; text-align: left; orphans: 2; widows: 2; }\n"
         ".imprint-title { font-size: 16pt; }\n"
         ".imprint-author { font-size: 12pt; margin-bottom: 1.5em; }\n"
         ".imprint-subtitle { font-size: 10.5pt; margin-bottom: 1.8em; }\n"
@@ -1760,6 +1780,7 @@ def write_docx(
     partial: bool,
     cover_path: Path,
     illustrations: list[Illustration] | None = None,
+    footnotes: FootnotePlan | None = None,
 ) -> None:
     try:
         from docx import Document
@@ -2017,7 +2038,10 @@ def write_docx(
                 sep = document.add_paragraph(str(scene_cfg.get("separator")))
                 if scene_cfg.get("align") == "center":
                     sep.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            for kind, block in markdown_to_plain_blocks(scene.text):
+            scene_text = (
+                footnotes.apply_plain(chapter.chapter_id, scene.number, scene.text) if footnotes else scene.text
+            )
+            for kind, block in markdown_to_plain_blocks(scene_text):
                 if kind.startswith("heading"):
                     level = int(kind[-1]) + 1
                     document.add_heading(block, min(level, 3))
@@ -2026,6 +2050,21 @@ def write_docx(
                     p.paragraph_format.first_line_indent = Inches(0.25)
                     p.paragraph_format.space_after = Pt(7)
                     p.paragraph_format.line_spacing = 1.12
+        if footnotes and footnotes.plain_notes(chapter.chapter_id):
+            title_par = document.add_paragraph()
+            title_run = title_par.add_run(notes_heading(meta))
+            title_run.bold = True
+            title_run.font.size = Pt(9.5)
+            title_par.paragraph_format.space_before = Pt(14)
+            title_par.paragraph_format.space_after = Pt(4)
+            title_par.paragraph_format.keep_with_next = True
+            for line in footnotes.plain_notes(chapter.chapter_id):
+                note_par = document.add_paragraph()
+                note_run = note_par.add_run(line)
+                note_run.font.size = Pt(9.5)
+                note_par.paragraph_format.left_indent = Inches(0.3)
+                note_par.paragraph_format.first_line_indent = Inches(-0.3)
+                note_par.paragraph_format.space_after = Pt(2)
     if scope == "book":
         for item in load_editorial_appendices(meta, style):
             document.add_heading(str(item["title"]), 1)
@@ -2831,7 +2870,7 @@ def main() -> int:
         docx_path = dirs["docx"] / f"{base}.docx"
         write_docx(
             docx_path, result.chapters, meta, args.style, args.scope,
-            result.partial, cover_path, illustrations,
+            result.partial, cover_path, illustrations, footnotes=footnotes,
         )
         outputs.append(docx_path)
     if args.format in ("epub", "all"):
@@ -2872,6 +2911,7 @@ def main() -> int:
             pdf_html_path,
             pdf_css_path,
             illustrations,
+            footnotes=footnotes,
         )
         pdf_html_path.write_text(pdf_html, encoding="utf-8")
         write_pdf(pdf_path, pdf_html_path)
@@ -2916,6 +2956,7 @@ def main() -> int:
             include_cover=False,
             catalog_entries=catalog_entries,
             illustration_mode=print_spec.illustration_mode,
+            footnotes=footnotes,
         )
         report = export_paperback_interior(
             spec=print_spec,

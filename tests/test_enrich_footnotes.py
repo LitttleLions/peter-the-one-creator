@@ -323,7 +323,8 @@ class PlanTests(unittest.TestCase):
         self.assertIn('Werst<sup class="noteref"><a href="#fn-fn_003_01" id="fnref-fn_003_01">1</a></sup>', text)
         section = "\n".join(plan.notes_html("003", "Anmerkungen"))
         self.assertIn('<section class="chapter-notes">', section)
-        self.assertIn("<h2>Anmerkungen</h2>", section)
+        self.assertIn('<p class="chapter-notes-title">Anmerkungen</p>', section)
+        self.assertNotIn("<h2", section)
         self.assertIn('<ol start="1">', section)
         self.assertIn('<li id="fn-fn_003_01">Russisches Wegemaß, etwa 1,07 km.</li>', section)
 

@@ -55,10 +55,10 @@ Anmerkungstitel im PDF als `<p>`, nicht als Überschrift.
   - Plan einmal in `main()` bauen (nur bei aktivem Modul), als Parameter an alle Renderer.
   - Dry-Run nennt die Zahl der Noten. Test mit Pandoc: `epub:type="noteref"`, `check_epub` ohne Fehler.
   - Modul aus: Ausgabe byte-gleich wie bisher.
-- [ ] **4.10 PDF: Anmerkungen am Kapitelende**
+- [x] **4.10 PDF: Anmerkungen am Kapitelende** (erledigt bis auf die Chromium-/Paperback-Sichtprobe; die läuft in 4.14 mit echten Noten)
   - `<section class="chapter-notes">` im Kapitel, Titel als `<p>`, durchlaufende Nummerierung, CSS (`break-inside`, `orphans`, `widows`).
   - Paperback-Lauf Aelita: keine neuen Leerseiten, Bundsteg-Iteration läuft durch.
-- [ ] **4.11 DOCX**: hochgestellte Ziffern, Absatz „Anmerkungen“ mit Liste am Kapitelende.
+- [x] **4.11 DOCX**: hochgestellte Ziffern, Absatz „Anmerkungen“ mit Liste am Kapitelende.
 - [ ] **4.12 Glossar**: nur bei `glossary: true`, nur freigegebene Noten, nach den Anhängen.
 - [ ] **4.13 Warnungen und Manifest**: `check_enrichment` beim Export, `footnotes: {applied, skipped, stale_chapters, warnings}` im Manifest, Warnung bei Kyrillisch in Noten, alles WARNING.
 - [ ] **4.14 Probelauf Aelita (3 Kapitel)**: erst Dry-Run mit Kostenangabe, Go von Sebastian abwarten, dann Lauf, Freigabe, Export EPUB/PDF/Paperback, Stichprobe.

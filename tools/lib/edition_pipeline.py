@@ -194,6 +194,15 @@ def estimate_step(
 # Stufenzustand (aus den Dateien berechnet, ohne eigenen Speicher)
 # ---------------------------------------------------------------------------
 
+# Schaltbar in export.yaml, aber der Export wertet sie noch nicht aus (geplant fuer spaeter).
+UNIMPLEMENTED_MODULES = {
+    "relation_map": "Beziehungskarte",
+    "character_cards": "Figurenkarten",
+    "epigraph": "Zeit-Zitat",
+    "context_page": "Kontextseite",
+    "map": "Karte",
+}
+
 STAGE_TITLES = {
     "profile": "Profil",
     "analysis": "Analyse",
@@ -331,7 +340,7 @@ def edition_stages(*, repo_root: Path, book: dict[str, Any], style: str) -> dict
         note_counts = {"proposed": 0, "approved": 0, "rejected": 0}
         have_notes = 0
     else:
-        have_notes, stale_notes, note_problems = 0, [], []
+        have_notes, stale_notes, note_problems, chapters_with_open = 0, [], [], 0
         note_counts = {"proposed": 0, "approved": 0, "rejected": 0}
         for chapter_id in chapters:
             try:
@@ -342,9 +351,12 @@ def edition_stages(*, repo_root: Path, book: dict[str, Any], style: str) -> dict
             if data is None:
                 continue
             have_notes += 1
+            open_here = 0
             for note in data.footnotes:
                 status = str(note.get("status") or "proposed")
                 note_counts[status] = note_counts.get(status, 0) + 1
+                open_here += status == "proposed"
+            chapters_with_open += bool(open_here)
             if data.text_sha256 != _scenes_digest(read_scenes(output_root, style, chapter_id)):
                 stale_notes.append(chapter_id)
         if note_problems:
@@ -366,7 +378,11 @@ def edition_stages(*, repo_root: Path, book: dict[str, Any], style: str) -> dict
         if have_notes == 0:
             review_state, review_summary = "blocked", "Erst Vorschläge erzeugen."
         elif note_counts["proposed"]:
-            review_state, review_summary = "todo", f"{note_counts['proposed']} Noten warten auf Prüfung."
+            review_state = "todo"
+            review_summary = (
+                f"{note_counts['proposed']} Noten in {chapters_with_open} Kapiteln warten auf Prüfung "
+                f"({note_counts['approved']} freigegeben, {note_counts['rejected']} abgelehnt, im ganzen Buch)."
+            )
         else:
             review_state, review_summary = "done", f"{note_counts['approved']} freigegeben, {note_counts['rejected']} abgelehnt."
         stages.append(_stage("notes_review", 6, review_state, review_summary, **note_counts))
@@ -377,6 +393,9 @@ def edition_stages(*, repo_root: Path, book: dict[str, Any], style: str) -> dict
         warnings.append("Modul „Fußnoten“ ist aktiv, aber keine Note ist freigegeben.")
     if modules["cast_list"]["enabled"] and by_status["approved"] == 0:
         warnings.append("Modul „Personenverzeichnis“ ist aktiv, aber keine Figur ist freigegeben.")
+    for name, label in UNIMPLEMENTED_MODULES.items():
+        if modules[name]["enabled"]:
+            warnings.append(f"Modul „{label}“ ist eingeschaltet, wird vom Export aber noch nicht umgesetzt.")
     stages.append(_stage(
         "export", 7, "todo",
         warnings[0] if warnings else "Bereit für den Export.",

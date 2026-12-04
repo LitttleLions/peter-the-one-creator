@@ -309,12 +309,20 @@ class EpubTests(unittest.TestCase):
             )
             epub = root / "book.epub"
             export.write_epub(epub, md_path, cover, meta_with())
+            linked = export.link_epub_footnotes(epub, "Anmerkungen")
+            again = export.link_epub_footnotes(epub, "Anmerkungen")
             errors, _warnings = export.check_epub(epub)
             with zipfile.ZipFile(epub) as archive:
                 xhtml = "\n".join(
                     archive.read(name).decode("utf-8") for name in archive.namelist() if name.endswith(".xhtml")
                 )
         self.assertEqual(errors, [])
+        # Nummer als Rücksprung-Link und Überschrift, auch für Reader ohne Pop-up
+        self.assertGreaterEqual(linked, 1)
+        self.assertEqual(again, 0)
+        self.assertRegex(xhtml, r'<a class="fn-num" href="#fnref1" role="doc-backlink">1\.</a> ')
+        self.assertIn('<p class="footnotes-title"><strong>Anmerkungen</strong></p>', xhtml)
+        self.assertEqual(xhtml.count("footnotes-title"), 1)
         self.assertIn('epub:type="noteref"', xhtml)
         self.assertIn("Wegemaß, etwa 1,07 km.", xhtml)
         self.assertIn("&lt;b&gt;", xhtml)  # maskiert, kein HTML im Buch

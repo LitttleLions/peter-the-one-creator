@@ -2533,6 +2533,54 @@ def remove_auto_title_heading_from_epub(
     tmp.replace(path)
 
 
+def link_epub_footnotes(path: Path, heading: str) -> int:
+    """Macht den Notenblock am Kapitelende auch ohne Pop-up-Funktion des Readers lesbar.
+
+    Pandoc setzt die Noten ohne Nummer ans Dateiende. Lesegeraete ohne Pop-up zeigen sie dann
+    als lose Absaetze. Hier bekommt der Block eine Ueberschrift und jede Note ihre Nummer als
+    Link zurueck zur Textstelle. Gibt die Zahl der verknuepften Noten zurueck.
+    """
+    with zipfile.ZipFile(path, "r") as zf:
+        entries = [(info, zf.read(info.filename)) for info in zf.infolist()]
+
+    note_re = re.compile(
+        rb'(<aside\b[^>]*epub:type="footnote"[^>]*\bid="fn(\d+)"[^>]*>\s*<p>)(?!<a class="fn-num")'
+    )
+    block_re = re.compile(rb'(<section\b[^>]*epub:type="footnotes"[^>]*>\s*<hr\s*/>)')
+    title = (
+        b'<p class="footnotes-title"><strong>' + html.escape(heading).encode("utf-8") + b"</strong></p>"
+    )
+    linked = 0
+    new_entries: list[tuple[zipfile.ZipInfo, bytes]] = []
+    for info, data in entries:
+        if info.filename.endswith(".xhtml") and b'epub:type="footnotes"' in data:
+            data, count = note_re.subn(
+                lambda m: m.group(1) + b'<a class="fn-num" href="#fnref' + m.group(2)
+                + b'" role="doc-backlink">' + m.group(2) + b".</a> ",
+                data,
+            )
+            if count:
+                data = block_re.sub(lambda m: m.group(1) + title, data, count=1)
+                linked += count
+        new_entries.append((info, data))
+
+    if not linked:
+        return 0
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with zipfile.ZipFile(tmp, "w") as zf:
+        for info, data in new_entries:
+            compression = zipfile.ZIP_STORED if info.filename == "mimetype" else zipfile.ZIP_DEFLATED
+            new_info = zipfile.ZipInfo(info.filename, info.date_time)
+            new_info.comment = info.comment
+            new_info.extra = info.extra
+            new_info.internal_attr = info.internal_attr
+            new_info.external_attr = info.external_attr
+            new_info.create_system = info.create_system
+            zf.writestr(new_info, data, compress_type=compression)
+    tmp.replace(path)
+    return linked
+
+
 def add_epub_series_metadata(path: Path, meta: dict[str, Any]) -> None:
     """Schreibt die Reihenzugehoerigkeit ins EPUB-OPF (EPUB 3 collections).
 
@@ -2911,6 +2959,8 @@ def main() -> int:
             document_title(meta, args.scope, result.chapters[0] if result.chapters else None),
             str(front_matter_config(meta).get("title_heading") or "Titelseite"),
         )
+        if footnotes:
+            link_epub_footnotes(epub_path, notes_heading(meta))
         add_epub_series_metadata(epub_path, meta)
         add_epub_subtitle_metadata(epub_path, meta)
         errors, warnings = check_epub(epub_path)

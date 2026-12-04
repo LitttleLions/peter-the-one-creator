@@ -82,6 +82,10 @@ class PipelineTestCase(unittest.TestCase):
         ef.save_enrichment(ef.enrichment_path(self.out, "stil", chapter), data)
 
 
+def note_dict(nid: str, status: str) -> dict:
+    return {"id": nid, "status": status, "phrase": "Werst"}
+
+
 class SelectScopeTests(unittest.TestCase):
     IDS = ["001", "002", "003", "003a", "010"]
 
@@ -184,6 +188,23 @@ class StagesTests(PipelineTestCase):
         self.set_edition({"footnotes": {"enabled": True}, "cast_list": {"enabled": True}})
         warnings = self.stages()["export"]["warnings"]
         self.assertEqual(len(warnings), 2)
+
+    def test_export_warnt_vor_noch_nicht_umgesetzten_modulen(self) -> None:
+        self.set_edition({"context_page": {"enabled": True}, "epigraph": {"enabled": True}})
+        warnings = self.stages()["export"]["warnings"]
+        self.assertEqual(len(warnings), 2)
+        self.assertIn("noch nicht umgesetzt", warnings[0])
+
+    def test_notenzusammenfassung_nennt_kapitel_und_gesamtzahl(self) -> None:
+        self.set_edition({"footnotes": {"enabled": True}})
+        self.write_analysis("001")
+        self.write_analysis("002")
+        self.write_bible([])
+        self.write_notes("001", [note_dict("fn_001_01", "proposed"), note_dict("fn_001_02", "approved")])
+        self.write_notes("002", [note_dict("fn_002_01", "proposed")])
+        summary = self.stages()["notes_review"]["summary"]
+        self.assertIn("2 Noten in 2 Kapiteln", summary)
+        self.assertIn("1 freigegeben", summary)
 
     def test_stil_wird_validiert(self) -> None:
         with self.assertRaises(ep.PipelineError):

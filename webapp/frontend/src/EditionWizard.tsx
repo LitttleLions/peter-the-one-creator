@@ -434,6 +434,8 @@ function NotesPanel({ bookId, style, locked, onChanged }: BodyProps) {
   if (overview.isError || !overview.data) {
     return <div className="error-box">{errorText(overview.error)}</div>;
   }
+  const sum = (field: "proposed" | "approved" | "rejected") =>
+    overview.data.chapters.reduce((total, row) => total + (row[field] ?? 0), 0);
   return (
     <div className="table-wrap-scroll">
       <table>
@@ -458,6 +460,15 @@ function NotesPanel({ bookId, style, locked, onChanged }: BodyProps) {
             </tr>
           ))}
         </tbody>
+        <tfoot>
+          <tr>
+            <td><strong>Ganzes Buch</strong></td>
+            <td><strong>{sum("proposed")}</strong></td>
+            <td><strong>{sum("approved")}</strong></td>
+            <td><strong>{sum("rejected")}</strong></td>
+            <td colSpan={2}>Kapitel mit offenen Noten: {overview.data.chapters.filter((row) => (row.proposed ?? 0) > 0).length}</td>
+          </tr>
+        </tfoot>
       </table>
     </div>
   );

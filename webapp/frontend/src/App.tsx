@@ -4511,7 +4511,7 @@ function EditionPage({ book, settings }: { book?: BookSummary; settings: Workspa
                   checked={config.enabled}
                   onChange={(event) => setModules((current) => toggleModule(current, info.id, event.target.checked))}
                 />
-                <span><strong>{info.label}</strong> - {info.help}</span>
+                <span><strong>{info.label}</strong>{info.implemented === false ? " (noch nicht umgesetzt)" : ""} - {info.help}</span>
               </label>
             </div>
           );

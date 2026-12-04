@@ -278,6 +278,10 @@ def refresh_job(job: dict[str, Any] | None, repo_root: Path = REPO_ROOT) -> tupl
             job["status"] = "running"
         return job, True
 
+    # Frisch gestartet: Der Runner hat seine PID noch nicht eingetragen. Das ist kein Abbruch.
+    if status == "starting" and not (job.get("pid") or job.get("child_pid")) and not job_stale(job, seconds=30):
+        return job, True
+
     raw_log_path = str(job.get("log_path") or "")
     log_text = ""
     path = repo_root / raw_log_path if raw_log_path else None

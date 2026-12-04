@@ -82,6 +82,30 @@ class DashboardJobsTests(unittest.TestCase):
         self.assertIn("updated_at", job)
         self.assertIn("Summary: ok", log_text)
 
+    def test_frisch_gestarteter_job_ohne_pid_gilt_als_laufend(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            job = {
+                "job_id": "neu", "status": "starting", "pid": None, "child_pid": None,
+                "started_at": dashboard_jobs.now_iso(), "updated_at": dashboard_jobs.now_iso(),
+            }
+            refreshed, running = dashboard_jobs.refresh_job(job, root)
+            self.assertTrue(running)
+            self.assertEqual(refreshed["status"], "starting")
+            self.assertFalse(dashboard_jobs.job_file("neu", root).exists())
+
+    def test_alter_starting_job_ohne_pid_wird_stale(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "var" / "dashboard-jobs").mkdir(parents=True)
+            job = {
+                "job_id": "alt", "status": "starting", "pid": None, "child_pid": None,
+                "started_at": "2026-01-01T10:00:00", "updated_at": "2026-01-01T10:00:00",
+            }
+            refreshed, running = dashboard_jobs.refresh_job(job, root)
+            self.assertFalse(running)
+            self.assertEqual(refreshed["status"], "stale")
+
     def test_refresh_job_treats_geschrieben_as_success(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -35,7 +35,7 @@ MAX_PHRASE_CHARS = 60
 MAX_PHRASE_WORDS = 4
 DEFAULT_NOTES_HEADING = "Anmerkungen"
 DEFAULT_GLOSSARY_HEADING = "Glossar"
-MAX_OUTPUT_TOKENS = 3000  # max_tokens je Aufruf in build_llm_footnotes
+MAX_OUTPUT_TOKENS = 6000  # max_tokens je Aufruf in build_llm_footnotes
 INTENSITY_RATES = {"light": 1, "medium": 3, "dense": 6}  # Noten je 1000 Woerter
 
 

@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable
 
 from lib.atomic_json import write_json_atomic
+from lib.cost_estimate import CHARS_PER_TOKEN, build_estimate
 from lib.illustration_vignette import VignetteError, _extract_json, text_digest
 from lib.openrouter_client import OpenRouterClient, OpenRouterError
 from lib.output_paths import book_output_root, find_scene_translations
@@ -31,6 +32,7 @@ FOOTNOTE_TYPES = ("foreign", "archaic", "history", "culture", "unit")
 STATUSES = ("proposed", "approved", "rejected")
 MAX_NOTE_WORDS = 40
 MAX_PHRASE_CHARS = 60
+MAX_OUTPUT_TOKENS = 3000  # max_tokens je Aufruf in build_llm_footnotes
 INTENSITY_RATES = {"light": 1, "medium": 3, "dense": 6}  # Noten je 1000 Woerter
 
 
@@ -453,7 +455,7 @@ def build_llm_footnotes(
                 system=_SYSTEM_PROMPT,
                 user=_user_prompt(chapter_id=chapter_id, scenes=scenes, cap=cap, known_terms=terms, errors=errors),
                 temperature=0.2,
-                max_tokens=3000,
+                max_tokens=MAX_OUTPUT_TOKENS,
             )
         except OpenRouterError as exc:
             raise EnrichError(f"Kapitel {chapter_id}: {exc}") from exc
@@ -817,6 +819,10 @@ def enrich_chapters(
         for warning in result.warnings:
             say(f"  Hinweis: {warning}")
 
+    llm_rows = [r for r in rows if r["action"] == "openrouter"]
+    input_tokens = estimated_chars // CHARS_PER_TOKEN + 700 * len(llm_rows)
+    # Ausgabe: JSON je Note (ca. 90 Tokens) plus Rahmen, je Aufruf hoechstens max_tokens
+    output_tokens = sum(min(MAX_OUTPUT_TOKENS, 90 * r["cap"] + 60) for r in llm_rows)
     return {
         "book_id": book.get("id"),
         "style": style,
@@ -825,5 +831,9 @@ def enrich_chapters(
         "dry_run": dry_run,
         "chapters": rows,
         "written": written,
-        "estimated_input_tokens": estimated_chars // 4 + 700 * sum(1 for r in rows if r["action"] == "openrouter"),
+        "estimated_input_tokens": input_tokens,
+        "estimate": build_estimate(
+            model=(model or DEFAULT_MODEL) if llm_rows else None,
+            calls=len(llm_rows), input_tokens=input_tokens, output_tokens=output_tokens,
+        ),
     }

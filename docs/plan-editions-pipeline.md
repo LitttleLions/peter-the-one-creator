@@ -44,7 +44,7 @@ Anmerkungstitel im PDF als `<p>`, nicht als Überschrift.
   - Atomares Schreiben, auch bei `--characters`.
   - Test: Volllauf, dann `--chapter 005`, Figurenzahl und Status bleiben gleich.
   - Vorher Sicherung der Aelita-Bibel (E1).
-- [ ] **4.7 CLI `tools/enrich_chapter.py`**
+- [x] **4.7 CLI `tools/enrich_chapter.py`** (erledigt; `--missing` entfällt: ohne `--overwrite` werden vorhandene Dateien ohnehin übersprungen; Preise in `config/models.yaml`, Aelita 30 Kapitel: Richtwert 0,017 USD, höchstens 0,034 USD)
   - Flags: `--book --style --chapter/--from/--to --provider --model --intensity --dry-run [--json] --overwrite --missing --status list|approve|reject --ids/--all --check`.
   - Intensität per Default aus `export.yaml`. Dry-Run liefert Aufrufe, Tokens (inkl. Ausgabe und Retry) und, falls Preis bekannt, USD.
   - `--status` und `--check` nicht mit Generierung kombinierbar.

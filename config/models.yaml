@@ -11,6 +11,8 @@
 #   name        — Anzeigename
 #   provider    — Anbieter (zur Gruppierung)
 #   description — Kurze Beschreibung, wofuer das Modell gut ist
+#   price_in_usd_per_mtok / price_out_usd_per_mtok — optional, Richtwerte fuer
+#                 die Kostenschaetzung (tools/lib/cost_estimate.py)
 #
 # Die Liste ist aus dem JS-Snippet uebernommen
 # (Stand: Juni 2026, Schatzwerte). Preise und Context-Längen
@@ -78,6 +80,9 @@ models:
     name: "Gemini 2.5 Flash Lite"
     provider: Google
     description: "Sehr schnelle und guenstige Gemini-Variante fuer Stiltests, kurze Szenen und Massenlaeufe."
+    # Richtwerte fuer die Kostenschaetzung (USD je Mio Tokens); vor grossen Laeufen bei OpenRouter pruefen.
+    price_in_usd_per_mtok: 0.10
+    price_out_usd_per_mtok: 0.40
 
   - id: deepseek/deepseek-v4-flash
     name: "DeepSeek V4 Flash"

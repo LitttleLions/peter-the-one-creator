@@ -19,4 +19,9 @@ describe("buildSelectableModels", () => {
     expect(options[1].name).toBe("Alt (nicht in deiner Auswahl)");
     expect(options[2].name).toBe("unbekannt/modell (nicht in deiner Auswahl)");
   });
+
+  it("fuehrt dasselbe Modell nur einmal auf, auch wenn zwei Einstellungen darauf zeigen", () => {
+    const options = buildSelectableModels(["c/live"], registry, live, ["a/alt", "a/alt"]);
+    expect(options.map((m) => m.id)).toEqual(["c/live", "a/alt"]);
+  });
 });

@@ -20,7 +20,7 @@ export function buildSelectableModels(
   const label = (id: string): ModelOption => known.get(id) ?? { id, name: id };
   const options = shortlist.map(label);
   for (const id of current) {
-    if (id && !shortlist.includes(id)) {
+    if (id && !shortlist.includes(id) && !options.some((option) => option.id === id)) {
       const base = label(id);
       options.push({ ...base, name: `${base.name ?? id} (nicht in deiner Auswahl)` });
     }

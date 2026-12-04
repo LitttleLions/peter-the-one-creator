@@ -200,7 +200,7 @@ Schreibe eine Kontextseite aus genau drei Absätzen. Die Überschriften setzt de
 3. {CONTEXT_LABELS[2]}: Ein Gedanke oder eine Frage an den heutigen Leser zu einem Thema des Kapitels.
 
 Regeln:
-- Umfang: zusammen {CONTEXT_MIN_CHARS} bis {CONTEXT_MAX_CHARS} Zeichen inklusive Leerzeichen, jeder Absatz mindestens {CONTEXT_MIN_PARAGRAPH} Zeichen. Zähle nach.
+- Umfang: zusammen {CONTEXT_MIN_CHARS} bis {CONTEXT_MAX_CHARS} Zeichen inklusive Leerzeichen. Jeder Absatz hat 370 bis 480 Zeichen (etwa 55 bis 70 Wörter, vier bis fünf Sätze), nicht mehr. Zähle nach.
 - Nur gut belegte Tatsachen. Keine Vermutungen, keine wörtlichen Zitate Dritter, keine Zahlen oder Jahreszahlen, die du nicht sicher kennst.
 - Keine Spoiler: Der Leser kennt nur dieses Kapitel und die davor. Keine Vorhersagen, wie die Handlung weitergeht.
 - Sachlich, im Präsens oder Präteritum, kein "ich", keine Anrede des Lesers im Imperativ, keine Aufzählungen, keine Markdown-Formatierung.

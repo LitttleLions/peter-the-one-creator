@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "chapter": "006",
+  "style": "stil-03-branderson",
+  "text_sha256": "06e2876b8cb225da",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:31:30Z",
+  "footnotes": [
+    {
+      "id": "fn_006_01",
+      "scene": 1,
+      "paragraph": 21,
+      "phrase": "fünfhundert Werst pro Sekunde",
+      "note": "Russisches Wegemaß, etwa 1,07 km. Fünfhundert Werst pro Sekunde entsprechen über 535 km/s.",
+      "type": "unit",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_006_02",
+      "scene": 1,
+      "paragraph": 26,
+      "phrase": "Zodiakalflügel",
+      "note": "Bezieht sich auf das Zodiakallicht, eine schwache, dreieckige Leuchterscheinung am Nachthimmel, die durch Sonnenlichtstreuung an interplanetarem Staub verursacht wird.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_006_03",
+      "scene": 1,
+      "paragraph": 27,
+      "phrase": "Sirius",
+      "note": "Der hellste Stern am Nachthimmel, auch bekannt als Hundsstern.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_006_04",
+      "scene": 1,
+      "paragraph": 31,
+      "phrase": "Himmelskörper",
+      "note": "Bezeichnet hier einen Planeten oder Mond, der sich im Weltraum befindet.",
+      "type": "history",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3245,
+    "completion_tokens": 321,
+    "total_tokens": 3566,
+    "cost": 0.0004529,
+    "is_byok": 0
+  },
+  "warnings": []
+}

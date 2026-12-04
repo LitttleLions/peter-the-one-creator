@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "chapter": "016",
+  "style": "stil-03-branderson",
+  "text_sha256": "f65b79b9e5f159c0",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:32:01Z",
+  "footnotes": [
+    {
+      "id": "fn_016_01",
+      "scene": 1,
+      "paragraph": 5,
+      "phrase": "AE",
+      "note": "In der Sprache der Aolen bedeutet dies „zum letzten Mal gesehen“.",
+      "type": "foreign",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_016_02",
+      "scene": 1,
+      "paragraph": 5,
+      "phrase": "LITA",
+      "note": "In der Sprache der Aolen bedeutet dies „Licht eines Sternes“.",
+      "type": "foreign",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_016_03",
+      "scene": 1,
+      "paragraph": 8,
+      "phrase": "Chaschi",
+      "note": "Tiere, die als halb Bären, halb Kühe beschrieben werden.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_016_04",
+      "scene": 1,
+      "paragraph": 13,
+      "phrase": "Aiu tu ira chasche",
+      "note": "Dies ist ein Satz in der Sprache der Aolen, der „Kann ich bei Ihnen sein?“ bedeutet.",
+      "type": "foreign",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_016_05",
+      "scene": 1,
+      "paragraph": 34,
+      "phrase": "Chao",
+      "note": "In der Sprache der Aolen bedeutet dies „Herabkunft“ oder „Untergang“.",
+      "type": "foreign",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_016_06",
+      "scene": 1,
+      "paragraph": 42,
+      "phrase": "Tuma",
+      "note": "In der Sprache der Aolen bedeutet dies „Mars“.",
+      "type": "foreign",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_016_07",
+      "scene": 1,
+      "paragraph": 43,
+      "phrase": "Talzetl",
+      "note": "In der Sprache der Aolen bedeutet dies „blutiger Stern“.",
+      "type": "foreign",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_016_08",
+      "scene": 1,
+      "paragraph": 44,
+      "phrase": "Asora",
+      "note": "Ein von den Aolen bewohntes „seliges Land“.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_016_09",
+      "scene": 1,
+      "paragraph": 44,
+      "phrase": "Lisiasiras",
+      "note": "Ein Gebirge auf dem Mars.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_016_10",
+      "scene": 1,
+      "paragraph": 48,
+      "phrase": "Ichi",
+      "note": "In der Sprache der Aolen bedeutet dies „Leichenfresser“ oder eine Art Raubvogel.",
+      "type": "foreign",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 14586,
+    "completion_tokens": 2700,
+    "total_tokens": 17286,
+    "cost": 0.0025386000000000002,
+    "is_byok": 0
+  },
+  "warnings": [
+    "Note klingt spekulativ (nur belegbare Erklärungen): S1 A5 'AE'",
+    "Note klingt spekulativ (nur belegbare Erklärungen): S1 A5 'LITA'",
+    "Note klingt spekulativ (nur belegbare Erklärungen): S1 A8 'Chaschi'",
+    "Note klingt spekulativ (nur belegbare Erklärungen): S1 A11 'Magazitlen'",
+    "Note klingt spekulativ (nur belegbare Erklärungen): S1 A13 'Aiu tu ira chasche'",
+    "Note klingt spekulativ (nur belegbare Erklärungen): S1 A30 'Aschche'",
+    "Note klingt spekulativ (nur belegbare Erklärungen): S1 A34 'Chao'",
+    "Note klingt spekulativ (nur belegbare Erklärungen): S1 A42 'Tuma'",
+    "Note klingt spekulativ (nur belegbare Erklärungen): S1 A42 'Aolen'",
+    "Note klingt spekulativ (nur belegbare Erklärungen): S1 A43 'Talzetl'"
+  ]
+}

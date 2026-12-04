@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "chapter": "027",
+  "style": "stil-03-branderson",
+  "text_sha256": "0335d242da84b85c",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [
+        "Los"
+      ],
+      "group": "",
+      "role_at_intro": "Ingenieur, Autor von Aufzeichnungen über den Mars",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Icha",
+      "aliases": [
+        "Ichoschka"
+      ],
+      "group": "",
+      "role_at_intro": "Person, die mit Gussew und Los auf dem Mars ist",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [
+        "Gussew"
+      ],
+      "group": "",
+      "role_at_intro": "Person, die mit Los und Icha auf dem Mars ist",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Aëlita",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Person, die mit Los und Icha auf dem Mars ist",
+      "appearance": "",
+      "evidence": []
+    }
+  ],
+  "places": [
+    {
+      "name": "Asora",
+      "movement": true
+    },
+    {
+      "name": "Lisiasira",
+      "movement": false
+    },
+    {
+      "name": "Tuma",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Magazitl",
+      "kind": "culture",
+      "paragraph": 4
+    },
+    {
+      "term": "Aolen",
+      "kind": "culture",
+      "paragraph": 4
+    },
+    {
+      "term": "Tuma",
+      "kind": "culture",
+      "paragraph": 7
+    },
+    {
+      "term": "Olla",
+      "kind": "culture",
+      "paragraph": 24
+    },
+    {
+      "term": "Lichta",
+      "kind": "culture",
+      "paragraph": 24
+    },
+    {
+      "term": "Talzetl",
+      "kind": "culture",
+      "paragraph": 24
+    },
+    {
+      "term": "Magazitlen",
+      "kind": "culture",
+      "paragraph": 30
+    }
+  ],
+  "relations": [
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "Gefährte"
+    },
+    {
+      "from": "Icha",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "Freundschaft"
+    },
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "Freundschaft"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4072,
+    "completion_tokens": 783,
+    "total_tokens": 4855,
+    "cost": 0.0007204,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0007204,
+      "upstream_inference_prompt_cost": 0.0004072,
+      "upstream_inference_completions_cost": 0.0003132
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

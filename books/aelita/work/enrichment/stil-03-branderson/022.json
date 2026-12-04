@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "chapter": "022",
+  "style": "stil-03-branderson",
+  "text_sha256": "52a730b92ea7afdd",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:33:10Z",
+  "footnotes": [
+    {
+      "id": "fn_022_01",
+      "scene": 1,
+      "paragraph": 13,
+      "phrase": "Figürchen",
+      "note": "Kleine, oft stilisierte Darstellungen von Menschen oder Tieren, die zur Dekoration oder als Symbole dienten.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_022_02",
+      "scene": 1,
+      "paragraph": 18,
+      "phrase": "Ulla",
+      "note": "Eine Art Musikinstrument, das in der Marskultur verwendet wurde.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_022_03",
+      "scene": 1,
+      "paragraph": 31,
+      "phrase": "Tuma",
+      "note": "Ein Ort oder eine Region auf dem Mars, die von Wüsten und Kupfersanden bedeckt ist.",
+      "type": "history",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3491,
+    "completion_tokens": 216,
+    "total_tokens": 3707,
+    "cost": 0.0004355,
+    "is_byok": 0
+  },
+  "warnings": []
+}

@@ -1,0 +1,2014 @@
+{
+  "version": 1,
+  "book_id": "aelita",
+  "style": "stil-03-branderson",
+  "generated_at": "2026-12-03T21:18:26Z",
+  "chapters": {
+    "001": {
+      "text_sha256": "a54a197a6b012902",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "002": {
+      "text_sha256": "ebb6b79f821e5b3c",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "003": {
+      "text_sha256": "8fe0088aa09634d0",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "004": {
+      "text_sha256": "4705f9e139983e5d",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "005": {
+      "text_sha256": "f3f094e3818d24be",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "006": {
+      "text_sha256": "b7473185172648ae",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "007": {
+      "text_sha256": "5ed8117f12489e1b",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "008": {
+      "text_sha256": "81164c2ed4561429",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "009": {
+      "text_sha256": "93737dd2ae42a230",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "010": {
+      "text_sha256": "ecf26aaddd11d597",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "011": {
+      "text_sha256": "0173bad35a38eaec",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "012": {
+      "text_sha256": "1f2eb34f4e5ce392",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "013": {
+      "text_sha256": "41008495fbec15e3",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "014": {
+      "text_sha256": "1947bbf63dba417f",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "015": {
+      "text_sha256": "a96170b8e34280ca",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "016": {
+      "text_sha256": "f65b79b9e5f159c0",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "017": {
+      "text_sha256": "5b097b790ec42fb0",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "018": {
+      "text_sha256": "d65d2ba08a4a6665",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "019": {
+      "text_sha256": "2bcb6b3fdf76ba57",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "020": {
+      "text_sha256": "26fd7006ae565cdc",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "021": {
+      "text_sha256": "595db48d991761b3",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "022": {
+      "text_sha256": "52a730b92ea7afdd",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "023": {
+      "text_sha256": "38dce5761ff8ece2",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "024": {
+      "text_sha256": "5896afffbeb5712a",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "025": {
+      "text_sha256": "b5a9db5a05c78f87",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "026": {
+      "text_sha256": "d6213da1d199dbb0",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "027": {
+      "text_sha256": "0335d242da84b85c",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "028": {
+      "text_sha256": "725a5565a696d5ef",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "029": {
+      "text_sha256": "95e0cbf47d88740a",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    },
+    "030": {
+      "text_sha256": "7d9ed91ca6d12773",
+      "source": "openrouter",
+      "model": "google/gemini-2.5-flash-lite"
+    }
+  },
+  "characters": [
+    {
+      "id": "archibald-skyles",
+      "name": "Archibald Skyles",
+      "aliases": [],
+      "group": "",
+      "first_chapter": "001",
+      "role_at_intro": "Korrespondent einer amerikanischen Zeitung",
+      "appearance": "gebräunt, unbekümmert, die Augen voll gieriger Neugier",
+      "appearance_evidence": [
+        {
+          "chapter": "029",
+          "paragraph": 27,
+          "quote": "sein Gesicht war gebräunt, unbekümmert, die Augen voll gieriger Neugier"
+        }
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "mascha",
+      "name": "Mascha",
+      "aliases": [],
+      "group": "",
+      "first_chapter": "001",
+      "role_at_intro": "Junge Frau, die einen Anschlag liest",
+      "appearance": "barfüßig, in einem sauberen Kattunkleid; müdes und liebes Gesicht; blaue Augen mit einem Anflug von Verrücktheit; welliges Haar; kleine…",
+      "appearance_evidence": [
+        {
+          "chapter": "001",
+          "paragraph": 2,
+          "quote": "eine barfüßige junge Frau davorstehen, in einem sauberen Kattunkleid; sie las, die Lippen bewegend. Ihr müdes und liebes Gesicht zeigte keine Überraschung – die"
+        },
+        {
+          "chapter": "001",
+          "paragraph": 10,
+          "quote": "Die junge Frau, die ihren Korb auf den Bürgersteig gestellt hatte, stand auf der anderen Straßenseite und sah Skyles an. Ihr liebes Gesicht war ruhig und müde."
+        }
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "mstislaw-sergejewitsch-los",
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [
+        "Los",
+        "Mstislaw Sergejewitsch"
+      ],
+      "group": "",
+      "first_chapter": "001",
+      "role_at_intro": "Ingenieur, lädt zur Reise zum Mars ein",
+      "appearance": "mittelgroß, kräftig gebaut; dichtes, mützenartiges Haar, weiß; junges, rasiertes Gesicht mit einem schönen, großen Mund; eindringliche…",
+      "appearance_evidence": [
+        {
+          "chapter": "001",
+          "paragraph": 33,
+          "quote": "Hinter den Gerüsten hervor kam ein mittelgroßer, kräftig gebauter Mann. Sein dichtes, mützenartiges Haar war weiß. Das Gesicht – jung, rasiert, mit einem schöne"
+        },
+        {
+          "chapter": "001",
+          "paragraph": 34,
+          "quote": "Das war der Ingenieur Mstislaw Sergejewitsch Los."
+        },
+        {
+          "chapter": "005",
+          "paragraph": 29,
+          "quote": "Sein Gesicht war blass, die Augen wie aus Glas."
+        },
+        {
+          "chapter": "010",
+          "paragraph": 8,
+          "quote": "Sein Gesicht schien eingefallen, traurig."
+        },
+        {
+          "chapter": "013",
+          "paragraph": 9,
+          "quote": "Los stand auf, hielt sich am Tau fest, nahm den Helm ab – der Wind hob sein weißes Haar."
+        }
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "alexei-iwanowitsch-gussew",
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [
+        "Aljoscha",
+        "Gussew",
+        "Himmelssohn",
+        "Alexei Iwanowitsch"
+      ],
+      "group": "Rote Armee",
+      "first_chapter": "002",
+      "role_at_intro": "Rotarmist, sucht als Reisegefährte für den Flug zum Mars",
+      "appearance": "Gesicht ziegelrot, schmal, runzlig, mit spitzer Nase",
+      "appearance_evidence": [
+        {
+          "chapter": "008",
+          "paragraph": 35,
+          "quote": "Das Gesicht ziegelrot, schmal, runzlig, mit spitzer Nase."
+        },
+        {
+          "chapter": "021",
+          "paragraph": 3,
+          "quote": "In seinen sonst verschlafenen Augen tanzten lustige Funken, die Nase war in die Höhe gereckt, der Schnurrbart sträubte sich. Die Hände hatte er tief in den Lede"
+        },
+        {
+          "chapter": "024",
+          "paragraph": 5,
+          "quote": "Er schien ein wahrer Himmelssohn zu sein, ein Götze, der vom steinernen Sockel gestiegen war."
+        },
+        {
+          "chapter": "024",
+          "paragraph": 11,
+          "quote": "Gor hob die geröteten Augen zu ihm, betrachtete den blutigen Lappen, der um Gussews Kopf gewickelt war, sein kräftig kauendes, hochbackiges Gesicht – der Schnur"
+        },
+        {
+          "chapter": "025",
+          "paragraph": 5,
+          "quote": "Wenn er zur Treppe kam, fletschte er die Zähne – sein Schnurrbart sträubte sich."
+        }
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "chochlow",
+      "name": "Chochlow",
+      "aliases": [],
+      "group": "Arbeiter",
+      "first_chapter": "002",
+      "role_at_intro": "Arbeiter, ruft Kusmin zum Tee, ist streng und glaubt an Los' Flug",
+      "appearance": "",
+      "appearance_evidence": [],
+      "status": "approved"
+    },
+    {
+      "id": "kusmin",
+      "name": "Kusmin",
+      "aliases": [],
+      "group": "Arbeiter",
+      "first_chapter": "002",
+      "role_at_intro": "Arbeiter, der Mennige umrührt, spricht über die Schwierigkeit, die Erde zu verlassen",
+      "appearance": "",
+      "appearance_evidence": [],
+      "status": "approved"
+    },
+    {
+      "id": "katja",
+      "name": "Katja",
+      "aliases": [],
+      "group": "",
+      "first_chapter": "003",
+      "role_at_intro": "Los' verstorbene Frau, die in seinen Erinnerungen erscheint.",
+      "appearance": "",
+      "appearance_evidence": [],
+      "status": "approved"
+    },
+    {
+      "id": "general-toptygin",
+      "name": "General Toptýgin",
+      "aliases": [],
+      "group": "",
+      "first_chapter": "004",
+      "role_at_intro": "Porträt eines Mannes mit gepuderter Perücke, der \"gnadenlos durchgriff\".",
+      "appearance": "Alter Mann, in gepuderter Perücke, mit einem verkniffenen Mund und einem Stern auf dem Rock.",
+      "appearance_evidence": [
+        {
+          "chapter": "004",
+          "paragraph": 6,
+          "quote": "Über dem vergoldeten Bett mit Löwentatzen hing das Porträt eines alten Mannes, in gepuderter Perücke, mit einem verkniffenen Mund und einem Stern auf dem Rock."
+        }
+      ],
+      "status": "rejected"
+    },
+    {
+      "id": "marsianer",
+      "name": "Marsianer",
+      "aliases": [],
+      "group": "",
+      "first_chapter": "011",
+      "role_at_intro": "Bewohner des Mars, tragen eiförmige Helme und silbrige Jacken",
+      "appearance": "schmächtige Gestalten",
+      "appearance_evidence": [
+        {
+          "chapter": "011",
+          "paragraph": 4,
+          "quote": "Die schmächtigen Gestalten der Marsianer liefen die Leitern hinab."
+        },
+        {
+          "chapter": "011",
+          "paragraph": 7,
+          "quote": "Als letzter stieg ein Marsianer vom Schiff, gekleidet in einen schwarzen, in großen Falten fallenden Kaftan. Sein unbedeckter Kopf war kahl, mit Beulen übersät."
+        },
+        {
+          "chapter": "012",
+          "paragraph": 2,
+          "quote": "Los und der kahle Marsianer blieben an Deck."
+        }
+      ],
+      "status": "rejected"
+    },
+    {
+      "id": "gor",
+      "name": "Gor",
+      "aliases": [],
+      "group": "Volk der Gor",
+      "first_chapter": "013",
+      "role_at_intro": "Anführer der Marsianer in schwarzen Gewändern",
+      "appearance": "großer, gebeugter Marsianer, ebenfalls in Schwarz gekleidet, mit einem langen, düsteren Gesicht und einem langen, schmalen, schwarzen…",
+      "appearance_evidence": [
+        {
+          "chapter": "013",
+          "paragraph": 17,
+          "quote": "Ein großer, gebeugter Marsianer erschien, ebenfalls in Schwarz gekleidet, mit einem langen, düsteren Gesicht und einem langen, schmalen, schwarzen Bart. Auf sei"
+        },
+        {
+          "chapter": "020",
+          "paragraph": 31,
+          "quote": "In der Mitte des Amphitheaters erhob sich Gor – jener breitgesichtige junge Marsianer, den Gussew im Spiegel gesehen hatte."
+        },
+        {
+          "chapter": "024",
+          "paragraph": 6,
+          "quote": "Magere Körper, bedeckt mit staubiger, für alle gleicher Kleidung, faltige, spitznasige, schlaffe Gesichter, traurige Augen, jahrhundertelang an das Flimmern der"
+        },
+        {
+          "chapter": "024",
+          "paragraph": 11,
+          "quote": "Gor hob die geröteten Augen zu ihm, betrachtete den blutigen Lappen, der um Gussews Kopf gewickelt war, sein kräftig kauendes, hochbackiges Gesicht – der Schnur"
+        }
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "tuskub",
+      "name": "Tuskub",
+      "aliases": [
+        "kahler Begleiter",
+        "kahler Marsianer"
+      ],
+      "group": "Oberster Rat",
+      "first_chapter": "013",
+      "role_at_intro": "Marsianer, der Los und Gussew begleitet",
+      "appearance": "kahler Marsianer",
+      "appearance_evidence": [
+        {
+          "chapter": "013",
+          "paragraph": 21,
+          "quote": "sprach leise und schnell zu dem kahlen Marsianer, der sich ihm über die Bordwand entgegenbeugte."
+        },
+        {
+          "chapter": "017",
+          "paragraph": 51,
+          "quote": "Vor dem mit Brokat bedeckten Tisch stand Aëlitas Vater, Tuskub. Seine schmalen Lippen bewegten sich, sein schwarzer Bart zuckte über der Goldstickerei des Gewan"
+        },
+        {
+          "chapter": "020",
+          "paragraph": 17,
+          "quote": "Er war bleich, ruhig und finster."
+        }
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "aelita",
+      "name": "Aëlita",
+      "aliases": [
+        "aus dem Licht der Sterne Geborene"
+      ],
+      "group": "",
+      "first_chapter": "014",
+      "role_at_intro": "Junge Frau mit gelber Kappe",
+      "appearance": "jungenhaft schlank, weißlich-blau",
+      "appearance_evidence": [
+        {
+          "chapter": "014",
+          "paragraph": 10,
+          "quote": "Sie wirkte jungenhaft schlank, weißlich-blau, neben der massigen Umrisslinie des moosbedeckten, ewig im Schlaf lächelnden sitzenden Magazitlen."
+        },
+        {
+          "chapter": "015",
+          "paragraph": 36,
+          "quote": "Nicht weit von der Tür stand eine junge Frau mit aschfarbenem Haar in einem schwarzen Kleid, das bis zum Hals, bis zu den Handgelenken geschlossen war."
+        },
+        {
+          "chapter": "015",
+          "paragraph": 37,
+          "quote": "Ihr weißlich-bläuliches, längliches Gesicht zitterte ein wenig. Die leicht aufgeworfene Nase, der etwas längliche Mund waren kindlich zart."
+        },
+        {
+          "chapter": "015",
+          "paragraph": 41,
+          "quote": "Jetzt sah Los, dass Aëlita ihm bis zur Schulter reichte, zart und leicht, wie jene herb duftenden Blumen, die sie am Morgen geschickt hatte."
+        },
+        {
+          "chapter": "016",
+          "paragraph": 16,
+          "quote": "Das Gesicht im Licht der Sterne zu erkennen, aber die Augen waren nicht zu sehen – nur große Schatten in den Augenhöhlen."
+        }
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "icha",
+      "name": "Icha",
+      "aliases": [
+        "Ichoschka"
+      ],
+      "group": "",
+      "first_chapter": "014",
+      "role_at_intro": "kleiner, dicker Marsianer",
+      "appearance": "klein, dick, purpurrotes Gesicht",
+      "appearance_evidence": [
+        {
+          "chapter": "014",
+          "paragraph": 13,
+          "quote": "Hinter der Hausecke erschien ein kleiner, dicker Marsianer in einem gestreiften Gewand. Sein purpurrotes Gesicht glich einer mit Rote Bete eingeriebenen Fläche."
+        },
+        {
+          "chapter": "017",
+          "paragraph": 6,
+          "quote": "Der Wind blähte ihr gelbes Hemd, ließ die Quaste an der lustigen Haube auf ihren feuerroten Haaren tanzen."
+        },
+        {
+          "chapter": "017",
+          "paragraph": 7,
+          "quote": "die Nichte des Verwalters, ein lachen machendes, dunkelbläuliches, rundliches Mädchen."
+        },
+        {
+          "chapter": "021",
+          "paragraph": 18,
+          "quote": "Icha, die rotgeweinten Augen abwendend, sagte:"
+        }
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "chaschi",
+      "name": "Chaschi",
+      "aliases": [],
+      "group": "",
+      "first_chapter": "016",
+      "role_at_intro": "Langhaarige Tiere, halb Bären, halb Kühe",
+      "appearance": "",
+      "appearance_evidence": [],
+      "status": "rejected"
+    },
+    {
+      "id": "ichi",
+      "name": "Ichi",
+      "aliases": [],
+      "group": "",
+      "first_chapter": "016",
+      "role_at_intro": "Leichenfresser",
+      "appearance": "",
+      "appearance_evidence": [],
+      "status": "rejected"
+    },
+    {
+      "id": "lichta",
+      "name": "Lichta",
+      "aliases": [],
+      "group": "",
+      "first_chapter": "016",
+      "role_at_intro": "Einer von zwei Monden",
+      "appearance": "",
+      "appearance_evidence": [],
+      "status": "rejected"
+    },
+    {
+      "id": "ollo",
+      "name": "Ollo",
+      "aliases": [],
+      "group": "",
+      "first_chapter": "016",
+      "role_at_intro": "Einer von zwei Monden",
+      "appearance": "",
+      "appearance_evidence": [],
+      "status": "rejected"
+    },
+    {
+      "id": "schocho",
+      "name": "Schocho",
+      "aliases": [],
+      "group": "",
+      "first_chapter": "016",
+      "role_at_intro": "Außergewöhnlicher Schocho, Sohn eines Hirten",
+      "appearance": "",
+      "appearance_evidence": [],
+      "status": "rejected"
+    },
+    {
+      "id": "talzetl",
+      "name": "Talzetl",
+      "aliases": [],
+      "group": "",
+      "first_chapter": "016",
+      "role_at_intro": "Blutiger Stern, verehrt von Stämmen der Aolen",
+      "appearance": "",
+      "appearance_evidence": [],
+      "status": "rejected"
+    },
+    {
+      "id": "tscha",
+      "name": "Tscha",
+      "aliases": [],
+      "group": "",
+      "first_chapter": "016",
+      "role_at_intro": "Furchtbares Wesen, das durch das Gestrüpp sucht",
+      "appearance": "",
+      "appearance_evidence": [],
+      "status": "rejected"
+    },
+    {
+      "id": "zitli",
+      "name": "Zitli",
+      "aliases": [],
+      "group": "",
+      "first_chapter": "016",
+      "role_at_intro": "Böse Spinne",
+      "appearance": "",
+      "appearance_evidence": [],
+      "status": "rejected"
+    },
+    {
+      "id": "su-chutam-lu",
+      "name": "Su Chutam Lu",
+      "aliases": [],
+      "group": "",
+      "first_chapter": "019",
+      "role_at_intro": "Frau, die mit dem Mond spricht und die Utschkury in ein verheißenes Land führt",
+      "appearance": "",
+      "appearance_evidence": [],
+      "status": "rejected"
+    },
+    {
+      "id": "tubal",
+      "name": "Tubal",
+      "aliases": [],
+      "group": "",
+      "first_chapter": "019",
+      "role_at_intro": "Weisester der Heerführer der Utschkuren, der Herrscher des unterworfenen Landes wird",
+      "appearance": "",
+      "appearance_evidence": [],
+      "status": "rejected"
+    },
+    {
+      "id": "uru",
+      "name": "Uru",
+      "aliases": [],
+      "group": "",
+      "first_chapter": "019",
+      "role_at_intro": "Großer Führer der Roten, der die Stadt der Hundert Goldenen Tore bekriegte",
+      "appearance": "",
+      "appearance_evidence": [],
+      "status": "rejected"
+    },
+    {
+      "id": "mechanikerjunge",
+      "name": "Mechanikerjunge",
+      "aliases": [],
+      "group": "",
+      "first_chapter": "022",
+      "role_at_intro": "steuert das geflügelte Boot",
+      "appearance": "rothäutiger Junge",
+      "appearance_evidence": [
+        {
+          "chapter": "022",
+          "paragraph": 2,
+          "quote": "Der Mechaniker – ein rothäutiger Junge – ließ das geflügelte Boot mit sanftem Stoß in den Himmel steigen."
+        }
+      ],
+      "status": "rejected"
+    },
+    {
+      "id": "magr",
+      "name": "Magr",
+      "aliases": [],
+      "group": "",
+      "first_chapter": "024",
+      "role_at_intro": "Königin, deren Labyrinthe Tuskub als Versteck nutzt",
+      "appearance": "",
+      "appearance_evidence": [],
+      "status": "approved"
+    }
+  ],
+  "places": [
+    {
+      "id": "mars",
+      "name": "Mars",
+      "first_chapter": "001",
+      "movement": true
+    },
+    {
+      "id": "newa",
+      "name": "Newa",
+      "first_chapter": "001",
+      "movement": false
+    },
+    {
+      "id": "park",
+      "name": "Park",
+      "first_chapter": "001",
+      "movement": false
+    },
+    {
+      "id": "petrograd",
+      "name": "Petrograd",
+      "first_chapter": "001",
+      "movement": false
+    },
+    {
+      "id": "shdanowskaja-ufer",
+      "name": "Shdanowskaja-Ufer",
+      "first_chapter": "001",
+      "movement": false
+    },
+    {
+      "id": "strasse-der-roten-morgenrote",
+      "name": "Straße der Roten Morgenröte",
+      "first_chapter": "001",
+      "movement": false
+    },
+    {
+      "id": "werkstatt",
+      "name": "Werkstatt",
+      "first_chapter": "001",
+      "movement": false
+    },
+    {
+      "id": "europa",
+      "name": "Europa",
+      "first_chapter": "002",
+      "movement": false
+    },
+    {
+      "id": "petrowski-insel",
+      "name": "Petrowski-Insel",
+      "first_chapter": "002",
+      "movement": false
+    },
+    {
+      "id": "shdanowka",
+      "name": "Shdanowka",
+      "first_chapter": "002",
+      "movement": false
+    },
+    {
+      "id": "erde",
+      "name": "Erde",
+      "first_chapter": "003",
+      "movement": true
+    },
+    {
+      "id": "schuppen",
+      "name": "Schuppen",
+      "first_chapter": "003",
+      "movement": false
+    },
+    {
+      "id": "swenigorod",
+      "name": "Swenigorod",
+      "first_chapter": "003",
+      "movement": false
+    },
+    {
+      "id": "wohnung",
+      "name": "Wohnung",
+      "first_chapter": "003",
+      "movement": false
+    },
+    {
+      "id": "china",
+      "name": "China",
+      "first_chapter": "004",
+      "movement": true
+    },
+    {
+      "id": "atlantis",
+      "name": "Atlantis",
+      "first_chapter": "009",
+      "movement": true
+    },
+    {
+      "id": "asora",
+      "name": "Asora",
+      "first_chapter": "012",
+      "movement": true
+    },
+    {
+      "id": "ro",
+      "name": "Ro",
+      "first_chapter": "012",
+      "movement": false
+    },
+    {
+      "id": "soazera",
+      "name": "Soazera",
+      "first_chapter": "012",
+      "movement": true
+    },
+    {
+      "id": "bibliothek",
+      "name": "Bibliothek",
+      "first_chapter": "016",
+      "movement": false
+    },
+    {
+      "id": "lisiasira",
+      "name": "Lisiasira",
+      "first_chapter": "016",
+      "movement": false
+    },
+    {
+      "id": "see",
+      "name": "See",
+      "first_chapter": "016",
+      "movement": false
+    },
+    {
+      "id": "soam",
+      "name": "Soam",
+      "first_chapter": "016",
+      "movement": false
+    },
+    {
+      "id": "tuma",
+      "name": "Tuma",
+      "first_chapter": "017",
+      "movement": false
+    },
+    {
+      "id": "ankleidezimmer",
+      "name": "Ankleidezimmer",
+      "first_chapter": "018",
+      "movement": false
+    },
+    {
+      "id": "arbeitszimmer",
+      "name": "Arbeitszimmer",
+      "first_chapter": "018",
+      "movement": false
+    },
+    {
+      "id": "badezimmer",
+      "name": "Badezimmer",
+      "first_chapter": "018",
+      "movement": false
+    },
+    {
+      "id": "schlafzimmer",
+      "name": "Schlafzimmer",
+      "first_chapter": "018",
+      "movement": false
+    },
+    {
+      "id": "ptitligua",
+      "name": "Ptitligua",
+      "first_chapter": "019",
+      "movement": false
+    },
+    {
+      "id": "stadt-der-hundert-goldenen-tore",
+      "name": "Stadt der Hundert Goldenen Tore",
+      "first_chapter": "019",
+      "movement": true
+    },
+    {
+      "id": "tule",
+      "name": "Tule",
+      "first_chapter": "019",
+      "movement": false
+    },
+    {
+      "id": "tuskubs-anwesen",
+      "name": "Tuskubs Anwesen",
+      "first_chapter": "022",
+      "movement": false
+    },
+    {
+      "id": "berge-lisiasiras",
+      "name": "Berge Lisiasiras",
+      "first_chapter": "023",
+      "movement": true
+    },
+    {
+      "id": "grotte",
+      "name": "Grotte",
+      "first_chapter": "023",
+      "movement": false
+    },
+    {
+      "id": "schlucht",
+      "name": "Schlucht",
+      "first_chapter": "023",
+      "movement": false
+    },
+    {
+      "id": "see-soam",
+      "name": "See Soam",
+      "first_chapter": "023",
+      "movement": false
+    },
+    {
+      "id": "arsenal",
+      "name": "Arsenal",
+      "first_chapter": "025",
+      "movement": false
+    },
+    {
+      "id": "abgrund",
+      "name": "Abgrund",
+      "first_chapter": "026",
+      "movement": false
+    },
+    {
+      "id": "felsvorsprung",
+      "name": "Felsvorsprung",
+      "first_chapter": "026",
+      "movement": false
+    },
+    {
+      "id": "heilige-schwelle",
+      "name": "Heilige Schwelle",
+      "first_chapter": "026",
+      "movement": true
+    },
+    {
+      "id": "hohle",
+      "name": "Höhle",
+      "first_chapter": "026",
+      "movement": false
+    },
+    {
+      "id": "villa",
+      "name": "Villa",
+      "first_chapter": "026",
+      "movement": false
+    },
+    {
+      "id": "zirkus",
+      "name": "Zirkus",
+      "first_chapter": "026",
+      "movement": false
+    },
+    {
+      "id": "michigansee",
+      "name": "Michigansee",
+      "first_chapter": "029",
+      "movement": false
+    },
+    {
+      "id": "saturn",
+      "name": "Saturn",
+      "first_chapter": "029",
+      "movement": false
+    },
+    {
+      "id": "venus",
+      "name": "Venus",
+      "first_chapter": "029",
+      "movement": false
+    },
+    {
+      "id": "amerika",
+      "name": "Amerika",
+      "first_chapter": "030",
+      "movement": false
+    },
+    {
+      "id": "schdanow-uferstrasse",
+      "name": "Schdanow-Uferstraße",
+      "first_chapter": "030",
+      "movement": false
+    },
+    {
+      "id": "sowjetrussland",
+      "name": "Sowjetrussland",
+      "first_chapter": "030",
+      "movement": false
+    },
+    {
+      "id": "strasse-der-roten-morgenroten",
+      "name": "Straße der Roten Morgenröten",
+      "first_chapter": "030",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "id": "chronometer",
+      "term": "Chronometer",
+      "first_chapter": "001",
+      "first_paragraph": 8,
+      "kind": "other"
+    },
+    {
+      "id": "feuilletons",
+      "term": "Feuilletons",
+      "first_chapter": "001",
+      "first_paragraph": 57,
+      "kind": "culture"
+    },
+    {
+      "id": "kattunkleid",
+      "term": "Kattunkleid",
+      "first_chapter": "001",
+      "first_paragraph": 2,
+      "kind": "culture"
+    },
+    {
+      "id": "magnetzundung",
+      "term": "Magnetzündung",
+      "first_chapter": "001",
+      "first_paragraph": 53,
+      "kind": "other"
+    },
+    {
+      "id": "mennige",
+      "term": "Mennige",
+      "first_chapter": "001",
+      "first_paragraph": 29,
+      "kind": "other"
+    },
+    {
+      "id": "ultra-lyddit",
+      "term": "Ultra-Lyddit",
+      "first_chapter": "001",
+      "first_paragraph": 53,
+      "kind": "other"
+    },
+    {
+      "id": "wickelgamaschen",
+      "term": "Wickelgamaschen",
+      "first_chapter": "001",
+      "first_paragraph": 11,
+      "kind": "archaic"
+    },
+    {
+      "id": "budjonny",
+      "term": "Budjonny",
+      "first_chapter": "002",
+      "first_paragraph": 51,
+      "kind": "history"
+    },
+    {
+      "id": "machno",
+      "term": "Machno",
+      "first_chapter": "002",
+      "first_paragraph": 51,
+      "kind": "history"
+    },
+    {
+      "id": "papyrossa",
+      "term": "Papyrossa",
+      "first_chapter": "002",
+      "first_paragraph": 4,
+      "kind": "culture"
+    },
+    {
+      "id": "rotarmist",
+      "term": "Rotarmist",
+      "first_chapter": "002",
+      "first_paragraph": 34,
+      "kind": "history"
+    },
+    {
+      "id": "sowjets",
+      "term": "Sowjets",
+      "first_chapter": "002",
+      "first_paragraph": 17,
+      "kind": "history"
+    },
+    {
+      "id": "werst",
+      "term": "Werst",
+      "first_chapter": "002",
+      "first_paragraph": 10,
+      "kind": "unit"
+    },
+    {
+      "id": "fuhrwerk",
+      "term": "Fuhrwerk",
+      "first_chapter": "003",
+      "first_paragraph": 17,
+      "kind": "other"
+    },
+    {
+      "id": "primuskocher",
+      "term": "Primuskocher",
+      "first_chapter": "004",
+      "first_paragraph": 2,
+      "kind": "other"
+    },
+    {
+      "id": "revolution",
+      "term": "Revolution",
+      "first_chapter": "004",
+      "first_paragraph": 3,
+      "kind": "history"
+    },
+    {
+      "id": "ofchen",
+      "term": "Öfchen",
+      "first_chapter": "004",
+      "first_paragraph": 6,
+      "kind": "other"
+    },
+    {
+      "id": "automobil",
+      "term": "Automobil",
+      "first_chapter": "005",
+      "first_paragraph": 27,
+      "kind": "other"
+    },
+    {
+      "id": "pud",
+      "term": "Pud",
+      "first_chapter": "005",
+      "first_paragraph": 17,
+      "kind": "unit"
+    },
+    {
+      "id": "sowjetrepublik",
+      "term": "Sowjetrepublik",
+      "first_chapter": "005",
+      "first_paragraph": 38,
+      "kind": "history"
+    },
+    {
+      "id": "ammoniaksalze",
+      "term": "Ammoniaksalze",
+      "first_chapter": "006",
+      "first_paragraph": 19,
+      "kind": "other"
+    },
+    {
+      "id": "gyroskope",
+      "term": "Gyroskope",
+      "first_chapter": "006",
+      "first_paragraph": 19,
+      "kind": "other"
+    },
+    {
+      "id": "kilometern",
+      "term": "Kilometern",
+      "first_chapter": "006",
+      "first_paragraph": 8,
+      "kind": "unit"
+    },
+    {
+      "id": "meter-pro-sekunde",
+      "term": "Meter pro Sekunde",
+      "first_chapter": "006",
+      "first_paragraph": 7,
+      "kind": "unit"
+    },
+    {
+      "id": "okular",
+      "term": "Okular",
+      "first_chapter": "006",
+      "first_paragraph": 26,
+      "kind": "other"
+    },
+    {
+      "id": "rheostaten",
+      "term": "Rheostaten",
+      "first_chapter": "006",
+      "first_paragraph": 5,
+      "kind": "other"
+    },
+    {
+      "id": "sauerstoff",
+      "term": "Sauerstoff",
+      "first_chapter": "006",
+      "first_paragraph": 19,
+      "kind": "other"
+    },
+    {
+      "id": "zodiakalflugel",
+      "term": "Zodiakalflügel",
+      "first_chapter": "006",
+      "first_paragraph": 26,
+      "kind": "other"
+    },
+    {
+      "id": "mauser",
+      "term": "Mauser",
+      "first_chapter": "007",
+      "first_paragraph": 15,
+      "kind": "other"
+    },
+    {
+      "id": "apparat",
+      "term": "Apparat",
+      "first_chapter": "008",
+      "first_paragraph": 2,
+      "kind": "other"
+    },
+    {
+      "id": "boje",
+      "term": "Boje",
+      "first_chapter": "008",
+      "first_paragraph": 14,
+      "kind": "other"
+    },
+    {
+      "id": "corned-beef",
+      "term": "Corned Beef",
+      "first_chapter": "008",
+      "first_paragraph": 42,
+      "kind": "culture"
+    },
+    {
+      "id": "kakteen",
+      "term": "Kakteen",
+      "first_chapter": "008",
+      "first_paragraph": 5,
+      "kind": "other"
+    },
+    {
+      "id": "madeira",
+      "term": "Madeira",
+      "first_chapter": "008",
+      "first_paragraph": 54,
+      "kind": "culture"
+    },
+    {
+      "id": "ultraliddit",
+      "term": "Ultraliddit",
+      "first_chapter": "008",
+      "first_paragraph": 51,
+      "kind": "other"
+    },
+    {
+      "id": "barken-gerippe",
+      "term": "Barken-Gerippe",
+      "first_chapter": "009",
+      "first_paragraph": 2,
+      "kind": "other"
+    },
+    {
+      "id": "phonographen",
+      "term": "Phonographen",
+      "first_chapter": "009",
+      "first_paragraph": 24,
+      "kind": "culture"
+    },
+    {
+      "id": "stacheldrahtnetz",
+      "term": "Stacheldrahtnetz",
+      "first_chapter": "009",
+      "first_paragraph": 3,
+      "kind": "other"
+    },
+    {
+      "id": "etruskische-amphoren",
+      "term": "etruskische Amphoren",
+      "first_chapter": "009",
+      "first_paragraph": 19,
+      "kind": "culture"
+    },
+    {
+      "id": "trabant",
+      "term": "Trabant",
+      "first_chapter": "010",
+      "first_paragraph": 14,
+      "kind": "other"
+    },
+    {
+      "id": "aiu",
+      "term": "Aiu",
+      "first_chapter": "011",
+      "first_paragraph": 23,
+      "kind": "foreign"
+    },
+    {
+      "id": "soazr",
+      "term": "Soazr",
+      "first_chapter": "011",
+      "first_paragraph": 15,
+      "kind": "foreign"
+    },
+    {
+      "id": "geo",
+      "term": "geo",
+      "first_chapter": "011",
+      "first_paragraph": 25,
+      "kind": "foreign"
+    },
+    {
+      "id": "magazitl",
+      "term": "Magazitl",
+      "first_chapter": "013",
+      "first_paragraph": 5,
+      "kind": "other"
+    },
+    {
+      "id": "sowjetrepubliken",
+      "term": "Sowjetrepubliken",
+      "first_chapter": "013",
+      "first_paragraph": 19,
+      "kind": "history"
+    },
+    {
+      "id": "magazitlen",
+      "term": "Magazitlen",
+      "first_chapter": "014",
+      "first_paragraph": 10,
+      "kind": "other"
+    },
+    {
+      "id": "rsfsr",
+      "term": "RSFSR",
+      "first_chapter": "015",
+      "first_paragraph": 29,
+      "kind": "history"
+    },
+    {
+      "id": "aolen",
+      "term": "Aolen",
+      "first_chapter": "016",
+      "first_paragraph": 42,
+      "kind": "culture"
+    },
+    {
+      "id": "chawra",
+      "term": "Chawra",
+      "first_chapter": "017",
+      "first_paragraph": 41,
+      "kind": "other"
+    },
+    {
+      "id": "ulla",
+      "term": "Ulla",
+      "first_chapter": "017",
+      "first_paragraph": 41,
+      "kind": "other"
+    },
+    {
+      "id": "gwandana",
+      "term": "Gwandana",
+      "first_chapter": "019",
+      "first_paragraph": 4,
+      "kind": "culture"
+    },
+    {
+      "id": "schwarze",
+      "term": "Schwarze",
+      "first_chapter": "019",
+      "first_paragraph": 61,
+      "kind": "culture"
+    },
+    {
+      "id": "sieben-papyri-des-schlafenden",
+      "term": "Sieben Papyri des Schlafenden",
+      "first_chapter": "019",
+      "first_paragraph": 50,
+      "kind": "culture"
+    },
+    {
+      "id": "sphinx",
+      "term": "Sphinx",
+      "first_chapter": "019",
+      "first_paragraph": 56,
+      "kind": "culture"
+    },
+    {
+      "id": "sohne-aams",
+      "term": "Söhne Aams",
+      "first_chapter": "019",
+      "first_paragraph": 14,
+      "kind": "culture"
+    },
+    {
+      "id": "sohne-des-stammes-semse",
+      "term": "Söhne des Stammes Semse",
+      "first_chapter": "019",
+      "first_paragraph": 50,
+      "kind": "culture"
+    },
+    {
+      "id": "fernsprecher",
+      "term": "Fernsprecher",
+      "first_chapter": "020",
+      "first_paragraph": 2,
+      "kind": "other"
+    },
+    {
+      "id": "magnetfeld",
+      "term": "Magnetfeld",
+      "first_chapter": "020",
+      "first_paragraph": 8,
+      "kind": "other"
+    },
+    {
+      "id": "polarstationen",
+      "term": "Polarstationen",
+      "first_chapter": "020",
+      "first_paragraph": 7,
+      "kind": "other"
+    },
+    {
+      "id": "regierungskahne",
+      "term": "Regierungskähne",
+      "first_chapter": "020",
+      "first_paragraph": 12,
+      "kind": "other"
+    },
+    {
+      "id": "talzetsl",
+      "term": "Talzetsl",
+      "first_chapter": "020",
+      "first_paragraph": 38,
+      "kind": "other"
+    },
+    {
+      "id": "zirkus-nummer-elf",
+      "term": "Zirkus Nummer elf",
+      "first_chapter": "020",
+      "first_paragraph": 10,
+      "kind": "other"
+    },
+    {
+      "id": "marskommissar",
+      "term": "Marskommissar",
+      "first_chapter": "021",
+      "first_paragraph": 6,
+      "kind": "history"
+    },
+    {
+      "id": "sohn-des-himmels",
+      "term": "Sohn des Himmels",
+      "first_chapter": "021",
+      "first_paragraph": 17,
+      "kind": "culture"
+    },
+    {
+      "id": "lode",
+      "term": "Lode",
+      "first_chapter": "022",
+      "first_paragraph": 11,
+      "kind": "other"
+    },
+    {
+      "id": "empfanger-elektromagnetischer-wellen",
+      "term": "Empfänger elektromagnetischer Wellen",
+      "first_chapter": "023",
+      "first_paragraph": 3,
+      "kind": "other"
+    },
+    {
+      "id": "handgranaten",
+      "term": "Handgranaten",
+      "first_chapter": "023",
+      "first_paragraph": 68,
+      "kind": "other"
+    },
+    {
+      "id": "telefonogrammen",
+      "term": "Telefonogrammen",
+      "first_chapter": "023",
+      "first_paragraph": 4,
+      "kind": "other"
+    },
+    {
+      "id": "labyrinth-der-konigin-magr",
+      "term": "Labyrinth der Königin Magr",
+      "first_chapter": "025",
+      "first_paragraph": 49,
+      "kind": "culture"
+    },
+    {
+      "id": "libellen",
+      "term": "Libellen",
+      "first_chapter": "025",
+      "first_paragraph": 4,
+      "kind": "other"
+    },
+    {
+      "id": "mars-and-its-canals",
+      "term": "Mars and its Canals",
+      "first_chapter": "025",
+      "first_paragraph": 82,
+      "kind": "culture"
+    },
+    {
+      "id": "spiegeltelefon",
+      "term": "Spiegeltelefon",
+      "first_chapter": "025",
+      "first_paragraph": 5,
+      "kind": "other"
+    },
+    {
+      "id": "sohne-des-himmels",
+      "term": "Söhne des Himmels",
+      "first_chapter": "025",
+      "first_paragraph": 39,
+      "kind": "culture"
+    },
+    {
+      "id": "chao",
+      "term": "Chao",
+      "first_chapter": "026",
+      "first_paragraph": 26,
+      "kind": "other"
+    },
+    {
+      "id": "himmelsohne",
+      "term": "Himmelsöhne",
+      "first_chapter": "026",
+      "first_paragraph": 1,
+      "kind": "culture"
+    },
+    {
+      "id": "lied-der-ulla",
+      "term": "Lied der Ulla",
+      "first_chapter": "026",
+      "first_paragraph": 10,
+      "kind": "culture"
+    },
+    {
+      "id": "pferdebein",
+      "term": "Pferdebein",
+      "first_chapter": "026",
+      "first_paragraph": 5,
+      "kind": "unit"
+    },
+    {
+      "id": "olla",
+      "term": "Olla",
+      "first_chapter": "027",
+      "first_paragraph": 24,
+      "kind": "culture"
+    },
+    {
+      "id": "asteroiden",
+      "term": "Asteroiden",
+      "first_chapter": "029",
+      "first_paragraph": 6,
+      "kind": "other"
+    },
+    {
+      "id": "cognac",
+      "term": "Cognac",
+      "first_chapter": "029",
+      "first_paragraph": 26,
+      "kind": "culture"
+    },
+    {
+      "id": "ei",
+      "term": "Ei",
+      "first_chapter": "029",
+      "first_paragraph": 2,
+      "kind": "other"
+    },
+    {
+      "id": "ellipse",
+      "term": "Ellipse",
+      "first_chapter": "029",
+      "first_paragraph": 2,
+      "kind": "other"
+    },
+    {
+      "id": "gravitation",
+      "term": "Gravitation",
+      "first_chapter": "029",
+      "first_paragraph": 2,
+      "kind": "other"
+    },
+    {
+      "id": "hyperbel",
+      "term": "Hyperbel",
+      "first_chapter": "029",
+      "first_paragraph": 2,
+      "kind": "other"
+    },
+    {
+      "id": "meteore",
+      "term": "Meteore",
+      "first_chapter": "029",
+      "first_paragraph": 2,
+      "kind": "other"
+    },
+    {
+      "id": "funkstation",
+      "term": "Funkstation",
+      "first_chapter": "030",
+      "first_paragraph": 24,
+      "kind": "other"
+    },
+    {
+      "id": "marsianischen-typs",
+      "term": "marsianischen Typs",
+      "first_chapter": "030",
+      "first_paragraph": 7,
+      "kind": "other"
+    }
+  ],
+  "relations": [
+    {
+      "from": "archibald-skyles",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "interviewt",
+      "chapter": "001"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "archibald-skyles",
+      "type": "arbeitet mit",
+      "chapter": "001"
+    },
+    {
+      "from": "soldat",
+      "to": "mascha",
+      "type": "spricht mit",
+      "chapter": "001"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "dient",
+      "chapter": "002"
+    },
+    {
+      "from": "kusmin",
+      "to": "chochlow",
+      "type": "Kollege",
+      "chapter": "002"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "alexei-iwanowitsch-gussew",
+      "type": "stellt ein",
+      "chapter": "002"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "chochlow",
+      "type": "sucht Reisegefährten",
+      "chapter": "002"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "kusmin",
+      "type": "sucht Reisegefährten",
+      "chapter": "002"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "alexei-iwanowitsch-gussew",
+      "type": "weist ein",
+      "chapter": "003"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "katja",
+      "type": "war verheiratet mit",
+      "chapter": "003"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "mascha",
+      "type": "Ehemann von",
+      "chapter": "004"
+    },
+    {
+      "from": "mascha",
+      "to": "alexei-iwanowitsch-gussew",
+      "type": "liebt",
+      "chapter": "004"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "chochlow",
+      "type": "bittet um Hilfe für Frau",
+      "chapter": "005"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "chochlow",
+      "type": "umarmt",
+      "chapter": "005"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "kusmin",
+      "type": "umarmt",
+      "chapter": "005"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "alexei-iwanowitsch-gussew",
+      "type": "arbeitet mit",
+      "chapter": "006"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "mascha",
+      "type": "schenkt",
+      "chapter": "009"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "Kollege",
+      "chapter": "010"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "alexei-iwanowitsch-gussew",
+      "type": "begleitet",
+      "chapter": "011"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "wird angefleht von",
+      "chapter": "012"
+    },
+    {
+      "from": "tuskub",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "begleitet",
+      "chapter": "013"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "tuskub",
+      "type": "begleitet",
+      "chapter": "014"
+    },
+    {
+      "from": "tuskub",
+      "to": "icha",
+      "type": "befehlt",
+      "chapter": "014"
+    },
+    {
+      "from": "aelita",
+      "to": "alexei-iwanowitsch-gussew",
+      "type": "empfängt",
+      "chapter": "015"
+    },
+    {
+      "from": "aelita",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "empfängt",
+      "chapter": "015"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "Freund",
+      "chapter": "015"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "aelita",
+      "type": "lernt von",
+      "chapter": "016"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "icha",
+      "type": "küsst",
+      "chapter": "017"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "icha",
+      "type": "macht sich dienstbar",
+      "chapter": "017"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "spricht mit",
+      "chapter": "017"
+    },
+    {
+      "from": "tuskub",
+      "to": "aelita",
+      "type": "Vater von",
+      "chapter": "017"
+    },
+    {
+      "from": "aelita",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "kennt",
+      "chapter": "018"
+    },
+    {
+      "from": "aelita",
+      "to": "tuskub",
+      "type": "Tochter von",
+      "chapter": "018"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "icha",
+      "type": "behandelt streng aber gerecht",
+      "chapter": "019"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "führt Gespräche mit",
+      "chapter": "019"
+    },
+    {
+      "from": "icha",
+      "to": "alexei-iwanowitsch-gussew",
+      "type": "lehrt",
+      "chapter": "019"
+    },
+    {
+      "from": "icha",
+      "to": "tuskub",
+      "type": "gehört zu",
+      "chapter": "019"
+    },
+    {
+      "from": "tuskub",
+      "to": "gor",
+      "type": "Gegner",
+      "chapter": "020"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "freundschaftlich",
+      "chapter": "021"
+    },
+    {
+      "from": "icha",
+      "to": "alexei-iwanowitsch-gussew",
+      "type": "liebt",
+      "chapter": "021"
+    },
+    {
+      "from": "icha",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "dient",
+      "chapter": "021"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "aelita",
+      "type": "liebt",
+      "chapter": "021"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "tuskub",
+      "type": "Feind von",
+      "chapter": "022"
+    },
+    {
+      "from": "aelita",
+      "to": "icha",
+      "type": "spricht mit",
+      "chapter": "023"
+    },
+    {
+      "from": "aelita",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "fliegt mit",
+      "chapter": "023"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "gor",
+      "type": "lehrt",
+      "chapter": "023"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "tuskub",
+      "type": "fordert Auslieferung",
+      "chapter": "023"
+    },
+    {
+      "from": "gor",
+      "to": "alexei-iwanowitsch-gussew",
+      "type": "spricht mit",
+      "chapter": "023"
+    },
+    {
+      "from": "icha",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "fliegt mit",
+      "chapter": "023"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "aelita",
+      "type": "spricht mit",
+      "chapter": "023"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "alexei-iwanowitsch-gussew",
+      "type": "sucht",
+      "chapter": "023"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "tuskub",
+      "type": "hört",
+      "chapter": "023"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "gor",
+      "type": "befreundet",
+      "chapter": "024"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "alexei-iwanowitsch-gussew",
+      "type": "ist derselbe wie",
+      "chapter": "024"
+    },
+    {
+      "from": "tuskub",
+      "to": "magr",
+      "type": "nutzt Labyrinth von",
+      "chapter": "024"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "gor",
+      "type": "berät",
+      "chapter": "025"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "berät",
+      "chapter": "025"
+    },
+    {
+      "from": "gor",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "bittet um Hilfe",
+      "chapter": "025"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "alexei-iwanowitsch-gussew",
+      "type": "rettet",
+      "chapter": "025"
+    },
+    {
+      "from": "aelita",
+      "to": "alexei-iwanowitsch-gussew",
+      "type": "kennt",
+      "chapter": "026"
+    },
+    {
+      "from": "aelita",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "geliebte",
+      "chapter": "026"
+    },
+    {
+      "from": "tuskub",
+      "to": "aelita",
+      "type": "sucht",
+      "chapter": "026"
+    },
+    {
+      "from": "tuskub",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "sucht",
+      "chapter": "026"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "Freundschaft",
+      "chapter": "027"
+    },
+    {
+      "from": "icha",
+      "to": "alexei-iwanowitsch-gussew",
+      "type": "Freundschaft",
+      "chapter": "027"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "alexei-iwanowitsch-gussew",
+      "type": "Gefährte",
+      "chapter": "027"
+    },
+    {
+      "from": "archibald-skyles",
+      "to": "alexei-iwanowitsch-gussew",
+      "type": "besucht",
+      "chapter": "029"
+    },
+    {
+      "from": "archibald-skyles",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "gratuliert",
+      "chapter": "029"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "aelita",
+      "type": "erinnert sich an",
+      "chapter": "029"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "alexei-iwanowitsch-gussew",
+      "type": "reist mit",
+      "chapter": "029"
+    },
+    {
+      "from": "aelita",
+      "to": "magr",
+      "type": "geweiht",
+      "chapter": "030"
+    },
+    {
+      "from": "aelita",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "Ehefrau",
+      "chapter": "030"
+    },
+    {
+      "from": "alexei-iwanowitsch-gussew",
+      "to": "mascha",
+      "type": "lässt kommen",
+      "chapter": "030"
+    },
+    {
+      "from": "mstislaw-sergejewitsch-los",
+      "to": "alexei-iwanowitsch-gussew",
+      "type": "Reisepartner",
+      "chapter": "030"
+    },
+    {
+      "from": "tuskub",
+      "to": "aelita",
+      "type": "befiehlt zu ergreifen",
+      "chapter": "030"
+    },
+    {
+      "from": "tuskub",
+      "to": "mstislaw-sergejewitsch-los",
+      "type": "befiehlt zu ergreifen",
+      "chapter": "030"
+    }
+  ],
+  "map_recommended": true
+}

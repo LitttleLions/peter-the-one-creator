@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "chapter": "028",
+  "style": "stil-03-branderson",
+  "text_sha256": "725a5565a696d5ef",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:33:33Z",
+  "footnotes": [
+    {
+      "id": "fn_028_01",
+      "scene": 1,
+      "paragraph": 3,
+      "phrase": "gesteppt",
+      "note": "Hier im übertragenen Sinne: mit unregelmäßigen Flecken oder Mustern versehen.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_028_02",
+      "scene": 1,
+      "paragraph": 11,
+      "phrase": "Tumas",
+      "note": "Ein Ort auf dem Mars, der in der Marsliteratur des frühen 20. Jahrhunderts oft als riesige, von Sand bedeckte Ebene beschrieben wurde.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_028_03",
+      "scene": 1,
+      "paragraph": 37,
+      "phrase": "Rheostaten",
+      "note": "Elektrische Widerstände zur Regelung von Stromstärken, hier zur Steuerung der Triebwerke.",
+      "type": "history",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3262,
+    "completion_tokens": 226,
+    "total_tokens": 3488,
+    "cost": 0.0004166,
+    "is_byok": 0
+  },
+  "warnings": []
+}

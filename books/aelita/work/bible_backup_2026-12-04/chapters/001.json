@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "chapter": "001",
+  "style": "stil-03-branderson",
+  "text_sha256": "a54a197a6b012902",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Archibald Skyles",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Korrespondent einer amerikanischen Zeitung",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Mascha",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Junge Frau, die einen Anschlag liest",
+      "appearance": "barfüßig, in einem sauberen Kattunkleid; müdes und liebes Gesicht; blaue Augen mit einem Anflug von Verrücktheit; welliges Haar; kleine…",
+      "evidence": [
+        {
+          "paragraph": 2,
+          "quote": "eine barfüßige junge Frau davorstehen, in einem sauberen Kattunkleid; sie las, die Lippen bewegend. Ihr müdes und liebes Gesicht zeigte keine Überraschung – die"
+        },
+        {
+          "paragraph": 10,
+          "quote": "Die junge Frau, die ihren Korb auf den Bürgersteig gestellt hatte, stand auf der anderen Straßenseite und sah Skyles an. Ihr liebes Gesicht war ruhig und müde."
+        }
+      ]
+    },
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [
+        "Los"
+      ],
+      "group": "",
+      "role_at_intro": "Ingenieur, lädt zur Reise zum Mars ein",
+      "appearance": "mittelgroß, kräftig gebaut; dichtes, mützenartiges Haar, weiß; junges, rasiertes Gesicht mit einem schönen, großen Mund; eindringliche…",
+      "evidence": [
+        {
+          "paragraph": 33,
+          "quote": "Hinter den Gerüsten hervor kam ein mittelgroßer, kräftig gebauter Mann. Sein dichtes, mützenartiges Haar war weiß. Das Gesicht – jung, rasiert, mit einem schöne"
+        },
+        {
+          "paragraph": 34,
+          "quote": "Das war der Ingenieur Mstislaw Sergejewitsch Los."
+        }
+      ]
+    },
+    {
+      "name": "Soldat",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Soldat, spricht mit Skyles über den Anschlag",
+      "appearance": "hochgewachsen, breitschultrig; ohne Mütze; Kleidung nach ein Soldat, in einem Tuchhemd ohne Gürtel, in Wickelgamaschen; Hände in den…",
+      "evidence": [
+        {
+          "paragraph": 11,
+          "quote": "In diesem Moment blieb vor dem Anschlag ein hochgewachsener, breitschultriger Mann stehen, ohne Mütze, der Kleidung nach ein Soldat, in einem Tuchhemd ohne Gürt"
+        }
+      ]
+    },
+    {
+      "name": "Arbeiter",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Arbeiter in Loss Werkstatt",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Junge",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Junge, der im Park mit einer Krähe spielt",
+      "appearance": "klein; schmutziges, gepunktetes Hemd; ohne Hose; helles, weiches Haar",
+      "evidence": [
+        {
+          "paragraph": 25,
+          "quote": "ein kleiner Junge in einem schmutzigen, gepunkteten Hemd und ohne Hose. Der Wind hob von Zeit zu Zeit sein helles, weiches Haar."
+        }
+      ]
+    }
+  ],
+  "places": [
+    {
+      "name": "Straße der Roten Morgenröte",
+      "movement": false
+    },
+    {
+      "name": "Shdanowskaja-Ufer",
+      "movement": false
+    },
+    {
+      "name": "Mars",
+      "movement": true
+    },
+    {
+      "name": "Newa",
+      "movement": false
+    },
+    {
+      "name": "Park",
+      "movement": false
+    },
+    {
+      "name": "Petrograd",
+      "movement": false
+    },
+    {
+      "name": "Werkstatt",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Kattunkleid",
+      "kind": "culture",
+      "paragraph": 2
+    },
+    {
+      "term": "Chronometer",
+      "kind": "other",
+      "paragraph": 8
+    },
+    {
+      "term": "Wickelgamaschen",
+      "kind": "archaic",
+      "paragraph": 11
+    },
+    {
+      "term": "Mennige",
+      "kind": "other",
+      "paragraph": 29
+    },
+    {
+      "term": "Ultra-Lyddit",
+      "kind": "other",
+      "paragraph": 53
+    },
+    {
+      "term": "Magnetzündung",
+      "kind": "other",
+      "paragraph": 53
+    },
+    {
+      "term": "Feuilletons",
+      "kind": "culture",
+      "paragraph": 57
+    }
+  ],
+  "relations": [
+    {
+      "from": "Soldat",
+      "to": "Mascha",
+      "type": "spricht mit"
+    },
+    {
+      "from": "Archibald Skyles",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "interviewt"
+    },
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Archibald Skyles",
+      "type": "arbeitet mit"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5843,
+    "completion_tokens": 1839,
+    "total_tokens": 7682,
+    "cost": 0.0013199,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0013199,
+      "upstream_inference_prompt_cost": 0.0005843,
+      "upstream_inference_completions_cost": 0.0007356
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

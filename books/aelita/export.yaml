@@ -149,3 +149,26 @@ website:
   enabled: true
   amazon_url: 'https://www.amazon.de/A%C3%ABlita-Mars-Roman-Liebe-Revolution-Untergang-ebook/dp/B0HK567117/'
   sort_order: 10
+
+edition:
+  profile: klassiker-standard
+  modules:
+    chapter_image:
+      enabled: true
+    footnotes:
+      enabled: true
+      intensity: light
+      print_mode: chapter_end
+      glossary: true
+    cast_list:
+      enabled: true
+    relation_map:
+      enabled: true
+    character_cards:
+      enabled: true
+    epigraph:
+      enabled: true
+    context_page:
+      enabled: true
+    map:
+      enabled: false

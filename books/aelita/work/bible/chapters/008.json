@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "chapter": "008",
+  "style": "stil-03-branderson",
+  "text_sha256": "81164c2ed4561429",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Raumfahrer, der mit Los auf dem Mars landet",
+      "appearance": "Gesicht ziegelrot, schmal, runzlig, mit spitzer Nase",
+      "evidence": [
+        {
+          "paragraph": 35,
+          "quote": "Das Gesicht ziegelrot, schmal, runzlig, mit spitzer Nase."
+        }
+      ]
+    },
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Raumfahrer, der mit Gussew auf dem Mars landet",
+      "appearance": "",
+      "evidence": []
+    }
+  ],
+  "places": [
+    {
+      "name": "Mars",
+      "movement": false
+    },
+    {
+      "name": "Petrograd",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Apparat",
+      "kind": "other",
+      "paragraph": 2
+    },
+    {
+      "term": "Kakteen",
+      "kind": "other",
+      "paragraph": 5
+    },
+    {
+      "term": "Boje",
+      "kind": "other",
+      "paragraph": 14
+    },
+    {
+      "term": "Corned Beef",
+      "kind": "culture",
+      "paragraph": 42
+    },
+    {
+      "term": "Ultraliddit",
+      "kind": "other",
+      "paragraph": 51
+    },
+    {
+      "term": "Madeira",
+      "kind": "culture",
+      "paragraph": 54
+    }
+  ],
+  "relations": [],
+  "usage": {
+    "prompt_tokens": 5038,
+    "completion_tokens": 461,
+    "total_tokens": 5499,
+    "cost": 0.0006882,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0006882,
+      "upstream_inference_prompt_cost": 0.0005038,
+      "upstream_inference_completions_cost": 0.0001844
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

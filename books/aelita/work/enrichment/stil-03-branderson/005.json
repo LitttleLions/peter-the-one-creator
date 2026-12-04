@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "chapter": "005",
+  "style": "stil-03-branderson",
+  "text_sha256": "f3f094e3818d24be",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:31:27Z",
+  "footnotes": [
+    {
+      "id": "fn_005_01",
+      "scene": 1,
+      "paragraph": 17,
+      "phrase": "fünfundzwanzig Pud",
+      "note": "Russisches Gewichtsmaß, ein Pud entspricht etwa 16,38 kg.",
+      "type": "unit",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_005_02",
+      "scene": 1,
+      "paragraph": 44,
+      "phrase": "vier Faden",
+      "note": "Ein Faden entspricht etwa 2,13 Metern.",
+      "type": "unit",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_005_03",
+      "scene": 1,
+      "paragraph": 44,
+      "phrase": "nach Westen",
+      "note": "Der Mars befindet sich von der Erde aus gesehen in der Regel westlich des Zenits.",
+      "type": "history",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2638,
+    "completion_tokens": 207,
+    "total_tokens": 2845,
+    "cost": 0.0003466,
+    "is_byok": 0
+  },
+  "warnings": []
+}

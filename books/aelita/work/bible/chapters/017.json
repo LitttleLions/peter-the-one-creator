@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "chapter": "017",
+  "style": "stil-03-branderson",
+  "text_sha256": "5b097b790ec42fb0",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [
+        "Gussew",
+        "Himmelssohn"
+      ],
+      "group": "",
+      "role_at_intro": "Ein Mensch, der auf dem Mars ist und sich langweilt.",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Tuskub",
+      "aliases": [],
+      "group": "Oberster Rat",
+      "role_at_intro": "Redner vor dem Obersten Rat und Vater von Aëlita.",
+      "appearance": "Ganz aus Stein, mit schmalen Lippen und einem schwarzen Bart.",
+      "evidence": [
+        {
+          "paragraph": 51,
+          "quote": "Vor dem mit Brokat bedeckten Tisch stand Aëlitas Vater, Tuskub. Seine schmalen Lippen bewegten sich, sein schwarzer Bart zuckte über der Goldstickerei des Gewan"
+        }
+      ]
+    },
+    {
+      "name": "Icha",
+      "aliases": [
+        "Ichoschka"
+      ],
+      "group": "",
+      "role_at_intro": "Nichte des Verwalters, ein junges Mädchen.",
+      "appearance": "Dunkelbläulich, rundlich, mit feuerroten Haaren und weißen, fröhlichen Zähnen.",
+      "evidence": [
+        {
+          "paragraph": 6,
+          "quote": "Der Wind blähte ihr gelbes Hemd, ließ die Quaste an der lustigen Haube auf ihren feuerroten Haaren tanzen."
+        },
+        {
+          "paragraph": 7,
+          "quote": "die Nichte des Verwalters, ein lachen machendes, dunkelbläuliches, rundliches Mädchen."
+        }
+      ]
+    },
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [
+        "Los"
+      ],
+      "group": "",
+      "role_at_intro": "Ein Mann, der mit Gussew spricht.",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Aëlita",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Tochter von Tuskub.",
+      "appearance": "",
+      "evidence": []
+    }
+  ],
+  "places": [
+    {
+      "name": "Mars",
+      "movement": false
+    },
+    {
+      "name": "Tuma",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Chaschi",
+      "kind": "other",
+      "paragraph": 6
+    },
+    {
+      "term": "Chawra",
+      "kind": "other",
+      "paragraph": 41
+    },
+    {
+      "term": "Ulla",
+      "kind": "other",
+      "paragraph": 41
+    },
+    {
+      "term": "Schocho",
+      "kind": "other",
+      "paragraph": 55
+    },
+    {
+      "term": "Talzetl",
+      "kind": "other",
+      "paragraph": 51
+    }
+  ],
+  "relations": [
+    {
+      "from": "Tuskub",
+      "to": "Aëlita",
+      "type": "Vater von"
+    },
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Icha",
+      "type": "küsst"
+    },
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Icha",
+      "type": "macht sich dienstbar"
+    },
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "spricht mit"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4906,
+    "completion_tokens": 1106,
+    "total_tokens": 6012,
+    "cost": 0.000933,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.000933,
+      "upstream_inference_prompt_cost": 0.0004906,
+      "upstream_inference_completions_cost": 0.0004424
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

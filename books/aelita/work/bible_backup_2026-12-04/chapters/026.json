@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "chapter": "026",
+  "style": "stil-03-branderson",
+  "text_sha256": "d6213da1d199dbb0",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Begleiter von Los, schnitzt eine Keule",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Nähert sich der Villa, hört die Erzählung des Mechanikers, geht zur Heiligen Schwelle",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Aëlita",
+      "aliases": [
+        "aus dem Licht der Sterne Geborene"
+      ],
+      "group": "",
+      "role_at_intro": "Wird von ihrem Mechaniker erwartet, ist in einer Höhle",
+      "appearance": "schmales, bläuliches Gesicht",
+      "evidence": [
+        {
+          "paragraph": 12,
+          "quote": "Ihr schmales Gesicht war traurig und sanft."
+        }
+      ]
+    },
+    {
+      "name": "Tuskub",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Befiehlt, Los und Aëlita festzunehmen",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Icha",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Sieht Gussew an und weint",
+      "appearance": "",
+      "evidence": []
+    }
+  ],
+  "places": [
+    {
+      "name": "Villa",
+      "movement": false
+    },
+    {
+      "name": "Zirkus",
+      "movement": false
+    },
+    {
+      "name": "See",
+      "movement": false
+    },
+    {
+      "name": "Höhle",
+      "movement": false
+    },
+    {
+      "name": "Heilige Schwelle",
+      "movement": true
+    },
+    {
+      "name": "Abgrund",
+      "movement": false
+    },
+    {
+      "name": "Felsvorsprung",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Himmelsöhne",
+      "kind": "culture",
+      "paragraph": 1
+    },
+    {
+      "term": "Sohn des Himmels",
+      "kind": "culture",
+      "paragraph": 2
+    },
+    {
+      "term": "Pferdebein",
+      "kind": "unit",
+      "paragraph": 5
+    },
+    {
+      "term": "Lied der Ulla",
+      "kind": "culture",
+      "paragraph": 10
+    },
+    {
+      "term": "Chao",
+      "kind": "other",
+      "paragraph": 26
+    },
+    {
+      "term": "Tscha",
+      "kind": "other",
+      "paragraph": 21
+    }
+  ],
+  "relations": [
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "begleitet"
+    },
+    {
+      "from": "Aëlita",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "kennt"
+    },
+    {
+      "from": "Aëlita",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "geliebte"
+    },
+    {
+      "from": "Tuskub",
+      "to": "Aëlita",
+      "type": "sucht"
+    },
+    {
+      "from": "Tuskub",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "sucht"
+    },
+    {
+      "from": "Icha",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "liebt"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3154,
+    "completion_tokens": 1007,
+    "total_tokens": 4161,
+    "cost": 0.0007182,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0007182,
+      "upstream_inference_prompt_cost": 0.0003154,
+      "upstream_inference_completions_cost": 0.0004028
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

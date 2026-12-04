@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "chapter": "012",
+  "style": "stil-03-branderson",
+  "text_sha256": "1f2eb34f4e5ce392",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:31:45Z",
+  "footnotes": [
+    {
+      "id": "fn_012_01",
+      "scene": 1,
+      "paragraph": 3,
+      "phrase": "blechernes",
+      "note": "Bezieht sich auf das Material des Zigarettenetuis.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_012_02",
+      "scene": 1,
+      "paragraph": 5,
+      "phrase": "Schocho tao tawra schocho-om",
+      "note": "Marsianische Sprache, bedeutet etwa „Der Mensch raucht“.",
+      "type": "foreign",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_012_03",
+      "scene": 1,
+      "paragraph": 8,
+      "phrase": "Militärakademie",
+      "note": "Eine militärische Ausbildungsstätte, die Offiziere für die Streitkräfte vorbereitet.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_012_04",
+      "scene": 1,
+      "paragraph": 12,
+      "phrase": "Dynamomaschine",
+      "note": "Eine frühe Form eines Generators, der mechanische Energie in elektrische umwandelt.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_012_05",
+      "scene": 1,
+      "paragraph": 15,
+      "phrase": "Lisiasira",
+      "note": "Marsianische Sprache: „Gebirge“.",
+      "type": "foreign",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 7908,
+    "completion_tokens": 657,
+    "total_tokens": 8565,
+    "cost": 0.0010536,
+    "is_byok": 0
+  },
+  "warnings": [
+    "Phrase überlappt eine andere Note im Absatz: S1 A5 'Schocho tao tawra schocho-om'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A8 'Militärakademie'",
+    "Über der Obergrenze (5) verworfen: S1 A16 'Gerippe'",
+    "Über der Obergrenze (5) verworfen: S1 A20 'Asora'"
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "chapter": "015",
+  "style": "stil-03-branderson",
+  "text_sha256": "e9cf53e7222cfdf6",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:31:53Z",
+  "footnotes": [
+    {
+      "id": "fn_015_01",
+      "scene": 1,
+      "paragraph": 3,
+      "phrase": "sklerotischen Augen",
+      "note": "Verhärtete, veränderte Blutgefäße im Auge, oft altersbedingt.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_015_02",
+      "scene": 1,
+      "paragraph": 5,
+      "phrase": "Pasteten",
+      "note": "Kleine, gebackene Teigtaschen, oft mit Fleisch oder Gemüse gefüllt.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_015_03",
+      "scene": 1,
+      "paragraph": 5,
+      "phrase": "Schäufelchen",
+      "note": "Ein kleines Werkzeug zum Aufnehmen von Speisen, hier als Ersatz für Messer und Gabel.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_015_04",
+      "scene": 1,
+      "paragraph": 25,
+      "phrase": "sowjetisch",
+      "note": "Bezieht sich auf die Sowjetunion, den Staat, der 1922 gegründet wurde.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_015_05",
+      "scene": 1,
+      "paragraph": 29,
+      "phrase": "Petrograd",
+      "note": "Früherer Name von Sankt Petersburg (bis 1914 und wieder seit 1991).",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_015_06",
+      "scene": 1,
+      "paragraph": 29,
+      "phrase": "RSFSR",
+      "note": "Russische Sozialistische Föderative Sowjetrepublik, der größte Teil der Sowjetunion.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_015_07",
+      "scene": 1,
+      "paragraph": 31,
+      "phrase": "Konquistadoren",
+      "note": "Spanische und portugiesische Eroberer im 15. und 16. Jahrhundert in Amerika.",
+      "type": "history",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 11562,
+    "completion_tokens": 1023,
+    "total_tokens": 12585,
+    "cost": 0.0015654,
+    "is_byok": 0
+  },
+  "warnings": [
+    "Phrase überlappt eine andere Note im Absatz: S1 A3 'sklerotischen Augen'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A5 'Pasteten'",
+    "Note klingt spekulativ (nur belegbare Erklärungen): S1 A19 'Bärtige'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A25 'sowjetisch'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A29 'RSFSR'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A31 'Konquistadoren'"
+  ]
+}

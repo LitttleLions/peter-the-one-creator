@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "chapter": "002",
+  "style": "stil-03-branderson",
+  "text_sha256": "ebb6b79f821e5b3c",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "steht am Tor, Pfeife erloschen, sucht einen Reisegefährten für den Flug zum Mars",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Kusmin",
+      "aliases": [],
+      "group": "Arbeiter",
+      "role_at_intro": "Arbeiter, der Mennige umrührt, spricht über die Schwierigkeit, die Erde zu verlassen",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Chochlow",
+      "aliases": [],
+      "group": "Arbeiter",
+      "role_at_intro": "Arbeiter, ruft Kusmin zum Tee, ist streng und glaubt an Los' Flug",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [],
+      "group": "Rote Armee",
+      "role_at_intro": "Rotarmist, sucht als Reisegefährte für den Flug zum Mars",
+      "appearance": "",
+      "evidence": []
+    }
+  ],
+  "places": [
+    {
+      "name": "Shdanowka",
+      "movement": false
+    },
+    {
+      "name": "Petrowski-Insel",
+      "movement": false
+    },
+    {
+      "name": "Mars",
+      "movement": true
+    },
+    {
+      "name": "Europa",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Papyrossa",
+      "kind": "culture",
+      "paragraph": 4
+    },
+    {
+      "term": "Werst",
+      "kind": "unit",
+      "paragraph": 10
+    },
+    {
+      "term": "Sowjets",
+      "kind": "history",
+      "paragraph": 17
+    },
+    {
+      "term": "Rotarmist",
+      "kind": "history",
+      "paragraph": 34
+    },
+    {
+      "term": "Machno",
+      "kind": "history",
+      "paragraph": 51
+    },
+    {
+      "term": "Budjonny",
+      "kind": "history",
+      "paragraph": 51
+    }
+  ],
+  "relations": [
+    {
+      "from": "Kusmin",
+      "to": "Chochlow",
+      "type": "Kollege"
+    },
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Chochlow",
+      "type": "sucht Reisegefährten"
+    },
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Kusmin",
+      "type": "sucht Reisegefährten"
+    },
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "stellt ein"
+    },
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "dient"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3970,
+    "completion_tokens": 827,
+    "total_tokens": 4797,
+    "cost": 0.0007278,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0007278,
+      "upstream_inference_prompt_cost": 0.000397,
+      "upstream_inference_completions_cost": 0.0003308
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

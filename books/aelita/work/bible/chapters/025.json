@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "chapter": "025",
+  "style": "stil-03-branderson",
+  "text_sha256": "b5a9db5a05c78f87",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Ingenieur, Zeuge der Explosionen und des Angriffs auf die Stadt",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Gor",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Marsianer, Zeuge der Explosionen und des Angriffs auf die Stadt",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Marsianer, befiehlt die Vorbereitung der Luftflotte und organisiert die Verteidigung",
+      "appearance": "fletschte er die Zähne – sein Schnurrbart sträubte sich",
+      "evidence": [
+        {
+          "paragraph": 5,
+          "quote": "Wenn er zur Treppe kam, fletschte er die Zähne – sein Schnurrbart sträubte sich."
+        }
+      ]
+    },
+    {
+      "name": "Tuskub",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Besitzer der ankommenden Schiffe",
+      "appearance": "",
+      "evidence": []
+    }
+  ],
+  "places": [
+    {
+      "name": "Petrograd",
+      "movement": false
+    },
+    {
+      "name": "Mars",
+      "movement": false
+    },
+    {
+      "name": "Arsenal",
+      "movement": false
+    },
+    {
+      "name": "Soazera",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Spiegeltelefon",
+      "kind": "other",
+      "paragraph": 5
+    },
+    {
+      "term": "Libellen",
+      "kind": "other",
+      "paragraph": 4
+    },
+    {
+      "term": "Söhne des Himmels",
+      "kind": "culture",
+      "paragraph": 39
+    },
+    {
+      "term": "Labyrinth der Königin Magr",
+      "kind": "culture",
+      "paragraph": 49
+    },
+    {
+      "term": "Mars and its Canals",
+      "kind": "culture",
+      "paragraph": 82
+    }
+  ],
+  "relations": [
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "berät"
+    },
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Gor",
+      "type": "berät"
+    },
+    {
+      "from": "Gor",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "bittet um Hilfe"
+    },
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "rettet"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 6765,
+    "completion_tokens": 909,
+    "total_tokens": 7674,
+    "cost": 0.0010401,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0010401,
+      "upstream_inference_prompt_cost": 0.0006765,
+      "upstream_inference_completions_cost": 0.0003636
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

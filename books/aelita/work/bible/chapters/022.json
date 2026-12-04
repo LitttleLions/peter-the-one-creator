@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "chapter": "022",
+  "style": "stil-03-branderson",
+  "text_sha256": "52a730b92ea7afdd",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Aëlita",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Tochter von Tuskub, hat ihren Vater gesehen und soll Los töten",
+      "appearance": "schneeweißes Jäckchen, graue Augen, aschfarbenes, hoch am Hinterkopf aufgestecktes Haar",
+      "evidence": [
+        {
+          "paragraph": 3,
+          "quote": "Aëlitas schneeweißes Jäckchen war getränkt von Gewitterfrische, von Bergkälte."
+        },
+        {
+          "paragraph": 3,
+          "quote": "Aëlita wandte sich zu Los, ihre Wangen glühten."
+        },
+        {
+          "paragraph": 5,
+          "quote": "Aëlitas graue Augen verschleierten sich mit Feuchtigkeit."
+        }
+      ]
+    },
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [
+        "Los"
+      ],
+      "group": "",
+      "role_at_intro": "Sohn des Himmels, Gefährte Aëlitas",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Tuskub",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Vater Aëlitas, befahl ihr, Los zu töten",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Mechanikerjunge",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "steuert das geflügelte Boot",
+      "appearance": "rothäutiger Junge",
+      "evidence": [
+        {
+          "paragraph": 2,
+          "quote": "Der Mechaniker – ein rothäutiger Junge – ließ das geflügelte Boot mit sanftem Stoß in den Himmel steigen."
+        }
+      ]
+    }
+  ],
+  "places": [
+    {
+      "name": "Tuskubs Anwesen",
+      "movement": false
+    },
+    {
+      "name": "Petrograd",
+      "movement": false
+    },
+    {
+      "name": "Tuma",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Sohn des Himmels",
+      "kind": "culture",
+      "paragraph": 8
+    },
+    {
+      "term": "Lode",
+      "kind": "other",
+      "paragraph": 11
+    },
+    {
+      "term": "Ulla",
+      "kind": "other",
+      "paragraph": 18
+    }
+  ],
+  "relations": [
+    {
+      "from": "Aëlita",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "liebt"
+    },
+    {
+      "from": "Aëlita",
+      "to": "Tuskub",
+      "type": "Vater von"
+    },
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Aëlita",
+      "type": "liebt"
+    },
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Tuskub",
+      "type": "Feind von"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3162,
+    "completion_tokens": 919,
+    "total_tokens": 4081,
+    "cost": 0.0006838,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0006838,
+      "upstream_inference_prompt_cost": 0.0003162,
+      "upstream_inference_completions_cost": 0.0003676
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "chapter": "002",
+  "style": "stil-03-branderson",
+  "text_sha256": "ebb6b79f821e5b3c",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T09:39:09Z",
+  "footnotes": [
+    {
+      "id": "fn_002_01",
+      "scene": 1,
+      "paragraph": 10,
+      "phrase": "Werst",
+      "note": "Russisches Wegemaß, etwa 1,07 km.",
+      "type": "unit",
+      "status": "approved"
+    },
+    {
+      "id": "fn_002_02",
+      "scene": 1,
+      "paragraph": 17,
+      "phrase": "Sowjets",
+      "note": "Abkürzung für Sowjetunion (UdSSR).",
+      "type": "history",
+      "status": "rejected"
+    },
+    {
+      "id": "fn_002_03",
+      "scene": 1,
+      "paragraph": 25,
+      "phrase": "Ausreisevisum",
+      "note": "Offizielle Erlaubnis, ein Land zu verlassen.",
+      "type": "culture",
+      "status": "rejected"
+    },
+    {
+      "id": "fn_002_04",
+      "scene": 1,
+      "paragraph": 45,
+      "phrase": "Magnetfeldern",
+      "note": "Bereiche, in denen magnetische Kräfte wirken, z.B. um die Erde.",
+      "type": "culture",
+      "status": "rejected"
+    },
+    {
+      "id": "fn_002_05",
+      "scene": 1,
+      "paragraph": 51,
+      "phrase": "Machno",
+      "note": "Nestor Machno (1888–1934), ukrainischer Anarchist und Kommandeur während des russischen Bürgerkriegs.",
+      "type": "history",
+      "status": "approved"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3481,
+    "completion_tokens": 334,
+    "total_tokens": 3815,
+    "cost": 0.0004817,
+    "is_byok": 0
+  },
+  "warnings": []
+}

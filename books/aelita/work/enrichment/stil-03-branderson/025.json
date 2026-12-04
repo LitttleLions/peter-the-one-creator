@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "chapter": "025",
+  "style": "stil-03-branderson",
+  "text_sha256": "b5a9db5a05c78f87",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:33:26Z",
+  "footnotes": [
+    {
+      "id": "fn_025_01",
+      "scene": 1,
+      "paragraph": 2,
+      "phrase": "purpurroter",
+      "note": "Beschreibt eine Farbe zwischen Rot und Violett.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_025_02",
+      "scene": 1,
+      "paragraph": 5,
+      "phrase": "Spiegeltelefon",
+      "note": "Ein Fernsprechgerät, das über Spiegel funktioniert.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_025_03",
+      "scene": 1,
+      "paragraph": 6,
+      "phrase": "Arsenal",
+      "note": "Ein militärisches Lager für Waffen und Munition.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_025_04",
+      "scene": 1,
+      "paragraph": 7,
+      "phrase": "Fernspruch",
+      "note": "Eine übermittelte Nachricht, ähnlich einem Telegramm.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_025_05",
+      "scene": 1,
+      "paragraph": 18,
+      "phrase": "silbernen Jacken",
+      "note": "Kleidung, die wie eine Rüstung wirkt.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_025_06",
+      "scene": 1,
+      "paragraph": 33,
+      "phrase": "Hurensohn",
+      "note": "Eine abfällige Bezeichnung für eine Person, die als unehrenhaft oder niederträchtig gilt.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_025_07",
+      "scene": 1,
+      "paragraph": 38,
+      "phrase": "ringförmigen Plattform",
+      "note": "Eine kreisförmige Erhöhung oder Ebene, die über einem Abgrund hängt.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_025_08",
+      "scene": 1,
+      "paragraph": 43,
+      "phrase": "Eiswüsten",
+      "note": "Gebiete, die von Eis und Schnee bedeckt sind und wenig bis keine Vegetation aufweisen.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_025_09",
+      "scene": 1,
+      "paragraph": 80,
+      "phrase": "Soazera",
+      "note": "Ein Ort oder eine Region, die im Westen liegt.",
+      "type": "culture",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 14707,
+    "completion_tokens": 1115,
+    "total_tokens": 15822,
+    "cost": 0.0019167,
+    "is_byok": 0
+  },
+  "warnings": [
+    "Phrase überlappt eine andere Note im Absatz: S1 A6 'Arsenal'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A43 'Eiswüsten'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A80 'Soazera'",
+    "Über der Obergrenze (9) verworfen: S1 A82 'Percival Lowell'",
+    "Über der Obergrenze (9) verworfen: S1 A82 'Mars and its Canals'",
+    "Über der Obergrenze (9) verworfen: S1 A84 'Backsteinkuppel'",
+    "Über der Obergrenze (9) verworfen: S1 A87 'pferdeähnlichen'"
+  ]
+}

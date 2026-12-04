@@ -31,6 +31,8 @@ entries:
   type: person
   status: draft
   note: Ehefrau Gussews auf der Erde.
+  visual: barfüßig, in einem sauberen Kattunkleid; müdes und liebes Gesicht; blaue
+    Augen mit einem Anflug von Verrücktheit; welliges Haar; kleine…
 - source: Арчибальд Скайльс
   target: Archibald Skyles
   aliases:
@@ -38,12 +40,14 @@ entries:
   type: person
   status: draft
   note: Korrespondent einer amerikanischen Zeitung.
+  visual: gebräunt, unbekümmert, die Augen voll gieriger Neugier
 - source: Тускуб
   target: Tuskub
   aliases: []
   type: person
   status: confirmed
   note: Herrscher des Mars und Vater Aëlitas.
+  visual: kahler Marsianer
 - source: Иха
   target: Icha
   aliases:
@@ -51,12 +55,15 @@ entries:
   type: person
   status: draft
   note: Marsianische Dienerin und Vertraute Gussews; gelegentlich auch Ichoschka genannt.
+  visual: klein, dick, purpurrotes Gesicht
 - source: Гор
   target: Gor
   aliases: []
   type: person
   status: draft
   note: Ingenieur und führende Figur des marsianischen Widerstands.
+  visual: großer, gebeugter Marsianer, ebenfalls in Schwarz gekleidet, mit einem langen,
+    düsteren Gesicht und einem langen, schmalen, schwarzen…
 - source: Магр
   target: Magr
   aliases: []
@@ -268,3 +275,23 @@ entries:
   type: term
   status: draft
   note: Macht- und Wissenselite der legendären Erdgeschichte.
+- source: Chochlow
+  target: ''
+  aliases: []
+  type: person
+  status: draft
+  note: 'Buch-Analyse: Arbeiter, ruft Kusmin zum Tee, ist streng und glaubt an Los''
+    Flug'
+- source: Kusmin
+  target: ''
+  aliases: []
+  type: person
+  status: draft
+  note: 'Buch-Analyse: Arbeiter, der Mennige umrührt, spricht über die Schwierigkeit,
+    die Erde zu verlassen'
+- source: Katja
+  target: ''
+  aliases: []
+  type: person
+  status: draft
+  note: 'Buch-Analyse: Los'' verstorbene Frau, die in seinen Erinnerungen erscheint.'

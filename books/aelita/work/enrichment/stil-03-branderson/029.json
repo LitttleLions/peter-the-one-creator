@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "chapter": "029",
+  "style": "stil-03-branderson",
+  "text_sha256": "118c288d0ad4f026",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:33:35Z",
+  "footnotes": [
+    {
+      "id": "fn_029_01",
+      "scene": 1,
+      "paragraph": 2,
+      "phrase": "Gravitation",
+      "note": "Die Anziehungskraft zwischen Massen.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_029_02",
+      "scene": 1,
+      "paragraph": 6,
+      "phrase": "Asteroiden",
+      "note": "Kleinere Himmelskörper, die die Sonne umkreisen, oft auch als „kleine Planeten“ bezeichnet.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_029_03",
+      "scene": 1,
+      "paragraph": 18,
+      "phrase": "RSFSR",
+      "note": "Russische Sozialistische Föderative Sowjetrepublik, der größte Teil der Sowjetunion.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_029_04",
+      "scene": 1,
+      "paragraph": 26,
+      "phrase": "Cognac",
+      "note": "Ein französischer Weinbrand.",
+      "type": "culture",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4039,
+    "completion_tokens": 255,
+    "total_tokens": 4294,
+    "cost": 0.0005059,
+    "is_byok": 0
+  },
+  "warnings": []
+}

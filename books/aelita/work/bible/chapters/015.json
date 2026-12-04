@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "chapter": "015",
+  "style": "stil-03-branderson",
+  "text_sha256": "a96170b8e34280ca",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Ingenieur und Mitreisender auf dem Mars",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Ingenieur und Mitreisender auf dem Mars",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Aëlita",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Marsianerin, die die Gäste empfängt",
+      "appearance": "Junge Frau mit aschfarbenem Haar in einem schwarzen Kleid, das bis zum Hals, bis zu den Handgelenken geschlossen war. Ihr…",
+      "evidence": [
+        {
+          "paragraph": 36,
+          "quote": "Nicht weit von der Tür stand eine junge Frau mit aschfarbenem Haar in einem schwarzen Kleid, das bis zum Hals, bis zu den Handgelenken geschlossen war."
+        },
+        {
+          "paragraph": 37,
+          "quote": "Ihr weißlich-bläuliches, längliches Gesicht zitterte ein wenig. Die leicht aufgeworfene Nase, der etwas längliche Mund waren kindlich zart."
+        },
+        {
+          "paragraph": 41,
+          "quote": "Jetzt sah Los, dass Aëlita ihm bis zur Schulter reichte, zart und leicht, wie jene herb duftenden Blumen, die sie am Morgen geschickt hatte."
+        }
+      ]
+    }
+  ],
+  "places": [
+    {
+      "name": "Mars",
+      "movement": true
+    },
+    {
+      "name": "Erde",
+      "movement": false
+    },
+    {
+      "name": "Petrograd",
+      "movement": false
+    },
+    {
+      "name": "Newa",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "RSFSR",
+      "kind": "history",
+      "paragraph": 29
+    },
+    {
+      "term": "Magazitlen",
+      "kind": "culture",
+      "paragraph": 60
+    }
+  ],
+  "relations": [
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "Freund"
+    },
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "Freund"
+    },
+    {
+      "from": "Aëlita",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "empfängt"
+    },
+    {
+      "from": "Aëlita",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "empfängt"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5623,
+    "completion_tokens": 810,
+    "total_tokens": 6433,
+    "cost": 0.0008863,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0008863,
+      "upstream_inference_prompt_cost": 0.0005623,
+      "upstream_inference_completions_cost": 0.000324
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

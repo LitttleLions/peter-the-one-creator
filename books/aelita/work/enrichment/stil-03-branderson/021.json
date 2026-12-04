@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "chapter": "021",
+  "style": "stil-03-branderson",
+  "text_sha256": "bf9b3600d5aa1237",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:33:08Z",
+  "footnotes": [
+    {
+      "id": "fn_021_01",
+      "scene": 1,
+      "paragraph": 4,
+      "phrase": "Gewehr von ihnen",
+      "note": "Bezieht sich auf die Waffen der Marsianer.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_021_02",
+      "scene": 1,
+      "paragraph": 5,
+      "phrase": "Spiegelfußboden",
+      "note": "Ein Bodenbelag, der wie ein Spiegel wirkt und Reflexionen erzeugt.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_021_03",
+      "scene": 1,
+      "paragraph": 11,
+      "phrase": "siebten Himmel",
+      "note": "Redewendung für einen Zustand höchster Freude oder Glückseligkeit.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_021_04",
+      "scene": 1,
+      "paragraph": 26,
+      "phrase": "Säbelgriff",
+      "note": "Der Griff eines Säbels, einer einschneidigen, gebogenen Klingenwaffe.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_021_05",
+      "scene": 1,
+      "paragraph": 26,
+      "phrase": "Revolver",
+      "note": "Eine Handfeuerwaffe mit einem drehbaren Magazin für mehrere Patronen.",
+      "type": "history",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 8808,
+    "completion_tokens": 677,
+    "total_tokens": 9485,
+    "cost": 0.0011516,
+    "is_byok": 0
+  },
+  "warnings": [
+    "Note klingt spekulativ (nur belegbare Erklärungen): S1 A5 'Spiegelfußboden'",
+    "Phrase enthält den Namen einer Buchfigur, dazu gibt es keine Note: S1 A11 'Ichoschka'",
+    "Note klingt spekulativ (nur belegbare Erklärungen): S1 A12 'Spiegelfußboden'",
+    "Phrase steht nicht im Absatz: S1 A32 'Werst'"
+  ]
+}

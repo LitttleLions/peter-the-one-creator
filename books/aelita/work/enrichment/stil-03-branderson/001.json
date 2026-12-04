@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "chapter": "001",
+  "style": "stil-03-branderson",
+  "text_sha256": "6c6cda87f95aa7a2",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T09:39:09Z",
+  "footnotes": [
+    {
+      "id": "fn_001_01",
+      "scene": 1,
+      "paragraph": 2,
+      "phrase": "Kattunkleid",
+      "note": "Ein Kleid aus Kattun, einem feinen, glatten Baumwollstoff.",
+      "type": "culture",
+      "status": "rejected"
+    },
+    {
+      "id": "fn_001_02",
+      "scene": 1,
+      "paragraph": 6,
+      "phrase": "Ingenieur M. S. Los",
+      "note": "Mstislaw Sergejewitsch Los, eine fiktive Figur, die hier als Erfinder und Raumfahrer vorgestellt wird.",
+      "type": "history",
+      "status": "rejected"
+    },
+    {
+      "id": "fn_001_03",
+      "scene": 1,
+      "paragraph": 6,
+      "phrase": "Shdanowskaja-Ufer",
+      "note": "Ein Uferabschnitt in Petrograd (heute Sankt Petersburg), benannt nach dem Admiral und Staatsmann Alexei Schdanow.",
+      "type": "history",
+      "status": "rejected"
+    },
+    {
+      "id": "fn_001_04",
+      "scene": 1,
+      "paragraph": 12,
+      "phrase": "russischen Augen",
+      "note": "Der Autor spielt hier auf eine frühere Beobachtung an, die er in einem Artikel festhielt, um eine bestimmte Art von Ausdruck in den Augen von Russen zu beschreiben.",
+      "type": "culture",
+      "status": "rejected"
+    },
+    {
+      "id": "fn_001_05",
+      "scene": 1,
+      "paragraph": 17,
+      "phrase": "Gehirnerschütterung",
+      "note": "Eine leichte Form der Schädelverletzung, die oft durch stumpfe Gewalteinwirkung verursacht wird.",
+      "type": "history",
+      "status": "rejected"
+    },
+    {
+      "id": "fn_001_06",
+      "scene": 1,
+      "paragraph": 24,
+      "phrase": "Newa",
+      "note": "Ein Fluss, der durch Sankt Petersburg fließt und die Stadt in zwei Teile teilt.",
+      "type": "history",
+      "status": "approved"
+    },
+    {
+      "id": "fn_001_07",
+      "scene": 1,
+      "paragraph": 28,
+      "phrase": "Loss Werkstatt",
+      "note": "Der Ort, an dem Ingenieur Los sein Raumschiff konstruiert.",
+      "type": "history",
+      "status": "rejected"
+    },
+    {
+      "id": "fn_001_08",
+      "scene": 1,
+      "paragraph": 29,
+      "phrase": "Mennige",
+      "note": "Ein rötliches, bleihaltiges Pigment, das als Rostschutzfarbe verwendet wird.",
+      "type": "culture",
+      "status": "approved"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5304,
+    "completion_tokens": 576,
+    "total_tokens": 5880,
+    "cost": 0.0007608,
+    "is_byok": 0
+  },
+  "warnings": []
+}

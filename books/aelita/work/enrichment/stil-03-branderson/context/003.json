@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "chapter": "003",
+  "style": "stil-03-branderson",
+  "text_sha256": "8fe0088aa09634d0",
+  "source": "openrouter",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": "proposed",
+  "edited": false,
+  "generated_at": "2026-12-04T13:02:00Z",
+  "paragraphs": [
+    "Aëlita erschien in den frühen 1920er-Jahren, nach Weltkrieg, Revolution und Bürgerkrieg, als Petrograd erschöpft war und vieles in Trümmern lag. Tolstoi schrieb im Exil und kehrte dann nach Russland zurück. Der Mars galt vielen als möglicher Lebensraum, auch weil Astronomen dort Linien beobachteten, die manche für Kanäle hielten. Raumfahrt war noch Traum, doch die Hoffnung auf einen Neuanfang lag in der Luft.",
+    "Das Kapitel beginnt mit einem Motto des Dichters Novalis, einem Vertreter der deutschen Frühromantik. Er verstand Traum, Tod und Liebe als Teile eines gemeinsamen Geheimnisses, in dem das Irdische auf ein Höheres hinweist. Tolstoi stellt den Gedanken über eine Nacht, in der sich Sternenkunde und Trauer verbinden. Los blickt durch ein Teleskop mit Fadenkreuz im Okular, einem damals üblichen Messinstrument der Astronomen.",
+    "Los hält die Wohnung verschlossen und flieht vor seiner Trauer, als könne der Abstand zur Erde sie lösen. Zugleich fragt er, ob man sich selbst entkommen kann. Viele Menschen kennen den Wunsch, nach einem Verlust Ort, Beruf oder Land zu wechseln. Was verändert ein solcher Aufbruch tatsächlich, und was begleitet uns unverändert? Und lässt sich Erinnerung überhaupt wegschließen, wie man eine Tür abschließt?"
+  ],
+  "usage": {
+    "prompt_tokens": 4090,
+    "completion_tokens": 608,
+    "total_tokens": 4698,
+    "cost": 0.01426,
+    "is_byok": 0
+  },
+  "warnings": []
+}

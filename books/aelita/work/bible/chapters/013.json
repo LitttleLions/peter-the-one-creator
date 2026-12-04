@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "chapter": "013",
+  "style": "stil-03-branderson",
+  "text_sha256": "41008495fbec15e3",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Autor von Aufzeichnungen, nach erster Sichtung der Marsstädte",
+      "appearance": "weißes Haar",
+      "evidence": [
+        {
+          "paragraph": 9,
+          "quote": "Los stand auf, hielt sich am Tau fest, nahm den Helm ab – der Wind hob sein weißes Haar."
+        }
+      ]
+    },
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Begleiter von Los",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Tuskub",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Marsianer, der Los und Gussew begleitet",
+      "appearance": "kahler Marsianer",
+      "evidence": [
+        {
+          "paragraph": 21,
+          "quote": "sprach leise und schnell zu dem kahlen Marsianer, der sich ihm über die Bordwand entgegenbeugte."
+        }
+      ]
+    },
+    {
+      "name": "Gor",
+      "aliases": [],
+      "group": "Volk der Gor",
+      "role_at_intro": "Anführer der Marsianer in schwarzen Gewändern",
+      "appearance": "großer, gebeugter Marsianer, ebenfalls in Schwarz gekleidet, mit einem langen, düsteren Gesicht und einem langen, schmalen, schwarzen…",
+      "evidence": [
+        {
+          "paragraph": 17,
+          "quote": "Ein großer, gebeugter Marsianer erschien, ebenfalls in Schwarz gekleidet, mit einem langen, düsteren Gesicht und einem langen, schmalen, schwarzen Bart. Auf sei"
+        }
+      ]
+    }
+  ],
+  "places": [
+    {
+      "name": "Soazera",
+      "movement": true
+    },
+    {
+      "name": "Mars",
+      "movement": false
+    },
+    {
+      "name": "Petrograd",
+      "movement": false
+    },
+    {
+      "name": "Newa",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Magazitl",
+      "kind": "other",
+      "paragraph": 5
+    },
+    {
+      "term": "Sowjetrepubliken",
+      "kind": "history",
+      "paragraph": 19
+    }
+  ],
+  "relations": [
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "begleitet"
+    },
+    {
+      "from": "Tuskub",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "begleitet"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2939,
+    "completion_tokens": 810,
+    "total_tokens": 3749,
+    "cost": 0.0006179,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0006179,
+      "upstream_inference_prompt_cost": 0.0002939,
+      "upstream_inference_completions_cost": 0.000324
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

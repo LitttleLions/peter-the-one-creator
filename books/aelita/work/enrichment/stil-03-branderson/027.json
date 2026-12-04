@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "chapter": "027",
+  "style": "stil-03-branderson",
+  "text_sha256": "f77841875ed8c8ca",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:33:32Z",
+  "footnotes": [
+    {
+      "id": "fn_027_01",
+      "scene": 1,
+      "paragraph": 4,
+      "phrase": "Magazitl",
+      "note": "Ein Wesen, das auf dem Mars lebt und eine Art Spinnrad bedient.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_027_02",
+      "scene": 1,
+      "paragraph": 4,
+      "phrase": "Aolen",
+      "note": "Ein Wesen, das auf dem Mars lebt und eine gestreifte Schürze trägt.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_027_03",
+      "scene": 1,
+      "paragraph": 7,
+      "phrase": "Tuma",
+      "note": "Eine Stadt oder Region auf dem Mars.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_027_04",
+      "scene": 1,
+      "paragraph": 24,
+      "phrase": "Olla",
+      "note": "Ein Mond auf dem Mars, der als scharfe Sichel erscheint.",
+      "type": "culture",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 9051,
+    "completion_tokens": 631,
+    "total_tokens": 9682,
+    "cost": 0.0011575000000000001,
+    "is_byok": 0
+  },
+  "warnings": [
+    "Phrase überlappt eine andere Note im Absatz: S1 A4 'Magazitl'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A4 'Aolen'",
+    "Phrase leer oder länger als 4 Wörter/60 Zeichen: S1 A8 'cho tua mirra tua murra'",
+    "Phrase steht nicht im Absatz: S1 A15 'Tuma'"
+  ]
+}

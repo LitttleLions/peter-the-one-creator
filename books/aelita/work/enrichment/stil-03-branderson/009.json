@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "chapter": "009",
+  "style": "stil-03-branderson",
+  "text_sha256": "93737dd2ae42a230",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:31:38Z",
+  "footnotes": [
+    {
+      "id": "fn_009_01",
+      "scene": 1,
+      "paragraph": 4,
+      "phrase": "durchbrochener menschlicher Schädel",
+      "note": "Ein Schädel, bei dem die Knochenstruktur beschädigt oder durchbrochen ist.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_009_02",
+      "scene": 1,
+      "paragraph": 11,
+      "phrase": "Mosaikband",
+      "note": "Ein dekoratives Band aus kleinen, bunten Steinen oder Glasstücken, das zur Verzierung von Wänden oder Böden verwendet wird.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_009_03",
+      "scene": 1,
+      "paragraph": 11,
+      "phrase": "gelb-häutiger Wesen",
+      "note": "Bezieht sich auf die Bewohner des Mars, die im Roman als gelbhäutige Marsianer beschrieben werden.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_009_04",
+      "scene": 1,
+      "paragraph": 19,
+      "phrase": "etruskische Amphoren",
+      "note": "Antike griechische Tonkrüge mit bauchigem Körper und zwei Henkeln, bekannt für ihre Verzierungen.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_009_05",
+      "scene": 1,
+      "paragraph": 21,
+      "phrase": "Niger",
+      "note": "Ein großer Fluss in Westafrika, der durch mehrere Länder fließt und eine wichtige Wasserstraße darstellt.",
+      "type": "history",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4202,
+    "completion_tokens": 373,
+    "total_tokens": 4575,
+    "cost": 0.0005694,
+    "is_byok": 0
+  },
+  "warnings": []
+}

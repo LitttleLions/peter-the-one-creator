@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "chapter": "014",
+  "style": "stil-03-branderson",
+  "text_sha256": "478d79e8d18fda58",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:31:48Z",
+  "footnotes": [
+    {
+      "id": "fn_014_01",
+      "scene": 1,
+      "paragraph": 7,
+      "phrase": "azurblau",
+      "note": "Ein intensives Blau, das an den Himmel erinnert.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_014_02",
+      "scene": 1,
+      "paragraph": 8,
+      "phrase": "zyklopischen",
+      "note": "Bezieht sich auf die riesigen, massiven Bauwerke, die in der griechischen Mythologie von den Zyklopen errichtet wurden.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_014_03",
+      "scene": 1,
+      "paragraph": 10,
+      "phrase": "Magazitlen",
+      "note": "Eine auf dem Mars heimische, pflanzenähnliche Lebensform, die als sitzende Statue beschrieben wird.",
+      "type": "culture",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2131,
+    "completion_tokens": 215,
+    "total_tokens": 2346,
+    "cost": 0.0002991,
+    "is_byok": 0
+  },
+  "warnings": []
+}

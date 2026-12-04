@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "chapter": "028",
+  "style": "stil-03-branderson",
+  "text_sha256": "725a5565a696d5ef",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Passagier im Raumschiff, leidet unter Gedächtnisverlust",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Begleiter von Mstislaw Sergejewitsch Los im Raumschiff",
+      "appearance": "",
+      "evidence": []
+    }
+  ],
+  "places": [
+    {
+      "name": "Mars",
+      "movement": false
+    },
+    {
+      "name": "Tuma",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Rheostaten",
+      "kind": "other",
+      "paragraph": 37
+    }
+  ],
+  "relations": [
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "begleitet"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2819,
+    "completion_tokens": 309,
+    "total_tokens": 3128,
+    "cost": 0.0004055,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0004055,
+      "upstream_inference_prompt_cost": 0.0002819,
+      "upstream_inference_completions_cost": 0.0001236
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

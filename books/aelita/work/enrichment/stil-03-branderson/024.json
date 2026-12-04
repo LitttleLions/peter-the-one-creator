@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "chapter": "024",
+  "style": "stil-03-branderson",
+  "text_sha256": "5896afffbeb5712a",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:33:22Z",
+  "footnotes": [
+    {
+      "id": "fn_024_01",
+      "scene": 1,
+      "paragraph": 8,
+      "phrase": "Chawra",
+      "note": "Eine auf dem Mars angebaute Pflanze, die von den Marsianern als Genussmittel konsumiert wird.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_024_02",
+      "scene": 1,
+      "paragraph": 16,
+      "phrase": "Soazera",
+      "note": "Eine der Städte auf dem Mars, von der aus Tunnelsysteme zu anderen Siedlungen führen.",
+      "type": "history",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 8264,
+    "completion_tokens": 563,
+    "total_tokens": 8827,
+    "cost": 0.0010516,
+    "is_byok": 0
+  },
+  "warnings": [
+    "Phrase kommt mehrfach im Absatz vor (eindeutig wählen): S1 A5 'Magazitl'",
+    "Typ fehlt oder ungültig (erlaubt: foreign, archaic, history, culture, unit): S1 A13 'Tuskub'",
+    "Typ fehlt oder ungültig (erlaubt: foreign, archaic, history, culture, unit): S1 A16 'Soazera'",
+    "Typ fehlt oder ungültig (erlaubt: foreign, archaic, history, culture, unit): S1 A16 'Königin Magr'"
+  ]
+}

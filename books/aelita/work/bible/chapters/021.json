@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "chapter": "021",
+  "style": "stil-03-branderson",
+  "text_sha256": "595db48d991761b3",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [
+        "Los"
+      ],
+      "group": "",
+      "role_at_intro": "Erwartet Aëlita, ist in Gedanken versunken und leidet unter unerwiderter Liebe.",
+      "appearance": "Sein weißes Haar flatterte.",
+      "evidence": [
+        {
+          "paragraph": 29,
+          "quote": "Sein weißes Haar flatterte."
+        }
+      ]
+    },
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [
+        "Gussew",
+        "Alexei Iwanowitsch"
+      ],
+      "group": "",
+      "role_at_intro": "Drängt Los zur Eile, spricht von Revolution und einer Ernennung zum Marskommissar.",
+      "appearance": "In seinen sonst verschlafenen Augen tanzten lustige Funken, die Nase war in die Höhe gereckt, der Schnurrbart sträubte sich. Die Hände…",
+      "evidence": [
+        {
+          "paragraph": 3,
+          "quote": "In seinen sonst verschlafenen Augen tanzten lustige Funken, die Nase war in die Höhe gereckt, der Schnurrbart sträubte sich. Die Hände hatte er tief in den Lede"
+        }
+      ]
+    },
+    {
+      "name": "Aëlita",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Wird von Los erwartet, ist aber nicht anwesend. Sie ist die Ursache seiner Qual.",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Icha",
+      "aliases": [
+        "Ichoschka"
+      ],
+      "group": "",
+      "role_at_intro": "Dient Los, ist traurig und weint wegen Gussew.",
+      "appearance": "rotgeweinten Augen",
+      "evidence": [
+        {
+          "paragraph": 18,
+          "quote": "Icha, die rotgeweinten Augen abwendend, sagte:"
+        }
+      ]
+    }
+  ],
+  "places": [
+    {
+      "name": "Mars",
+      "movement": true
+    },
+    {
+      "name": "Petrograd",
+      "movement": false
+    },
+    {
+      "name": "Newa",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Marskommissar",
+      "kind": "history",
+      "paragraph": 6
+    },
+    {
+      "term": "Sohn des Himmels",
+      "kind": "culture",
+      "paragraph": 17
+    }
+  ],
+  "relations": [
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "freundschaftlich"
+    },
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Aëlita",
+      "type": "liebt"
+    },
+    {
+      "from": "Icha",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "liebt"
+    },
+    {
+      "from": "Icha",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "dient"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4092,
+    "completion_tokens": 863,
+    "total_tokens": 4955,
+    "cost": 0.0007544,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0007544,
+      "upstream_inference_prompt_cost": 0.0004092,
+      "upstream_inference_completions_cost": 0.0003452
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

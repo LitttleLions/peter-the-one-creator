@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "chapter": "004",
+  "style": "stil-03-branderson",
+  "text_sha256": "4705f9e139983e5d",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Mascha",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Wartet auf ihren Mann Gussew, der verreisen will.",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [
+        "Aljoscha"
+      ],
+      "group": "",
+      "role_at_intro": "Mann von Mascha, unruhig, will verreisen.",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "General Toptýgin",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Porträt eines Mannes mit gepuderter Perücke, der \"gnadenlos durchgriff\".",
+      "appearance": "Alter Mann, in gepuderter Perücke, mit einem verkniffenen Mund und einem Stern auf dem Rock.",
+      "evidence": [
+        {
+          "paragraph": 6,
+          "quote": "Über dem vergoldeten Bett mit Löwentatzen hing das Porträt eines alten Mannes, in gepuderter Perücke, mit einem verkniffenen Mund und einem Stern auf dem Rock."
+        }
+      ]
+    }
+  ],
+  "places": [
+    {
+      "name": "Petrograd",
+      "movement": false
+    },
+    {
+      "name": "China",
+      "movement": true
+    }
+  ],
+  "terms": [
+    {
+      "term": "Primuskocher",
+      "kind": "other",
+      "paragraph": 2
+    },
+    {
+      "term": "Revolution",
+      "kind": "history",
+      "paragraph": 3
+    },
+    {
+      "term": "Öfchen",
+      "kind": "other",
+      "paragraph": 6
+    },
+    {
+      "term": "Newa",
+      "kind": "other",
+      "paragraph": 14
+    }
+  ],
+  "relations": [
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Mascha",
+      "type": "Ehemann von"
+    },
+    {
+      "from": "Mascha",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "liebt"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3481,
+    "completion_tokens": 581,
+    "total_tokens": 4062,
+    "cost": 0.0005805,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0005805,
+      "upstream_inference_prompt_cost": 0.0003481,
+      "upstream_inference_completions_cost": 0.0002324
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

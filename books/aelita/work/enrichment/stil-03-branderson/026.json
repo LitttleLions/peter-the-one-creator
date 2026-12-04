@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "chapter": "026",
+  "style": "stil-03-branderson",
+  "text_sha256": "d6213da1d199dbb0",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:33:29Z",
+  "footnotes": [
+    {
+      "id": "fn_026_01",
+      "scene": 1,
+      "paragraph": 4,
+      "phrase": "Söhne des Himmels",
+      "note": "Marsianer, die auf der Erde leben.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_026_02",
+      "scene": 1,
+      "paragraph": 10,
+      "phrase": "Ulla",
+      "note": "Eine marsianische Gottheit oder ein Naturphänomen.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_026_03",
+      "scene": 1,
+      "paragraph": 31,
+      "phrase": "Panzern",
+      "note": "Schutzbekleidung aus Metallplatten.",
+      "type": "culture",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 7180,
+    "completion_tokens": 391,
+    "total_tokens": 7571,
+    "cost": 0.0008744,
+    "is_byok": 0
+  },
+  "warnings": [
+    "Phrase überlappt eine andere Note im Absatz: S1 A4 'Söhne des Himmels'",
+    "Phrase kommt mehrfach im Absatz vor (eindeutig wählen): S1 A27 'Chao'"
+  ]
+}

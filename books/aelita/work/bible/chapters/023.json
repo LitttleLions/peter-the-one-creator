@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "chapter": "023",
+  "style": "stil-03-branderson",
+  "text_sha256": "38dce5761ff8ece2",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Aëlita",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Fliegt mit Los und Ichoschka zu den Bergen Lisiasiras.",
+      "appearance": "Ihr schwarzer Umhang und die spitze Kappe glitten über einen See.",
+      "evidence": [
+        {
+          "paragraph": 17,
+          "quote": "Ihr schwarzer Umhang und die spitze Kappe glitten über einen See, verschwanden manchmal hinter Dampfwolken."
+        }
+      ]
+    },
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [
+        "Los"
+      ],
+      "group": "",
+      "role_at_intro": "Kehrt von der ersten Mars-Expedition zurück.",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Ichoschka",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Fliegt mit Aëlita und Los zu den Bergen Lisiasiras.",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Tuskub",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Spricht über einen Empfänger elektromagnetischer Wellen.",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Gor",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Erkennt Gussew und spricht ihn an.",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [
+        "Gussew"
+      ],
+      "group": "",
+      "role_at_intro": "Ist noch nicht von Tuskubs Anwesen zurückgekehrt.",
+      "appearance": "",
+      "evidence": []
+    }
+  ],
+  "places": [
+    {
+      "name": "Berge Lisiasiras",
+      "movement": true
+    },
+    {
+      "name": "Mars",
+      "movement": false
+    },
+    {
+      "name": "Asora",
+      "movement": false
+    },
+    {
+      "name": "See Soam",
+      "movement": false
+    },
+    {
+      "name": "Schlucht",
+      "movement": false
+    },
+    {
+      "name": "Grotte",
+      "movement": false
+    },
+    {
+      "name": "Tuma",
+      "movement": false
+    },
+    {
+      "name": "Soazera",
+      "movement": true
+    }
+  ],
+  "terms": [
+    {
+      "term": "Empfänger elektromagnetischer Wellen",
+      "kind": "other",
+      "paragraph": 3
+    },
+    {
+      "term": "Telefonogrammen",
+      "kind": "other",
+      "paragraph": 4
+    },
+    {
+      "term": "Magazitl",
+      "kind": "history",
+      "paragraph": 14
+    },
+    {
+      "term": "Ulla",
+      "kind": "culture",
+      "paragraph": 19
+    },
+    {
+      "term": "Heilige Schwelle",
+      "kind": "culture",
+      "paragraph": 19
+    },
+    {
+      "term": "Mauser",
+      "kind": "other",
+      "paragraph": 34
+    },
+    {
+      "term": "Handgranaten",
+      "kind": "other",
+      "paragraph": 68
+    },
+    {
+      "term": "Magazitl",
+      "kind": "history",
+      "paragraph": 97
+    }
+  ],
+  "relations": [
+    {
+      "from": "Aëlita",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "fliegt mit"
+    },
+    {
+      "from": "Ichoschka",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "fliegt mit"
+    },
+    {
+      "from": "Aëlita",
+      "to": "Ichoschka",
+      "type": "spricht mit"
+    },
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Tuskub",
+      "type": "hört"
+    },
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Aëlita",
+      "type": "spricht mit"
+    },
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "sucht"
+    },
+    {
+      "from": "Gor",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "spricht mit"
+    },
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Gor",
+      "type": "lehrt"
+    },
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Tuskub",
+      "type": "fordert Auslieferung"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 8427,
+    "completion_tokens": 1366,
+    "total_tokens": 9793,
+    "cost": 0.0013891,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0013891,
+      "upstream_inference_prompt_cost": 0.0008427,
+      "upstream_inference_completions_cost": 0.0005464
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

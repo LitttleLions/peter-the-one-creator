@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "chapter": "020",
+  "style": "stil-03-branderson",
+  "text_sha256": "26fd7006ae565cdc",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Tuskub",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Führer der Arbeiterbevölkerung von Soazera",
+      "appearance": "bleich, ruhig und finster",
+      "evidence": [
+        {
+          "paragraph": 17,
+          "quote": "Er war bleich, ruhig und finster."
+        }
+      ]
+    },
+    {
+      "name": "Gor",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Ingenieur und Führer der Arbeiterbevölkerung von Soazera",
+      "appearance": "breitgesichtig",
+      "evidence": [
+        {
+          "paragraph": 31,
+          "quote": "In der Mitte des Amphitheaters erhob sich Gor – jener breitgesichtige junge Marsianer, den Gussew im Spiegel gesehen hatte."
+        }
+      ]
+    },
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Ingenieur",
+      "appearance": "",
+      "evidence": []
+    }
+  ],
+  "places": [
+    {
+      "name": "Soazera",
+      "movement": true
+    },
+    {
+      "name": "Lisiasira",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Fernsprecher",
+      "kind": "other",
+      "paragraph": 2
+    },
+    {
+      "term": "Polarstationen",
+      "kind": "other",
+      "paragraph": 7
+    },
+    {
+      "term": "Magnetfeld",
+      "kind": "other",
+      "paragraph": 8
+    },
+    {
+      "term": "Zirkus Nummer elf",
+      "kind": "other",
+      "paragraph": 10
+    },
+    {
+      "term": "Regierungskähne",
+      "kind": "other",
+      "paragraph": 12
+    },
+    {
+      "term": "Chawra",
+      "kind": "culture",
+      "paragraph": 20
+    },
+    {
+      "term": "Talzetsl",
+      "kind": "other",
+      "paragraph": 38
+    }
+  ],
+  "relations": [
+    {
+      "from": "Tuskub",
+      "to": "Gor",
+      "type": "Gegner"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4794,
+    "completion_tokens": 657,
+    "total_tokens": 5451,
+    "cost": 0.0007422,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0007422,
+      "upstream_inference_prompt_cost": 0.0004794,
+      "upstream_inference_completions_cost": 0.0002628
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

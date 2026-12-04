@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "chapter": "030",
+  "style": "stil-03-branderson",
+  "text_sha256": "7d9ed91ca6d12773",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [
+        "Los"
+      ],
+      "group": "",
+      "role_at_intro": "Mann, der mit Gussew vom Mars zurückgekehrt ist; baut einen Motor marsianischen Typs",
+      "appearance": "weißes Haar",
+      "evidence": [
+        {
+          "paragraph": 3,
+          "quote": "und selbst wenn er grüßte und der Wind sein weißes Haar aufwirbelte, wunderte sich niemand mehr über den seltsamen Blick seiner Augen, die einst gesehen hatten,"
+        }
+      ]
+    },
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [
+        "Gussew"
+      ],
+      "group": "",
+      "role_at_intro": "Mann, der mit Los vom Mars zurückgekehrt ist; gründete die „Gesellschaft zur Entsendung eines Kampftrupps auf den Planeten Mars“",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Mascha",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "wurde von Gussew aus Petrograd kommen gelassen",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Aëlita",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Frau, die mit Los in einer Höhle war; dem Königin Magr geweiht",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Tuskub",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Stimme, die befiehlt, Aëlita und Los zu ergreifen",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Magr",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Königin, der Aëlita geweiht ist",
+      "appearance": "",
+      "evidence": []
+    }
+  ],
+  "places": [
+    {
+      "name": "Petrograd",
+      "movement": false
+    },
+    {
+      "name": "Schdanow-Uferstraße",
+      "movement": false
+    },
+    {
+      "name": "Newa",
+      "movement": false
+    },
+    {
+      "name": "Amerika",
+      "movement": false
+    },
+    {
+      "name": "Europa",
+      "movement": false
+    },
+    {
+      "name": "Sowjetrussland",
+      "movement": false
+    },
+    {
+      "name": "Mars",
+      "movement": false
+    },
+    {
+      "name": "Straße der Roten Morgenröten",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Sowjetrussland",
+      "kind": "history",
+      "paragraph": 6
+    },
+    {
+      "term": "marsianischen Typs",
+      "kind": "other",
+      "paragraph": 7
+    },
+    {
+      "term": "Chao",
+      "kind": "culture",
+      "paragraph": 16
+    },
+    {
+      "term": "Magr",
+      "kind": "culture",
+      "paragraph": 16
+    },
+    {
+      "term": "Funkstation",
+      "kind": "other",
+      "paragraph": 24
+    }
+  ],
+  "relations": [
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "Reisepartner"
+    },
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Mascha",
+      "type": "lässt kommen"
+    },
+    {
+      "from": "Aëlita",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "Ehefrau"
+    },
+    {
+      "from": "Aëlita",
+      "to": "Magr",
+      "type": "geweiht"
+    },
+    {
+      "from": "Tuskub",
+      "to": "Aëlita",
+      "type": "befiehlt zu ergreifen"
+    },
+    {
+      "from": "Tuskub",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "befiehlt zu ergreifen"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3626,
+    "completion_tokens": 1175,
+    "total_tokens": 4801,
+    "cost": 0.0008326,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0008326,
+      "upstream_inference_prompt_cost": 0.0003626,
+      "upstream_inference_completions_cost": 0.00047
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

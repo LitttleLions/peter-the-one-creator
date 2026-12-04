@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "chapter": "024",
+  "style": "stil-03-branderson",
+  "text_sha256": "5896afffbeb5712a",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Befiehlt, Feuer anzuzünden; wird als Himmelssohn bezeichnet",
+      "appearance": "riesigen Schatten werfend, blutigen Lappen um den Kopf gewickelt, kräftig kauendes, hochbackiges Gesicht, Schnurrbart steht ab, Nüstern…",
+      "evidence": [
+        {
+          "paragraph": 5,
+          "quote": "Er schien ein wahrer Himmelssohn zu sein, ein Götze, der vom steinernen Sockel gestiegen war."
+        },
+        {
+          "paragraph": 11,
+          "quote": "Gor hob die geröteten Augen zu ihm, betrachtete den blutigen Lappen, der um Gussews Kopf gewickelt war, sein kräftig kauendes, hochbackiges Gesicht – der Schnur"
+        }
+      ]
+    },
+    {
+      "name": "Gor",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Sitzt auf Patronendosen und schreibt; kaut Chawra",
+      "appearance": "gerötete Augen, faltige, spitznasige, schlaffe Gesichter, traurige Augen, dürre Hände",
+      "evidence": [
+        {
+          "paragraph": 6,
+          "quote": "Magere Körper, bedeckt mit staubiger, für alle gleicher Kleidung, faltige, spitznasige, schlaffe Gesichter, traurige Augen, jahrhundertelang an das Flimmern der"
+        },
+        {
+          "paragraph": 11,
+          "quote": "Gor hob die geröteten Augen zu ihm, betrachtete den blutigen Lappen, der um Gussews Kopf gewickelt war, sein kräftig kauendes, hochbackiges Gesicht – der Schnur"
+        }
+      ]
+    },
+    {
+      "name": "Tuskub",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Regierungschef, der sich mit Resten der Truppen und Bevölkerung in die Labyrinthe der Königin Magr zurückgezogen hat",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Magr",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Königin, deren Labyrinthe Tuskub als Versteck nutzt",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Tritt in den Saal, die Stadt ist umzingelt",
+      "appearance": "Gesicht kaum wiederzuerkennen: die ungeheuren Augen waren eingesunken und dunkel, ein seltsames Leuchten ging von seinen Augen aus. Sein…",
+      "evidence": [
+        {
+          "paragraph": 28,
+          "quote": "Der Himmelssohn – Los – trat ein. Sein Gesicht war kaum wiederzuerkennen: die ungeheuren Augen waren eingesunken und dunkel, ein seltsames Leuchten ging von sei"
+        }
+      ]
+    }
+  ],
+  "places": [
+    {
+      "name": "Mars",
+      "movement": false
+    },
+    {
+      "name": "Soazera",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Magazitl",
+      "kind": "other",
+      "paragraph": 5
+    },
+    {
+      "term": "Chawra",
+      "kind": "culture",
+      "paragraph": 8
+    },
+    {
+      "term": "Tuma",
+      "kind": "other",
+      "paragraph": 22
+    },
+    {
+      "term": "Ichi",
+      "kind": "other",
+      "paragraph": 18
+    }
+  ],
+  "relations": [
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Gor",
+      "type": "befreundet"
+    },
+    {
+      "from": "Tuskub",
+      "to": "Magr",
+      "type": "nutzt Labyrinth von"
+    },
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "ist derselbe wie"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3755,
+    "completion_tokens": 1310,
+    "total_tokens": 5065,
+    "cost": 0.0008995,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0008995,
+      "upstream_inference_prompt_cost": 0.0003755,
+      "upstream_inference_completions_cost": 0.000524
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

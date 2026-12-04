@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "chapter": "018",
+  "style": "stil-03-branderson",
+  "text_sha256": "e9550d74ec5a9b89",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:32:07Z",
+  "footnotes": [
+    {
+      "id": "fn_018_01",
+      "scene": 1,
+      "paragraph": 2,
+      "phrase": "Mosaik",
+      "note": "Kleine, oft bunte Glas- oder Keramiksteinchen, die zu Bildern oder Mustern zusammengefügt werden.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_018_02",
+      "scene": 1,
+      "paragraph": 5,
+      "phrase": "Frühlingswind",
+      "note": "Symbol für Erneuerung, Wachstum und die damit verbundene Aufbruchsstimmung.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_018_03",
+      "scene": 1,
+      "paragraph": 9,
+      "phrase": "Zifferntafel",
+      "note": "Ein Gerät zur Übertragung von Bildern über Distanz, ähnlich einem frühen Faxgerät.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_018_04",
+      "scene": 1,
+      "paragraph": 45,
+      "phrase": "Indri",
+      "note": "Ein heute ausgestorbener Halbaffe von Madagaskar, der in alten Glaubensvorstellungen eine schützende Rolle spielen konnte.",
+      "type": "culture",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 7881,
+    "completion_tokens": 593,
+    "total_tokens": 8474,
+    "cost": 0.0010253,
+    "is_byok": 0
+  },
+  "warnings": [
+    "Phrase kommt mehrfach im Absatz vor (eindeutig wählen): S1 A5 'Unruhe des Blutes'",
+    "Phrase leer oder länger als 4 Wörter/60 Zeichen: S1 A5 'Gebären, Wesen für den Tod aufziehen'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A45 'Indri'"
+  ]
+}

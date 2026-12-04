@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "chapter": "012",
+  "style": "stil-03-branderson",
+  "text_sha256": "1f2eb34f4e5ce392",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Fliegt mit einem Marsianer über den Mars",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Soldat, der von seinen Heldentaten erzählt",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Marsianer",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Begleiter von Los auf dem Schiff",
+      "appearance": "kahle",
+      "evidence": [
+        {
+          "paragraph": 2,
+          "quote": "Los und der kahle Marsianer blieben an Deck."
+        }
+      ]
+    }
+  ],
+  "places": [
+    {
+      "name": "Mars",
+      "movement": true
+    },
+    {
+      "name": "Asora",
+      "movement": false
+    },
+    {
+      "name": "Ro",
+      "movement": false
+    },
+    {
+      "name": "Soazera",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Schocho",
+      "kind": "other",
+      "paragraph": 5
+    }
+  ],
+  "relations": [
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "wird angefleht von"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3954,
+    "completion_tokens": 469,
+    "total_tokens": 4423,
+    "cost": 0.000583,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.000583,
+      "upstream_inference_prompt_cost": 0.0003954,
+      "upstream_inference_completions_cost": 0.0001876
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

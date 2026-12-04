@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "chapter": "010",
+  "style": "stil-03-branderson",
+  "text_sha256": "ecf26aaddd11d597",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:31:40Z",
+  "footnotes": [
+    {
+      "id": "fn_010_01",
+      "scene": 1,
+      "paragraph": 4,
+      "phrase": "roter Stern",
+      "note": "Auf dem Mars ist die Erde als heller, rötlicher Stern am Nachthimmel sichtbar.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_010_02",
+      "scene": 1,
+      "paragraph": 14,
+      "phrase": "zweite Trabant",
+      "note": "Der Mars hat zwei Monde: Phobos und Deimos. Sie sind kleiner als der Erdmond.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_010_03",
+      "scene": 1,
+      "paragraph": 25,
+      "phrase": "dritten Libellenauge",
+      "note": "Bezieht sich auf eine mögliche Form des dritten Auges bei Insekten, hier als Merkmal einer Maske.",
+      "type": "culture",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2928,
+    "completion_tokens": 218,
+    "total_tokens": 3146,
+    "cost": 0.00038,
+    "is_byok": 0
+  },
+  "warnings": []
+}

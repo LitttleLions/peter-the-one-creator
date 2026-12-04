@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "chapter": "023",
+  "style": "stil-03-branderson",
+  "text_sha256": "cc06a862ed7acabe",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:33:19Z",
+  "footnotes": [
+    {
+      "id": "fn_023_01",
+      "scene": 1,
+      "paragraph": 4,
+      "phrase": "Telefonogrammen",
+      "note": "Ein Telegramm, das per Telefon übermittelt wird.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_023_02",
+      "scene": 1,
+      "paragraph": 4,
+      "phrase": "magnetischen Feldern",
+      "note": "Im Kontext des Mars könnten dies natürliche oder künstlich erzeugte Felder sein, die zur Übertragung von Informationen dienen.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_023_03",
+      "scene": 1,
+      "paragraph": 11,
+      "phrase": "häutigen Flügeln",
+      "note": "Flügel, die aus einer dünnen, lederartigen Membran bestehen.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_023_04",
+      "scene": 1,
+      "paragraph": 14,
+      "phrase": "Magazitl",
+      "note": "Eine Figur oder ein Wesen aus der marsianischen Mythologie oder Geschichte, das mit einem Stab und Wolle assoziiert wird.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_023_05",
+      "scene": 1,
+      "paragraph": 15,
+      "phrase": "Russisch",
+      "note": "Slawische Sprache, Amtssprache Russlands.",
+      "type": "foreign",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_023_06",
+      "scene": 1,
+      "paragraph": 19,
+      "phrase": "Ulla",
+      "note": "Ein Musikinstrument, das auf dem Mars verwendet wird, ähnlich einer Laute oder Harfe.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_023_07",
+      "scene": 1,
+      "paragraph": 23,
+      "phrase": "Chaschi",
+      "note": "Bezieht sich auf die 'Chaschi', die in diesem Kapitel als Herden beschrieben werden, die auf dem Mars weideten.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_023_08",
+      "scene": 1,
+      "paragraph": 27,
+      "phrase": "Tscha",
+      "note": "Eine marsianische Kreatur, deren Augen als phosphoreszierend beschrieben werden.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_023_09",
+      "scene": 1,
+      "paragraph": 27,
+      "phrase": "Talzetl",
+      "note": "Eine negative oder zerstörerische Kraft oder Entität auf dem Mars.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_023_10",
+      "scene": 1,
+      "paragraph": 31,
+      "phrase": "Tuskubs",
+      "note": "Eine Figur, die hier als Besitzer eines Anwesens oder einer wichtigen Position auf dem Mars dargestellt wird.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_023_11",
+      "scene": 1,
+      "paragraph": 42,
+      "phrase": "Digitaltafel",
+      "note": "Ein elektronisches Gerät zur Anzeige von Informationen, das hier mit einem Spiegel verbunden ist.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_023_12",
+      "scene": 1,
+      "paragraph": 68,
+      "phrase": "Soazera",
+      "note": "Eine Stadt oder ein Ort auf dem Mars, der in diesem Kapitel eine zentrale Rolle spielt.",
+      "type": "history",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 18330,
+    "completion_tokens": 3656,
+    "total_tokens": 21986,
+    "cost": 0.0032954,
+    "is_byok": 0
+  },
+  "warnings": [
+    "Begriff doppelt: S1 A4 'Tuskubs'",
+    "Phrase steht nicht im Absatz: S1 A11 'Ichi'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A14 'Magazitl'",
+    "Phrase steht nicht im Absatz: S1 A14 'Ulla'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A19 'Ulla'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A23 'Chaschi'",
+    "Phrase kommt mehrfach im Absatz vor (eindeutig wählen): S1 A23 'Tuma'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A27 'Tscha'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A27 'Talzetl'",
+    "Phrase enthält den Namen einer Buchfigur, dazu gibt es keine Note: S1 A30 'Gussew'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A31 'Tuskubs'",
+    "Phrase enthält den Namen einer Buchfigur, dazu gibt es keine Note: S1 A34 'Himmelssohn'",
+    "Phrase enthält den Namen einer Buchfigur, dazu gibt es keine Note: S1 A50 'Gussew'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A68 'Soazera'",
+    "Phrase kommt mehrfach im Absatz vor (eindeutig wählen): S1 A77 'Magazitl'",
+    "Phrase enthält den Namen einer Buchfigur, dazu gibt es keine Note: S1 A83 'Gor'",
+    "Phrase enthält den Namen einer Buchfigur, dazu gibt es keine Note: S1 A89 'Tuskub'",
+    "Phrase enthält den Namen einer Buchfigur, dazu gibt es keine Note: S1 A93 'Gussew'",
+    "Phrase kommt mehrfach im Absatz vor (eindeutig wählen): S1 A95 'Arsenal'",
+    "Begriff doppelt: S1 A97 'Soazera'",
+    "Begriff doppelt: S1 A97 'Magazitl'",
+    "Phrase enthält den Namen einer Buchfigur, dazu gibt es keine Note: S1 A98 'Tuskub'",
+    "Begriff doppelt: S1 A100 'Tuskubs'",
+    "Phrase enthält den Namen einer Buchfigur, dazu gibt es keine Note: S1 A100 'Gussew'",
+    "Über der Obergrenze (12) verworfen: S1 A71 'Revolution'",
+    "Über der Obergrenze (12) verworfen: S1 A91 'Chawra'"
+  ]
+}

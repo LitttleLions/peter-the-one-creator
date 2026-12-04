@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "chapter": "017",
+  "style": "stil-03-branderson",
+  "text_sha256": "5b097b790ec42fb0",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:32:04Z",
+  "footnotes": [
+    {
+      "id": "fn_017_01",
+      "scene": 1,
+      "paragraph": 6,
+      "phrase": "Chaschi",
+      "note": "Eine Art marsianisches Haustier, ähnlich einem Rind.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_017_02",
+      "scene": 1,
+      "paragraph": 10,
+      "phrase": "blaue Weiber",
+      "note": "Bezieht sich auf die Hautfarbe der Marsianerinnen, die als blau beschrieben wird.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_017_03",
+      "scene": 1,
+      "paragraph": 18,
+      "phrase": "Roten Stern",
+      "note": "Bezieht sich auf den Planeten Mars, der wegen seiner Farbe oft als Roter Stern bezeichnet wird.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_017_04",
+      "scene": 1,
+      "paragraph": 41,
+      "phrase": "Ulla",
+      "note": "Ein mystischer Klang oder Gesang.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_017_05",
+      "scene": 1,
+      "paragraph": 51,
+      "phrase": "Talzetl",
+      "note": "Ein Wort in der marsianischen Sprache, dessen Bedeutung im Kontext unklar bleibt, aber eine Art Befehl oder Urteil sein könnte.",
+      "type": "foreign",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 10290,
+    "completion_tokens": 737,
+    "total_tokens": 11027,
+    "cost": 0.0013238,
+    "is_byok": 0
+  },
+  "warnings": [
+    "Phrase kommt mehrfach im Absatz vor (eindeutig wählen): S1 A4 'Qualm'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A6 'Chaschi'",
+    "Phrase kommt mehrfach im Absatz vor (eindeutig wählen): S1 A12 'Himmelssöhne'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A18 'Roten Stern'",
+    "Phrase kommt mehrfach im Absatz vor (eindeutig wählen): S1 A41 'Chawra'"
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "chapter": "019",
+  "style": "stil-03-branderson",
+  "text_sha256": "ddf66f7bd7435aee",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:33:01Z",
+  "footnotes": [
+    {
+      "id": "fn_019_01",
+      "scene": 1,
+      "paragraph": 4,
+      "phrase": "Semse",
+      "note": "Ein Stamm, der als Gründer der Stadt der Hundert Goldenen Tore gilt und als Nachfahre der Bewohner des versunkenen Kontinents Gwandana beschrieben wird.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_019_02",
+      "scene": 1,
+      "paragraph": 4,
+      "phrase": "Gwandana",
+      "note": "Ein in den Wellen des Pazifischen Ozeans versunkener Riesenkontinent, der laut der Erzählung von den Vorfahren der Semse bewohnt wurde.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_019_03",
+      "scene": 1,
+      "paragraph": 6,
+      "phrase": "Goch",
+      "note": "Eine giftige Fliege, vor der der Stamm der Semse auf der Flucht war.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_019_04",
+      "scene": 1,
+      "paragraph": 7,
+      "phrase": "Klitli",
+      "note": "Die Schutzpatronin des Stammes der Semse, ein Vogel, dessen Federn zum Schutz aufgestellt wurden.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_019_05",
+      "scene": 1,
+      "paragraph": 8,
+      "phrase": "rotbäutige Stämme",
+      "note": "Stämme, die westlich der Hochebene der Semse lebten und von diesen unterworfen wurden.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_019_06",
+      "scene": 1,
+      "paragraph": 10,
+      "phrase": "Uru",
+      "note": "Ein großer Führer der Roten, der in der Stadt der Hundert Goldenen Tore geboren wurde und später die Stadt eroberte.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_019_07",
+      "scene": 1,
+      "paragraph": 13,
+      "phrase": "Chamagan",
+      "note": "Der Name des Landes der Semse zu Zeiten der Herrschaft der Dynastie Uru.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_019_08",
+      "scene": 1,
+      "paragraph": 14,
+      "phrase": "Söhne Aams",
+      "note": "Ein Stamm, der durch Klugheit und List die Wissenschaft und den Handel der Stadt der Hundert Goldenen Tore übernahm.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_019_09",
+      "scene": 1,
+      "paragraph": 15,
+      "phrase": "Schlafenden Negerkopfes",
+      "note": "Ein unterirdischer Tempel, der von den Söhnen Aams erbaut wurde und als Ort der Heilung und Weissagung diente.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_019_10",
+      "scene": 1,
+      "paragraph": 19,
+      "phrase": "Ptitligua",
+      "note": "Eine zweite große Stadt, die von den Atlantern im Land der Roten gegründet wurde.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_019_11",
+      "scene": 1,
+      "paragraph": 20,
+      "phrase": "Schlafenden Kopfes",
+      "note": "Der Kult, der von den Söhnen Aams verbreitet wurde und dessen innerer Gehalt geheim gehalten wurde.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_019_12",
+      "scene": 1,
+      "paragraph": 28,
+      "phrase": "Schlafenden",
+      "note": "Bezieht sich auf den 'Schlafenden Negerkopf', ein Kultobjekt der Söhne Aams, das in Tempeln verehrt wurde.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_019_13",
+      "scene": 1,
+      "paragraph": 32,
+      "phrase": "Utschkury",
+      "note": "Ein Stamm aus Asien mit gelben Gesichtern und schrägen Augen, der eine Frau namens Su Chutam Lu als Führerin hatte.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_019_14",
+      "scene": 1,
+      "paragraph": 32,
+      "phrase": "Su Chutam Lu",
+      "note": "Eine Frau, die die Utschkury führte und die Fähigkeit besaß, in Raserei zu verfallen. Ihr Name bedeutet 'die mit dem Mond spricht'.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_019_15",
+      "scene": 1,
+      "paragraph": 33,
+      "phrase": "Kumys",
+      "note": "Ein fermentiertes Getränk aus Stutenmilch, das in zentralasiatischen Steppen getrunken wird.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_019_16",
+      "scene": 1,
+      "paragraph": 38,
+      "phrase": "Tule",
+      "note": "Die heilige Stadt der Atlanter, die von den Nomaden angegriffen wurde.",
+      "type": "history",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 22359,
+    "completion_tokens": 9195,
+    "total_tokens": 31554,
+    "cost": 0.00499338,
+    "is_byok": 0
+  },
+  "warnings": [
+    "Antwort ist kein JSON mit 'footnotes' (LLM-Antwort ist kein gültiges JSON (Expecting property name enclosed in double quotes: line 96 column 7 (char 2560)): '`)"
+  ]
+}

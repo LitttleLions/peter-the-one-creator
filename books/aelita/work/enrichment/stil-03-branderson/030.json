@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "chapter": "030",
+  "style": "stil-03-branderson",
+  "text_sha256": "7d9ed91ca6d12773",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:33:38Z",
+  "footnotes": [
+    {
+      "id": "fn_030_01",
+      "scene": 1,
+      "paragraph": 6,
+      "phrase": "Depesche",
+      "note": "Eine offizielle, oft dringende Nachricht, die per Telegraf übermittelt wurde.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_030_02",
+      "scene": 1,
+      "paragraph": 16,
+      "phrase": "Chao",
+      "note": "Eine mythische Epoche oder ein Zustand in der marsianischen Kultur, der mit einer goldenen Zeit assoziiert wird.",
+      "type": "culture",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 8217,
+    "completion_tokens": 660,
+    "total_tokens": 8877,
+    "cost": 0.0010857,
+    "is_byok": 0
+  },
+  "warnings": [
+    "Phrase kommt mehrfach im Absatz vor (eindeutig wählen): S1 A4 'Dichter'",
+    "Phrase leer oder länger als 4 Wörter/60 Zeichen: S1 A6 'Gesellschaft zur Entsendung eines Kampftrupps auf den Planeten Mars zwecks Rettung der Reste seiner werktätigen Bevölkerung'",
+    "Phrase kommt mehrfach im Absatz vor (eindeutig wählen): S1 A11 'Tuma'",
+    "Phrase kommt mehrfach im Absatz vor (eindeutig wählen): S1 A24 'Funkstation'"
+  ]
+}

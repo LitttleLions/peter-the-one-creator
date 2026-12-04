@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "chapter": "006",
+  "style": "stil-03-branderson",
+  "text_sha256": "b7473185172648ae",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Pilot des Apparats",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Passagier im Apparat",
+      "appearance": "",
+      "evidence": []
+    }
+  ],
+  "places": [
+    {
+      "name": "Erde",
+      "movement": true
+    },
+    {
+      "name": "Mars",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Rheostaten",
+      "kind": "other",
+      "paragraph": 5
+    },
+    {
+      "term": "Meter pro Sekunde",
+      "kind": "unit",
+      "paragraph": 7
+    },
+    {
+      "term": "Kilometern",
+      "kind": "unit",
+      "paragraph": 8
+    },
+    {
+      "term": "Gyroskope",
+      "kind": "other",
+      "paragraph": 19
+    },
+    {
+      "term": "Sauerstoff",
+      "kind": "other",
+      "paragraph": 19
+    },
+    {
+      "term": "Ammoniaksalze",
+      "kind": "other",
+      "paragraph": 19
+    },
+    {
+      "term": "Werst",
+      "kind": "unit",
+      "paragraph": 21
+    },
+    {
+      "term": "Okular",
+      "kind": "other",
+      "paragraph": 26
+    },
+    {
+      "term": "Zodiakalflügel",
+      "kind": "other",
+      "paragraph": 26
+    }
+  ],
+  "relations": [
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "arbeitet mit"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3447,
+    "completion_tokens": 566,
+    "total_tokens": 4013,
+    "cost": 0.0005711,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0005711,
+      "upstream_inference_prompt_cost": 0.0003447,
+      "upstream_inference_completions_cost": 0.0002264
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "chapter": "003",
+  "style": "stil-03-branderson",
+  "text_sha256": "8fe0088aa09634d0",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Bereitet den Abflug von der Erde vor, zeigt Gussew den Bewegungsmechanismus und Instrumente.",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Wird von Los in den Bewegungsmechanismus und die wichtigsten Instrumente eingewiesen, erweist sich als gewandt und findig.",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Katja",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Los' verstorbene Frau, die in seinen Erinnerungen erscheint.",
+      "appearance": "",
+      "evidence": []
+    }
+  ],
+  "places": [
+    {
+      "name": "Erde",
+      "movement": true
+    },
+    {
+      "name": "Schuppen",
+      "movement": false
+    },
+    {
+      "name": "Mars",
+      "movement": true
+    },
+    {
+      "name": "Petrograd",
+      "movement": false
+    },
+    {
+      "name": "Swenigorod",
+      "movement": false
+    },
+    {
+      "name": "Wohnung",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Fuhrwerk",
+      "kind": "other",
+      "paragraph": 17
+    }
+  ],
+  "relations": [
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "weist ein"
+    },
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Katja",
+      "type": "war verheiratet mit"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2973,
+    "completion_tokens": 512,
+    "total_tokens": 3485,
+    "cost": 0.0005021,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0005021,
+      "upstream_inference_prompt_cost": 0.0002973,
+      "upstream_inference_completions_cost": 0.0002048
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

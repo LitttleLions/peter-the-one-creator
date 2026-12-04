@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "chapter": "003",
+  "style": "stil-03-branderson",
+  "text_sha256": "8fe0088aa09634d0",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T09:39:09Z",
+  "footnotes": [
+    {
+      "id": "fn_003_01",
+      "scene": 1,
+      "paragraph": 8,
+      "phrase": "Skoi okro, skoi okro",
+      "note": "Russisch für „Mach das Fenster auf“.",
+      "type": "foreign",
+      "status": "approved"
+    },
+    {
+      "id": "fn_003_02",
+      "scene": 1,
+      "paragraph": 10,
+      "phrase": "Mars",
+      "note": "Der Planet Mars, hier als Ziel der Reise.",
+      "type": "history",
+      "status": "rejected"
+    },
+    {
+      "id": "fn_003_03",
+      "scene": 1,
+      "paragraph": 11,
+      "phrase": "Swenigorod",
+      "note": "Eine Stadt westlich von Moskau, bekannt für ihre Klöster und Landschaften.",
+      "type": "history",
+      "status": "approved"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4889,
+    "completion_tokens": 385,
+    "total_tokens": 5274,
+    "cost": 0.0006429,
+    "is_byok": 0
+  },
+  "warnings": [
+    "Phrase kommt mehrfach im Absatz vor (eindeutig wählen): S1 A7 'Katja'",
+    "Über der Obergrenze (3) verworfen: S1 A16 'Petrograd'"
+  ]
+}

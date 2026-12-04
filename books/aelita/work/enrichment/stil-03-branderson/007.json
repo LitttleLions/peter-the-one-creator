@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "chapter": "007",
+  "style": "stil-03-branderson",
+  "text_sha256": "5ed8117f12489e1b",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:31:32Z",
+  "footnotes": [
+    {
+      "id": "fn_007_01",
+      "scene": 1,
+      "paragraph": 4,
+      "phrase": "Kanäle des Mars",
+      "note": "Die sogenannten „Kanäle“ des Mars wurden 1877 von Giovanni Schiaparelli beobachtet und als natürliche geologische Formationen fehlinterpretiert.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_007_02",
+      "scene": 1,
+      "paragraph": 5,
+      "phrase": "Okular",
+      "note": "Das Okular ist die Linse eines optischen Instruments, durch die man blickt.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_007_03",
+      "scene": 1,
+      "paragraph": 5,
+      "phrase": "Rheostaten",
+      "note": "Ein Rheostat ist ein elektrischer Widerstand, der zur Regelung von Stromstärken dient.",
+      "type": "culture",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1875,
+    "completion_tokens": 223,
+    "total_tokens": 2098,
+    "cost": 0.0002767,
+    "is_byok": 0
+  },
+  "warnings": []
+}

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "chapter": "004",
+  "style": "stil-03-branderson",
+  "text_sha256": "4705f9e139983e5d",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:31:26Z",
+  "footnotes": [
+    {
+      "id": "fn_004_01",
+      "scene": 1,
+      "paragraph": 6,
+      "phrase": "General Toptýgin",
+      "note": "Spitzname für einen Bären, der in russischen Fabeln und Märchen vorkommt.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_004_02",
+      "scene": 1,
+      "paragraph": 13,
+      "phrase": "goldenen Keil",
+      "note": "Ein chinesisches Sprichwort besagt, dass man mit einem goldenen Keil die Erde aufbrechen und so Reichtum finden kann. Gussew bezieht sich hier metaphorisch auf die Suche nach unbekannten Schätzen.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_004_03",
+      "scene": 1,
+      "paragraph": 14,
+      "phrase": "Newa",
+      "note": "Ein Fluss, der durch Sankt Petersburg fließt und eine wichtige Verkehrsader war.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_004_04",
+      "scene": 1,
+      "paragraph": 21,
+      "phrase": "Kugel noch Bajonett",
+      "note": "Bezieht sich auf die Gefahren des Krieges, bei denen Kugeln und Bajonette die häufigsten Waffen waren.",
+      "type": "history",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 6501,
+    "completion_tokens": 606,
+    "total_tokens": 7107,
+    "cost": 0.0008925000000000001,
+    "is_byok": 0
+  },
+  "warnings": [
+    "Phrase überlappt eine andere Note im Absatz: S1 A13 'goldenen Keil'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A14 'Newa'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A21 'Kugel noch Bajonett'"
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "chapter": "029",
+  "style": "stil-03-branderson",
+  "text_sha256": "95e0cbf47d88740a",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Fliegt in einem Apparat durch den Weltraum, kehrt zur Erde zurück.",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Fliegt in einem Apparat durch den Weltraum, kehrt zur Erde zurück.",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Archibald Skyles",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Besucht Los im Krankenhaus nach dessen Rückkehr zur Erde.",
+      "appearance": "gebräunt, unbekümmert, die Augen voll gieriger Neugier",
+      "evidence": [
+        {
+          "paragraph": 27,
+          "quote": "sein Gesicht war gebräunt, unbekümmert, die Augen voll gieriger Neugier"
+        }
+      ]
+    },
+    {
+      "name": "Aëlita",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Erwähnt als Träumerin, deren Lied Los erinnert.",
+      "appearance": "",
+      "evidence": []
+    }
+  ],
+  "places": [
+    {
+      "name": "Erde",
+      "movement": true
+    },
+    {
+      "name": "Saturn",
+      "movement": false
+    },
+    {
+      "name": "Venus",
+      "movement": false
+    },
+    {
+      "name": "Petrograd",
+      "movement": false
+    },
+    {
+      "name": "Michigansee",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Apparat",
+      "kind": "other",
+      "paragraph": 2
+    },
+    {
+      "term": "Ei",
+      "kind": "other",
+      "paragraph": 2
+    },
+    {
+      "term": "Gravitation",
+      "kind": "other",
+      "paragraph": 2
+    },
+    {
+      "term": "Meteore",
+      "kind": "other",
+      "paragraph": 2
+    },
+    {
+      "term": "Hyperbel",
+      "kind": "other",
+      "paragraph": 2
+    },
+    {
+      "term": "Ellipse",
+      "kind": "other",
+      "paragraph": 2
+    },
+    {
+      "term": "Asteroiden",
+      "kind": "other",
+      "paragraph": 6
+    },
+    {
+      "term": "Rheostaten",
+      "kind": "other",
+      "paragraph": 12
+    },
+    {
+      "term": "RSFSR",
+      "kind": "history",
+      "paragraph": 18
+    },
+    {
+      "term": "Cognac",
+      "kind": "culture",
+      "paragraph": 26
+    }
+  ],
+  "relations": [
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "reist mit"
+    },
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Aëlita",
+      "type": "erinnert sich an"
+    },
+    {
+      "from": "Archibald Skyles",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "gratuliert"
+    },
+    {
+      "from": "Archibald Skyles",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "besucht"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3622,
+    "completion_tokens": 1056,
+    "total_tokens": 4678,
+    "cost": 0.0007846,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0007846,
+      "upstream_inference_prompt_cost": 0.0003622,
+      "upstream_inference_completions_cost": 0.0004224
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

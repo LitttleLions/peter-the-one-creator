@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "chapter": "009",
+  "style": "stil-03-branderson",
+  "text_sha256": "93737dd2ae42a230",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Erforscht Ruinen mit Gussew",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Erforscht Ruinen mit Los",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Mascha",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Soll von Gussew beschenkt werden",
+      "appearance": "",
+      "evidence": []
+    }
+  ],
+  "places": [
+    {
+      "name": "Mars",
+      "movement": false
+    },
+    {
+      "name": "Petrograd",
+      "movement": false
+    },
+    {
+      "name": "Newa",
+      "movement": false
+    },
+    {
+      "name": "Atlantis",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Barken-Gerippe",
+      "kind": "other",
+      "paragraph": 2
+    },
+    {
+      "term": "Stacheldrahtnetz",
+      "kind": "other",
+      "paragraph": 3
+    },
+    {
+      "term": "etruskische Amphoren",
+      "kind": "culture",
+      "paragraph": 19
+    },
+    {
+      "term": "Phonographen",
+      "kind": "culture",
+      "paragraph": 24
+    }
+  ],
+  "relations": [
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Mascha",
+      "type": "schenkt"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4314,
+    "completion_tokens": 546,
+    "total_tokens": 4860,
+    "cost": 0.0006498,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0006498,
+      "upstream_inference_prompt_cost": 0.0004314,
+      "upstream_inference_completions_cost": 0.0002184
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

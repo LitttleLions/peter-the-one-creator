@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "chapter": "010",
+  "style": "stil-03-branderson",
+  "text_sha256": "ecf26aaddd11d597",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Geht mit Gussew über die Ebene zum Kanal, betrachtet die Erde und den Mars.",
+      "appearance": "Sein Gesicht schien eingefallen, traurig.",
+      "evidence": [
+        {
+          "paragraph": 8,
+          "quote": "Sein Gesicht schien eingefallen, traurig."
+        }
+      ]
+    },
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Geht mit Los über die Ebene zum Kanal, betrachtet die Erde und den Mars.",
+      "appearance": "",
+      "evidence": []
+    }
+  ],
+  "places": [
+    {
+      "name": "Mars",
+      "movement": false
+    },
+    {
+      "name": "Erde",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Kakteen",
+      "kind": "other",
+      "paragraph": 10
+    },
+    {
+      "term": "Trabant",
+      "kind": "other",
+      "paragraph": 14
+    }
+  ],
+  "relations": [
+    {
+      "from": "Alexei Iwanowitsch Gussew",
+      "to": "Mstislaw Sergejewitsch Los",
+      "type": "Kollege"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2991,
+    "completion_tokens": 408,
+    "total_tokens": 3399,
+    "cost": 0.0004623,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0004623,
+      "upstream_inference_prompt_cost": 0.0002991,
+      "upstream_inference_completions_cost": 0.0001632
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

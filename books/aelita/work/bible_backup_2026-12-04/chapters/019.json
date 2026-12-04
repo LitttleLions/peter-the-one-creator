@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "chapter": "019",
+  "style": "stil-03-branderson",
+  "text_sha256": "2bcb6b3fdf76ba57",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Aëlita",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Berichtet über die farbigen Bücher und ihre Inhalte",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Uru",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Großer Führer der Roten, der die Stadt der Hundert Goldenen Tore bekriegte",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Su Chutam Lu",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Frau, die mit dem Mond spricht und die Utschkury in ein verheißenes Land führt",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Tubal",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Weisester der Heerführer der Utschkuren, der Herrscher des unterworfenen Landes wird",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Gussew",
+      "aliases": [
+        "Alexei Iwanowitsch"
+      ],
+      "group": "",
+      "role_at_intro": "Betrachtet die Stadt, plant die Flucht, untersucht die Stadt mit dem Nebelspiegel",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Icha",
+      "aliases": [
+        "Ichoschka"
+      ],
+      "group": "",
+      "role_at_intro": "Dient Gussew, lehrt ihn den Nebelspiegel zu benutzen, ist erschöpft und stumpfsinnig",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Los",
+      "aliases": [
+        "Mstislaw Sergejewitsch"
+      ],
+      "group": "",
+      "role_at_intro": "Zieht die Stirn kraus, der Rocksaum von Tuskubs Tochter verstellt ihm die Welt",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Tuskub",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Besitzt ein Haus mit einem Nebelspiegel",
+      "appearance": "",
+      "evidence": []
+    }
+  ],
+  "places": [
+    {
+      "name": "Stadt der Hundert Goldenen Tore",
+      "movement": true
+    },
+    {
+      "name": "Atlantis",
+      "movement": true
+    },
+    {
+      "name": "Ptitligua",
+      "movement": false
+    },
+    {
+      "name": "Soazera",
+      "movement": true
+    },
+    {
+      "name": "Tule",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Gwandana",
+      "kind": "culture",
+      "paragraph": 4
+    },
+    {
+      "term": "Magazitlen",
+      "kind": "culture",
+      "paragraph": 39
+    },
+    {
+      "term": "Söhne Aams",
+      "kind": "culture",
+      "paragraph": 14
+    },
+    {
+      "term": "Söhne des Stammes Semse",
+      "kind": "culture",
+      "paragraph": 50
+    },
+    {
+      "term": "Sieben Papyri des Schlafenden",
+      "kind": "culture",
+      "paragraph": 50
+    },
+    {
+      "term": "Sphinx",
+      "kind": "culture",
+      "paragraph": 56
+    },
+    {
+      "term": "Schwarze",
+      "kind": "culture",
+      "paragraph": 61
+    }
+  ],
+  "relations": [
+    {
+      "from": "Gussew",
+      "to": "Icha",
+      "type": "behandelt streng aber gerecht"
+    },
+    {
+      "from": "Gussew",
+      "to": "Los",
+      "type": "führt Gespräche mit"
+    },
+    {
+      "from": "Icha",
+      "to": "Gussew",
+      "type": "lehrt"
+    },
+    {
+      "from": "Icha",
+      "to": "Tuskub",
+      "type": "gehört zu"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 10528,
+    "completion_tokens": 1430,
+    "total_tokens": 11958,
+    "cost": 0.0016248,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0016248,
+      "upstream_inference_prompt_cost": 0.0010528,
+      "upstream_inference_completions_cost": 0.000572
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

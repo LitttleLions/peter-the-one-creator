@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "chapter": "008",
+  "style": "stil-03-branderson",
+  "text_sha256": "81164c2ed4561429",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:31:36Z",
+  "footnotes": [
+    {
+      "id": "fn_008_01",
+      "scene": 1,
+      "paragraph": 16,
+      "phrase": "Revolver",
+      "note": "Eine frühe Form der Pistole, die mehrere Schüsse abgeben kann, ohne neu geladen zu werden.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_008_02",
+      "scene": 1,
+      "paragraph": 30,
+      "phrase": "Marsianer",
+      "note": "Ein Bewohner des Planeten Mars, wie er in der Science-Fiction-Literatur oft dargestellt wird.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_008_03",
+      "scene": 1,
+      "paragraph": 34,
+      "phrase": "Luftschraube",
+      "note": "Ein rotierendes Bauteil, das durch die Verdrängung von Luft Vortrieb erzeugt, auch Propeller genannt.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_008_04",
+      "scene": 1,
+      "paragraph": 35,
+      "phrase": "eiförmigen Mütze",
+      "note": "Eine Kopfbedeckung, die eng am Kopf anliegt und nach oben hin spitz zuläuft.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_008_05",
+      "scene": 1,
+      "paragraph": 51,
+      "phrase": "Petersburger",
+      "note": "Einwohner von Sankt Petersburg.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_008_06",
+      "scene": 1,
+      "paragraph": 51,
+      "phrase": "Ultraliddit",
+      "note": "Eine hochexplosive Substanz, die im frühen 20. Jahrhundert entwickelt wurde.",
+      "type": "history",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 9999,
+    "completion_tokens": 829,
+    "total_tokens": 10828,
+    "cost": 0.0013315,
+    "is_byok": 0
+  },
+  "warnings": [
+    "Phrase überlappt eine andere Note im Absatz: S1 A16 'Revolver'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A30 'Marsianer'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A34 'Luftschraube'",
+    "Phrase kommt mehrfach im Absatz vor (eindeutig wählen): S1 A49 'Petrograd'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A51 'Ultraliddit'"
+  ]
+}

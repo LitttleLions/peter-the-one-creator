@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "chapter": "020",
+  "style": "stil-03-branderson",
+  "text_sha256": "b758a890120c18c1",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:33:05Z",
+  "footnotes": [
+    {
+      "id": "fn_020_01",
+      "scene": 1,
+      "paragraph": 2,
+      "phrase": "Spiegelfelder",
+      "note": "Bezieht sich auf die Bildschirme von Fernsprechgeräten, die damals noch nicht weit verbreitet waren.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_020_02",
+      "scene": 1,
+      "paragraph": 10,
+      "phrase": "Magazinen",
+      "note": "Hier im Sinne von öffentlichen Lagerhäusern.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_020_03",
+      "scene": 1,
+      "paragraph": 20,
+      "phrase": "Chawra",
+      "note": "Eine auf dem Mars heimische Pflanze, die berauschende Dämpfe abgibt.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_020_04",
+      "scene": 1,
+      "paragraph": 24,
+      "phrase": "Lisiasira",
+      "note": "Ein Gebirge auf dem Mars.",
+      "type": "history",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_020_05",
+      "scene": 1,
+      "paragraph": 38,
+      "phrase": "Talzetsls",
+      "note": "Ein auf dem Mars stehender Berg, dessen rote Strahlen als Zeichen des nahenden Endes gelten.",
+      "type": "culture",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 10181,
+    "completion_tokens": 790,
+    "total_tokens": 10971,
+    "cost": 0.0013341,
+    "is_byok": 0
+  },
+  "warnings": [
+    "Phrase steht nicht im Absatz: S1 A10 'Chawra'",
+    "Note klingt spekulativ (nur belegbare Erklärungen): S1 A16 'Wasserzirkussen'",
+    "Note klingt spekulativ (nur belegbare Erklärungen): S1 A16 'elektromagnetischen Türmen'",
+    "Phrase kommt mehrfach im Absatz vor (eindeutig wählen): S1 A33 'Chawra'",
+    "Phrase überlappt eine andere Note im Absatz: S1 A38 'Talzetsls'"
+  ]
+}

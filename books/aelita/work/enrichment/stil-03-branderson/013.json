@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "chapter": "013",
+  "style": "stil-03-branderson",
+  "text_sha256": "750a3c08723d79d6",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "intensity": "medium",
+  "generated_at": "2026-12-04T11:31:47Z",
+  "footnotes": [
+    {
+      "id": "fn_013_01",
+      "scene": 1,
+      "paragraph": 4,
+      "phrase": "ohriger Helm",
+      "note": "Der Helm ist ohrförmig gestaltet.",
+      "type": "culture",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_013_02",
+      "scene": 1,
+      "paragraph": 5,
+      "phrase": "Magazitl",
+      "note": "Marsianischer Begriff für „Himmel“ oder „Himmelszelt“.",
+      "type": "foreign",
+      "status": "proposed"
+    },
+    {
+      "id": "fn_013_03",
+      "scene": 1,
+      "paragraph": 14,
+      "phrase": "pyramidenartigen",
+      "note": "Die Gebäude auf dem Mars haben eine Form, die an Pyramiden erinnert.",
+      "type": "culture",
+      "status": "proposed"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2905,
+    "completion_tokens": 198,
+    "total_tokens": 3103,
+    "cost": 0.0003697,
+    "is_byok": 0
+  },
+  "warnings": []
+}

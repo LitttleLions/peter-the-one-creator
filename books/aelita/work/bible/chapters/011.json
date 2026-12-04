@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "chapter": "011",
+  "style": "stil-03-branderson",
+  "text_sha256": "0173bad35a38eaec",
+  "source": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "characters": [
+    {
+      "name": "Mstislaw Sergejewitsch Los",
+      "aliases": [
+        "Los"
+      ],
+      "group": "",
+      "role_at_intro": "Reisender zum Mars, versteht die Sprache der Marsianer nicht",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Alexei Iwanowitsch Gussew",
+      "aliases": [
+        "Gussew"
+      ],
+      "group": "",
+      "role_at_intro": "Begleiter von Los, misstrauisch gegenüber den Marsianern",
+      "appearance": "",
+      "evidence": []
+    },
+    {
+      "name": "Marsianer",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Bewohner des Mars, tragen eiförmige Helme und silbrige Jacken",
+      "appearance": "schmächtige Gestalten",
+      "evidence": [
+        {
+          "paragraph": 4,
+          "quote": "Die schmächtigen Gestalten der Marsianer liefen die Leitern hinab."
+        }
+      ]
+    },
+    {
+      "name": "Marsianer",
+      "aliases": [],
+      "group": "",
+      "role_at_intro": "Anführer der Marsianer, trägt einen schwarzen Kaftan",
+      "appearance": "unbedeckter Kopf war kahl, mit Beulen übersät. Das bartlose, schmale Gesicht von bläulicher Farbe.",
+      "evidence": [
+        {
+          "paragraph": 7,
+          "quote": "Als letzter stieg ein Marsianer vom Schiff, gekleidet in einen schwarzen, in großen Falten fallenden Kaftan. Sein unbedeckter Kopf war kahl, mit Beulen übersät."
+        }
+      ]
+    }
+  ],
+  "places": [
+    {
+      "name": "Mars",
+      "movement": true
+    },
+    {
+      "name": "Petrograd",
+      "movement": false
+    }
+  ],
+  "terms": [
+    {
+      "term": "Mauser",
+      "kind": "other",
+      "paragraph": 5
+    },
+    {
+      "term": "Talzetl",
+      "kind": "foreign",
+      "paragraph": 9
+    },
+    {
+      "term": "Soazr",
+      "kind": "foreign",
+      "paragraph": 15
+    },
+    {
+      "term": "Tuma",
+      "kind": "foreign",
+      "paragraph": 17
+    },
+    {
+      "term": "Schocho",
+      "kind": "foreign",
+      "paragraph": 19
+    },
+    {
+      "term": "Aiu",
+      "kind": "foreign",
+      "paragraph": 23
+    },
+    {
+      "term": "geo",
+      "kind": "foreign",
+      "paragraph": 25
+    }
+  ],
+  "relations": [
+    {
+      "from": "Mstislaw Sergejewitsch Los",
+      "to": "Alexei Iwanowitsch Gussew",
+      "type": "begleitet"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2938,
+    "completion_tokens": 791,
+    "total_tokens": 3729,
+    "cost": 0.0006102,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0006102,
+      "upstream_inference_prompt_cost": 0.0002938,
+      "upstream_inference_completions_cost": 0.0003164
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

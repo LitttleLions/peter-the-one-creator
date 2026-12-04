@@ -44,6 +44,7 @@ from lib.output_paths import (  # noqa: E402
 )
 from lib.workbench_api import (  # noqa: E402
     AnalyzeBookOptions,
+    EnrichOptions,
     ExportOptions,
     IllustrationBatchOptions,
     MarketingOptions,
@@ -54,6 +55,7 @@ from lib.workbench_api import (  # noqa: E402
     TranslateRunOptions,
     XClipOptions,
     build_analyze_book_command,
+    build_enrich_command,
     build_assemble_chapter_command,
     build_export_command,
     build_extract_scenes_command,
@@ -132,6 +134,8 @@ class ActionPlanRequest(BaseModel):
     missing: bool = False
     no_reference: bool = False
     allow_paid_generation: bool = False
+    allow_paid_llm: bool = False
+    intensity: str | None = None
     skip_existing: bool = False
     include_test: bool = False
     regenerate: bool = False
@@ -650,6 +654,7 @@ def _build_action_command(plan: ActionPlanRequest, repo_root: Path) -> list[str]
         "assemble_chapter",
         "build_shelf_website",
         "build_webpage_dist",
+        "enrich",
         "export",
         "extract_chapters",
         "extract_scenes",
@@ -808,6 +813,27 @@ def _build_action_command(plan: ActionPlanRequest, repo_root: Path) -> list[str]
                     end_chapter=plan.end_chapter,
                     overwrite=plan.overwrite,
                     dry_run=plan.dry_run,
+                    allow_paid_llm=plan.allow_paid_llm,
+                )
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if action == "enrich":
+        try:
+            return build_enrich_command(
+                EnrichOptions(
+                    book_id=_required(plan.book_id, "book_id"),
+                    style=_required(plan.style, "style"),
+                    provider=plan.provider or "none",
+                    model=plan.model,
+                    intensity=plan.intensity,
+                    scope=plan.scope or ("chapter" if plan.chapter else "book"),
+                    chapter=plan.chapter,
+                    start_chapter=plan.start_chapter,
+                    end_chapter=plan.end_chapter,
+                    overwrite=plan.overwrite,
+                    dry_run=plan.dry_run,
+                    allow_paid_llm=plan.allow_paid_llm,
                 )
             )
         except ValueError as exc:
@@ -946,6 +972,13 @@ def _background_job_metadata(plan: ActionPlanRequest) -> tuple[str, str, str, st
             plan.provider or "none",
             "analyze_book",
         )
+    if action == "enrich":
+        return (
+            _required(plan.book_id, "book_id"),
+            _required(plan.style, "style"),
+            plan.provider or "none",
+            "enrich",
+        )
     if action == "review_fixes":
         return (
             _required(plan.book_id, "book_id"),
@@ -985,7 +1018,7 @@ def _background_job_metadata(plan: ActionPlanRequest) -> tuple[str, str, str, st
         status_code=400,
         detail=(
             "Als Hintergrundjob sind aktuell nur review, translate_batch, "
-            "translate_chapter, export, illustration_batch, optimize_assets, analyze_book, "
+            "translate_chapter, export, illustration_batch, optimize_assets, analyze_book, enrich, "
             "review_fixes, extract_chapters, init_book, build_shelf_website, "
             "build_webpage_dist und render_x_clip erlaubt."
         ),

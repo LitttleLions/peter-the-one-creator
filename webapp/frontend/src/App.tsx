@@ -4639,13 +4639,22 @@ function EditionPage({ book, settings }: { book?: BookSummary; settings: Workspa
             className="button primary"
             type="button"
             disabled={analysisStartMutation.isPending}
-            onClick={() => analysisStartMutation.mutate({
-              action: "analyze_book",
-              book_id: book.id,
-              style: settings.active_style,
-              provider: analysisProvider,
-              overwrite: analysisOverwrite
-            })}
+            onClick={() => {
+              if (
+                analysisProvider === "openrouter" &&
+                !window.confirm("Der KI-Lauf kostet Geld. Vorher mit \"Kommando zeigen\" ansehen, was geplant ist. Jetzt starten?")
+              ) {
+                return;
+              }
+              analysisStartMutation.mutate({
+                action: "analyze_book",
+                book_id: book.id,
+                style: settings.active_style,
+                provider: analysisProvider,
+                overwrite: analysisOverwrite,
+                allow_paid_llm: analysisProvider === "openrouter"
+              });
+            }}
           >
             Analyse starten
           </button>

@@ -48,7 +48,7 @@ Anmerkungstitel im PDF als `<p>`, nicht als Überschrift.
   - Flags: `--book --style --chapter/--from/--to --provider --model --intensity --dry-run [--json] --overwrite --missing --status list|approve|reject --ids/--all --check`.
   - Intensität per Default aus `export.yaml`. Dry-Run liefert Aufrufe, Tokens (inkl. Ausgabe und Retry) und, falls Preis bekannt, USD.
   - `--status` und `--check` nicht mit Generierung kombinierbar.
-- [ ] **4.8 Backend-Aktion `enrich`** (`workbench_api.py`, `main.py`)
+- [x] **4.8 Backend-Aktion `enrich`** (erledigt; Frontend schickt `allow_paid_llm` nach Bestätigungsdialog) (`workbench_api.py`, `main.py`)
   - Kapitel per Regex `^\d{3}[a-z]?$`, Stil gegen vorhandene Stile prüfen (400 bei `../`).
   - `provider=openrouter` verlangt `allow_paid_llm: true` (auch für `analyze_book`).
 - [ ] **4.9 Export EPUB/Markdown**

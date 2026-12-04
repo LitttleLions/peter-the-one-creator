@@ -296,6 +296,48 @@ class WorkbenchApiTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_analyze_book_command(AnalyzeBookOptions(book_id="aelita", style="s", provider="gpt"))
 
+    def test_ki_lauf_braucht_freigabe(self) -> None:
+        from lib.workbench_api import AnalyzeBookOptions, EnrichOptions, build_analyze_book_command, build_enrich_command
+
+        with self.assertRaises(ValueError):
+            build_analyze_book_command(AnalyzeBookOptions(book_id="a", style="s", provider="openrouter"))
+        with self.assertRaises(ValueError):
+            build_enrich_command(EnrichOptions(book_id="a", style="s", provider="openrouter"))
+        cmd = build_enrich_command(EnrichOptions(book_id="a", style="s", provider="openrouter", allow_paid_llm=True))
+        self.assertIn("openrouter", cmd)
+        build_enrich_command(EnrichOptions(book_id="a", style="s", provider="openrouter", dry_run=True))
+
+    def test_build_enrich_command(self) -> None:
+        from lib.workbench_api import EnrichOptions, build_enrich_command
+
+        cmd = build_enrich_command(
+            EnrichOptions(
+                book_id="aelita", style="stil-03", provider="none", scope="range",
+                start_chapter="001", end_chapter="003", intensity="light", overwrite=True, dry_run=True,
+            )
+        )
+        self.assertEqual(cmd[0], "tools/enrich_chapter.py")
+        self.assertEqual(cmd[cmd.index("--from") + 1], "001")
+        self.assertEqual(cmd[cmd.index("--to") + 1], "003")
+        self.assertEqual(cmd[cmd.index("--intensity") + 1], "light")
+        self.assertIn("--overwrite", cmd)
+        self.assertIn("--dry-run", cmd)
+
+    def test_enrich_validiert_stil_kapitel_und_intensitaet(self) -> None:
+        from lib.workbench_api import EnrichOptions, build_enrich_command
+
+        for bad in (
+            EnrichOptions(book_id="a", style="../x"),
+            EnrichOptions(book_id="a", style="a/b"),
+            EnrichOptions(book_id="a", style="s", scope="chapter", chapter="../003"),
+            EnrichOptions(book_id="a", style="s", scope="chapter"),
+            EnrichOptions(book_id="a", style="s", scope="range", start_chapter="1;rm"),
+            EnrichOptions(book_id="a", style="s", intensity="extrem"),
+            EnrichOptions(book_id="a", style="s", provider="gpt"),
+        ):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                build_enrich_command(bad)
+
     def test_preserve_existing_jpeg_from_png(self) -> None:
         from lib.asset_images import ARCHIVE_JPEG_PROCESSING, alt_jpeg_path, preserve_existing_jpeg
         from PIL import Image

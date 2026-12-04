@@ -151,6 +151,25 @@ class AnalyzeBookOptions:
     end_chapter: str | None = None
     overwrite: bool = False
     dry_run: bool = False
+    allow_paid_llm: bool = False
+
+
+@dataclass(frozen=True)
+class EnrichOptions:
+    """Fussnoten (Editions-Modul) erzeugen; KI-Lauf nur mit allow_paid_llm."""
+
+    book_id: str
+    style: str
+    provider: str = "none"
+    model: str | None = None
+    intensity: str | None = None
+    scope: str = "book"
+    chapter: str | None = None
+    start_chapter: str | None = None
+    end_chapter: str | None = None
+    overwrite: bool = False
+    dry_run: bool = False
+    allow_paid_llm: bool = False
 
 
 @dataclass(frozen=True)
@@ -555,10 +574,65 @@ def build_illustration_batch_command(options: IllustrationBatchOptions) -> list[
     return cmd
 
 
+_SAFE_STYLE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+_SAFE_CHAPTER = re.compile(r"^\d{1,4}[a-z]?$")
+
+
+def _safe_style(value: str) -> str:
+    if not _SAFE_STYLE.match(value or ""):
+        raise ValueError(f"Ungueltiger Stil: {value!r}")
+    return value
+
+
+def _safe_chapter(value: str | None, field: str) -> str:
+    if not _SAFE_CHAPTER.match(value or ""):
+        raise ValueError(f"Ungueltiges Kapitel fuer {field}: {value!r} (erwartet z. B. 003)")
+    return str(value)
+
+
+def _require_paid_ok(provider: str, dry_run: bool, allow_paid_llm: bool) -> None:
+    if provider == "openrouter" and not dry_run and not allow_paid_llm:
+        raise ValueError(
+            "Der KI-Lauf (openrouter) kostet Geld: erst die Kosten ansehen (Dry-Run) und dann mit allow_paid_llm freigeben."
+        )
+
+
+def build_enrich_command(options: EnrichOptions) -> list[str]:
+    provider = str(options.provider or "none").strip().lower()
+    if provider not in {"auto", "none", "openrouter"}:
+        raise ValueError(f"Unbekannter Provider: {options.provider}")
+    _require_paid_ok(provider, options.dry_run, options.allow_paid_llm)
+    cmd = [
+        "tools/enrich_chapter.py",
+        "--book", options.book_id,
+        "--style", _safe_style(options.style),
+        "--provider", provider,
+    ]
+    if options.scope == "chapter":
+        cmd.extend(["--chapter", _safe_chapter(options.chapter, "chapter")])
+    elif options.scope == "range":
+        cmd.extend(["--from", _safe_chapter(options.start_chapter, "start_chapter")])
+        if options.end_chapter:
+            cmd.extend(["--to", _safe_chapter(options.end_chapter, "end_chapter")])
+    if options.intensity:
+        if options.intensity not in {"light", "medium", "dense"}:
+            raise ValueError(f"Unbekannte Intensitaet: {options.intensity}")
+        cmd.extend(["--intensity", options.intensity])
+    if options.model:
+        cmd.extend(["--model", options.model])
+    if options.overwrite:
+        cmd.append("--overwrite")
+    if options.dry_run:
+        cmd.append("--dry-run")
+    return cmd
+
+
 def build_analyze_book_command(options: AnalyzeBookOptions) -> list[str]:
     provider = str(options.provider or "none").strip().lower()
     if provider not in {"auto", "none", "openrouter"}:
         raise ValueError(f"Unbekannter Analyse-Provider: {options.provider}")
+    _require_paid_ok(provider, options.dry_run, options.allow_paid_llm)
+    _safe_style(options.style)
     cmd = [
         "tools/analyze_book.py",
         "--book", options.book_id,
@@ -568,13 +642,13 @@ def build_analyze_book_command(options: AnalyzeBookOptions) -> list[str]:
     if options.scope == "chapter":
         if not options.chapter:
             raise ValueError("chapter ist fuer Analyse-Scope 'chapter' erforderlich.")
-        cmd.extend(["--chapter", options.chapter])
+        cmd.extend(["--chapter", _safe_chapter(options.chapter, "chapter")])
     elif options.scope == "range":
         if not options.start_chapter:
             raise ValueError("start_chapter ist fuer Analyse-Scope 'range' erforderlich.")
-        cmd.extend(["--from", options.start_chapter])
+        cmd.extend(["--from", _safe_chapter(options.start_chapter, "start_chapter")])
         if options.end_chapter:
-            cmd.extend(["--to", options.end_chapter])
+            cmd.extend(["--to", _safe_chapter(options.end_chapter, "end_chapter")])
     if options.model:
         cmd.extend(["--model", options.model])
     if options.overwrite:

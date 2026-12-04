@@ -548,6 +548,7 @@ export type EditionSettings = {
 
 export type AnalyzeBookRequest = {
   action: "analyze_book";
+  allow_paid_llm?: boolean;
   book_id: string;
   style: string;
   provider: "none" | "openrouter";

@@ -426,6 +426,38 @@ class BackendApiTests(unittest.TestCase):
         self.assertIn("--dry-run", command)
         self.assertEqual(command[command.index("--chapter") + 1], "001")
 
+    def test_action_plan_enrich_und_pfadschutz(self) -> None:
+        ok = self.client.post(
+            "/api/actions/plan",
+            json={"action": "enrich", "book_id": "sample", "style": "stil", "provider": "openrouter",
+                  "scope": "chapter", "chapter": "003", "intensity": "light", "dry_run": True},
+        )
+        self.assertEqual(ok.status_code, 200)
+        command = ok.json()["command"]
+        self.assertEqual(command[0], "tools/enrich_chapter.py")
+        self.assertEqual(command[command.index("--chapter") + 1], "003")
+        for payload in (
+            {"style": "../x"},
+            {"scope": "chapter", "chapter": "../003"},
+            {"provider": "openrouter"},  # ohne Kostenfreigabe
+        ):
+            body = {"action": "enrich", "book_id": "sample", "style": "stil", "provider": "none", **payload}
+            self.assertEqual(self.client.post("/api/actions/plan", json=body).status_code, 400, payload)
+
+    def test_job_start_enrich_braucht_kostenfreigabe(self) -> None:
+        with patch("webapp.backend.main.dashboard_jobs.start_job") as start_job:
+            start_job.return_value = {
+                "job_id": "job-en", "status": "running", "book_id": "sample", "style": "stil",
+                "provider": "openrouter", "kind": "enrich", "started_at": "2026-12-04T12:00:00",
+                "log_path": "var/dashboard-jobs/job-en.log",
+            }
+            body = {"action": "enrich", "book_id": "sample", "style": "stil", "provider": "openrouter"}
+            refused = self.client.post("/api/jobs", json=body)
+            allowed = self.client.post("/api/jobs", json={**body, "allow_paid_llm": True})
+        self.assertEqual(refused.status_code, 400)
+        self.assertEqual(allowed.status_code, 200)
+        self.assertEqual(start_job.call_args.kwargs["kind"], "enrich")
+
     def test_job_start_allows_analyze_book(self) -> None:
         with patch("webapp.backend.main.dashboard_jobs.start_job") as start_job:
             start_job.return_value = {

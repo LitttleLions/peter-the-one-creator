@@ -39,10 +39,13 @@ def meta_with(enabled: bool = True, glossary: bool = False) -> dict:
     }
 
 
-def write_enrichment(root: Path, notes: list[dict], style: str = "s") -> None:
+def write_enrichment(root: Path, notes: list[dict], style: str = "s", text: str = TEXT) -> None:
     folder = root / "enrichment" / style
     folder.mkdir(parents=True, exist_ok=True)
-    enrichment = ef.EnrichmentFile(chapter="001", style=style, text_sha256="x", source="openrouter", footnotes=notes)
+    enrichment = ef.EnrichmentFile(
+        chapter="001", style=style, text_sha256=ef._scenes_digest({1: ef.scene_paragraphs(text)}),
+        source="openrouter", footnotes=notes,
+    )
     (folder / "001.json").write_text(json.dumps(enrichment.to_dict()), encoding="utf-8")
 
 
@@ -73,13 +76,14 @@ class PlanForExportTests(unittest.TestCase):
             plan, _ = self.plan(Path(tmp), enabled=False)
         self.assertIsNone(plan)
 
-    def test_ohne_freigabe_gibt_nichts(self) -> None:
+    def test_ohne_freigabe_ist_der_plan_leer_und_falsch(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             notes = approved_notes()
             notes[0]["status"] = "proposed"
             write_enrichment(Path(tmp), notes)
             plan, _ = self.plan(Path(tmp))
-        self.assertIsNone(plan)
+        self.assertFalse(plan)
+        self.assertEqual(plan.summary()["applied"], 0)
 
     def test_nur_freigegebene_und_warnung_bei_veraltetem_text(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -90,8 +94,32 @@ class PlanForExportTests(unittest.TestCase):
             err2 = io.StringIO()
             with contextlib.redirect_stderr(err2):
                 gone = export.footnote_plan_for_export(meta_with(), Path(tmp), "s", [make_chapter(TEXT.replace("Werst", "Meilen"))])
-        self.assertIsNone(gone)
+        self.assertFalse(gone)
         self.assertIn("Hinweis Fußnoten", err2.getvalue())
+        self.assertEqual(gone.skipped, 1)
+        self.assertEqual(gone.stale_chapters, ["001"])
+
+    def test_veralteter_text_wird_gemeldet_note_bleibt_wenn_phrase_gueltig(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            write_enrichment(Path(tmp), approved_notes(), text="Ganz anderer Text.")
+            plan, err = self.plan(Path(tmp))
+        self.assertEqual([n["phrase"] for n in plan.applied], ["Werst"])
+        self.assertEqual(plan.stale_chapters, ["001"])
+        self.assertIn("Text seit der Anreicherung geändert", err)
+        self.assertEqual(plan.summary()["stale_chapters"], ["001"])
+
+    def test_kyrillisch_in_note_nur_hinweis_ausser_bei_foreign(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            notes = approved_notes()
+            notes[0]["note"] = "Wegemaß (верста)."
+            write_enrichment(Path(tmp), notes)
+            plan, err = self.plan(Path(tmp))
+            self.assertEqual(len(plan.applied), 1)  # bleibt im Buch
+            self.assertIn("kyrillische", err)
+            notes[0]["type"] = "foreign"
+            write_enrichment(Path(tmp), notes)
+            _, err2 = self.plan(Path(tmp))
+        self.assertNotIn("kyrillische", err2)
 
 
 class MarkdownTests(unittest.TestCase):
@@ -171,6 +199,60 @@ class PdfHtmlTests(unittest.TestCase):
         for css in (a5, paperback):
             self.assertIn(".chapter-notes", css)
             self.assertIn("sup.noteref", css)
+
+
+class GlossaryTests(unittest.TestCase):
+    def notes_both_approved(self) -> list[dict]:
+        notes = approved_notes()
+        notes[1]["status"] = "approved"
+        return notes
+
+    def build(self, root: Path, glossary: bool):
+        meta = meta_with(glossary=glossary)
+        write_enrichment(root, self.notes_both_approved())
+        return meta, export.footnote_plan_for_export(meta, root, "s", [make_chapter()])
+
+    def test_nur_mit_glossary_true_und_alphabetisch(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            meta_off, plan_off = self.build(root, False)
+            self.assertEqual(export.book_appendices(meta_off, "s", plan_off), [])
+            meta_on, plan_on = self.build(root, True)
+            items = export.book_appendices(meta_on, "s", plan_on)
+            self.assertEqual([i["title"] for i in items], ["Glossar"])
+            self.assertLess(items[0]["text"].index("Papyrossa"), items[0]["text"].index("Werst"))
+            self.assertIn("**Papyrossa** – Russische Zigarette", items[0]["text"])
+            self.assertIsNone(export.book_appendices(meta_on, "s", None) or None)
+
+    def test_glossar_in_markdown_pdf_und_docx(self) -> None:
+        from docx import Document
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            meta, plan = self.build(root, True)
+            md = export.render_export_markdown(
+                [make_chapter()], meta=meta, style="s", scope="book", partial=False,
+                cover_ref=None, markdown_path=root / "work" / "e.md", footnotes=plan,
+            )
+            pdf = export.render_pdf_html(
+                [make_chapter()], meta=meta, style="s", scope="book", partial=False,
+                cover_path=root / "cover.jpg", html_path=root / "work" / "e.html", css_path=root / "work" / "e.css",
+                include_cover=False, footnotes=plan,
+            )
+            out = root / "g.docx"
+            export.write_docx(out, [make_chapter()], meta, style="s", scope="book", partial=False,
+                              cover_path=root / "cover.jpg", footnotes=plan)
+            docx_text = "\n".join(p.text for p in Document(str(out)).paragraphs)
+            md_chapter = export.render_export_markdown(
+                [make_chapter()], meta=meta, style="s", scope="chapter", partial=False,
+                cover_ref=None, markdown_path=root / "work" / "e.md", footnotes=plan,
+            )
+        self.assertIn("# Glossar {#glossar}", md)
+        self.assertGreater(md.index("# Glossar"), md.index("[^fn_001_01]:"))
+        self.assertIn('<section class="appendix" id="glossar">', pdf)
+        self.assertIn("Glossar", docx_text)
+        self.assertIn("Papyrossa – Russische Zigarette", docx_text)
+        self.assertNotIn("# Glossar", md_chapter)  # nur im Buchexport
 
 
 class DocxTests(unittest.TestCase):

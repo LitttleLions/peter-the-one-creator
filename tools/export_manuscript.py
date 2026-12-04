@@ -45,7 +45,13 @@ from lib.book_project import find_book as find_book_project
 from lib.credits import apply_editor_credit, publisher_label
 from lib.cast_list import DEFAULT_HEADING as CAST_HEADING, cast_html, cast_markdown, cast_plain_rows, load_cast
 from lib.edition import load_edition, module_enabled
-from lib.enrich_footnotes import DEFAULT_NOTES_HEADING as NOTES_HEADING, FootnotePlan, build_footnote_plan
+from lib.enrich_footnotes import (
+    DEFAULT_GLOSSARY_HEADING as GLOSSARY_HEADING,
+    DEFAULT_NOTES_HEADING as NOTES_HEADING,
+    FootnotePlan,
+    build_footnote_plan,
+    md_escape,
+)
 from lib.print_pdf import count_pdf_pages, export_paperback_interior, write_print_report
 from lib.print_spec import (
     CHAPTER_START_MODES,
@@ -971,16 +977,19 @@ def notes_heading(meta: dict[str, Any]) -> str:
 def footnote_plan_for_export(
     meta: dict[str, Any], output_root: Path, style: str, chapters: list[ChapterExport]
 ) -> FootnotePlan | None:
-    """Freigegebene Fussnoten fuer den Export, sonst None (Modul aus oder nichts freigegeben).
+    """Plan der freigegebenen Fussnoten, sonst None (Modul aus).
 
-    Der Szenentext bleibt unveraendert; jeder Renderer haengt Marker und Noten selbst an.
+    Der Plan ist falsch (`bool(plan)`), solange keine Note freigegeben ist; die Renderer
+    pruefen nur `if footnotes`. Der Szenentext bleibt unveraendert, jeder Renderer haengt
+    Marker und Noten selbst an. Warnungen (veralteter Text, uebersprungene Noten) gehen
+    auf stderr und ins Manifest; sie brechen nie einen Export ab.
     """
     if not module_enabled(meta, "footnotes"):
         return None
     plan = build_footnote_plan(output_root, style, chapters)
     for warning in plan.warnings:
         print(f"Hinweis Fußnoten: {warning}", file=sys.stderr)
-    return plan if plan.applied else None
+    return plan
 
 
 def render_front_matter_markdown(
@@ -1065,6 +1074,23 @@ def load_editorial_appendices(meta: dict[str, Any], style: str) -> list[dict[str
     from lib.editorial_appendices import load_appendices
 
     return load_appendices(meta, style)
+
+
+def book_appendices(
+    meta: dict[str, Any], style: str, footnotes: FootnotePlan | None, *, escape: bool = True
+) -> list[dict[str, Any]]:
+    """Editorische Anhaenge plus, bei `footnotes.glossary: true`, das Glossar der freigegebenen Noten."""
+    items = list(load_editorial_appendices(meta, style))
+    if footnotes and meta.get("edition", {}).get("modules", {}).get("footnotes", {}).get("glossary"):
+        rows = footnotes.glossary_rows()
+        if rows:
+            fix = (lambda value: md_escape(value)) if escape else (lambda value: value)
+            items.append({
+                "title": str(front_matter_config(meta).get("glossary_heading") or GLOSSARY_HEADING),
+                "anchor": "glossar",
+                "text": "\n\n".join(f"**{fix(term)}** – {fix(note)}" for term, note in rows),
+            })
+    return items
 
 
 def appendices_markdown(appendices: list[dict[str, Any]]) -> list[str]:
@@ -1195,7 +1221,7 @@ def render_export_markdown(
         if footnotes:
             lines.extend(footnotes.definitions_markdown(chapter.chapter_id))
     if scope == "book":
-        lines.extend(appendices_markdown(load_editorial_appendices(meta, style)))
+        lines.extend(appendices_markdown(book_appendices(meta, style, footnotes)))
         if markdown_path is not None:
             lines.extend(catalog_markdown(catalog_entries or [], markdown_path))
     return "\n".join(lines).strip() + "\n"
@@ -1538,7 +1564,7 @@ def render_pdf_html(
         lines.append("</section>")
 
     if scope == "book":
-        for item in load_editorial_appendices(meta, style):
+        for item in book_appendices(meta, style, footnotes):
             lines.extend([
                 f'<section class="appendix" id="{html.escape(str(item["anchor"]))}">',
                 f"<h1>{html.escape(str(item['title']))}</h1>",
@@ -2066,7 +2092,7 @@ def write_docx(
                 note_par.paragraph_format.first_line_indent = Inches(-0.3)
                 note_par.paragraph_format.space_after = Pt(2)
     if scope == "book":
-        for item in load_editorial_appendices(meta, style):
+        for item in book_appendices(meta, style, footnotes, escape=False):
             document.add_heading(str(item["title"]), 1)
             for kind, block in markdown_to_plain_blocks(str(item["text"])):
                 if kind.startswith("heading"):
@@ -2808,8 +2834,12 @@ def main() -> int:
         for item in illustrations:
             print(f"  {illustration_label(item)}: {rel_label(item.path)}")
     footnotes = footnote_plan_for_export(meta, output_root, args.style, result.chapters)
-    if module_enabled(meta, "footnotes"):
-        print(f"Fußnoten: {len(footnotes.applied) if footnotes else 0} freigegebene Note(n)")
+    if footnotes is not None:
+        print(
+            f"Fußnoten: {len(footnotes.applied)} freigegebene Note(n)"
+            + (f", {footnotes.skipped} übersprungen" if footnotes.skipped else "")
+            + (f", Text geändert in Kapitel {', '.join(footnotes.stale_chapters)}" if footnotes.stale_chapters else "")
+        )
     if args.dry_run:
         print("(dry-run: keine Dateien geschrieben)")
         return 0
@@ -3034,6 +3064,7 @@ def main() -> int:
         "partial": result.partial,
         "review_gate_errors": len(gate_errors),
         "review_gate_bypassed": bool(gate_errors and args.allow_review_errors),
+        "footnotes": footnotes.summary() if footnotes is not None else None,
         "created_at": datetime.now().isoformat(timespec="seconds"),
         "chapters": [
             {

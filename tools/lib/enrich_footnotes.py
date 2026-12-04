@@ -33,6 +33,7 @@ STATUSES = ("proposed", "approved", "rejected")
 MAX_NOTE_WORDS = 40
 MAX_PHRASE_CHARS = 60
 DEFAULT_NOTES_HEADING = "Anmerkungen"
+DEFAULT_GLOSSARY_HEADING = "Glossar"
 MAX_OUTPUT_TOKENS = 3000  # max_tokens je Aufruf in build_llm_footnotes
 INTENSITY_RATES = {"light": 1, "medium": 3, "dense": 6}  # Noten je 1000 Woerter
 
@@ -539,13 +540,17 @@ def build_candidates(
 # ---------------------------------------------------------------------------
 
 _SUPERSCRIPT = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
+_CYRILLIC = re.compile(r"[Ѐ-ӿ]")
 _PH_OPEN, _PH_CLOSE = "", ""  # Private-Use-Zeichen, kommen in Buchtext nicht vor
 _MD_SPECIAL = re.compile(r"([\\*_\[\]<>`#^~|$@&])")
 
 
-def _md_escape(text: str) -> str:
+def md_escape(text: str) -> str:
     """Notentext ist Klartext: Zeichen mit Markdown-Bedeutung werden maskiert."""
     return _MD_SPECIAL.sub(r"\\\1", text)
+
+
+_md_escape = md_escape
 
 
 def superscript(number: int) -> str:
@@ -577,6 +582,21 @@ def load_enrichment(path: Path) -> EnrichmentFile | None:
 class FootnotePlan:
     applied: list[dict[str, Any]] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+
+    stale_chapters: list[str] = field(default_factory=list)
+    skipped: int = 0
+
+    def __bool__(self) -> bool:
+        return bool(self.applied)
+
+    def summary(self) -> dict[str, Any]:
+        """Fuer das Export-Manifest."""
+        return {
+            "applied": len(self.applied),
+            "skipped": self.skipped,
+            "stale_chapters": list(self.stale_chapters),
+            "warnings": list(self.warnings),
+        }
 
     def _notes(self, chapter_id: str, scene_no: int | None = None) -> list[dict[str, Any]]:
         return [
@@ -681,6 +701,12 @@ def build_footnote_plan(output_root: Path, style: str, chapters: Iterable[Any]) 
         if enrichment is None:
             continue
         paragraphs = {scene.number: scene_paragraphs(scene.text) for scene in chapter.scenes}
+        if enrichment.text_sha256 and enrichment.text_sha256 != _scenes_digest(paragraphs):
+            plan.stale_chapters.append(chapter.chapter_id)
+            plan.warnings.append(
+                f"Kapitel {chapter.chapter_id}: Text seit der Anreicherung geändert; "
+                "jede freigegebene Note wird einzeln geprüft (neu erzeugen mit enrich_chapter.py --overwrite)."
+            )
         taken: dict[tuple[int, int], list[tuple[int, int]]] = {}
 
         def position(n: dict[str, Any]) -> int:
@@ -700,6 +726,7 @@ def build_footnote_plan(output_root: Path, style: str, chapters: Iterable[Any]) 
             text = scene_paragraph[paragraph - 1] if 1 <= paragraph <= len(scene_paragraph) else ""
             starts = phrase_starts(text, note["phrase"])
             if not note.get("note", "").strip() or len(starts) != 1:
+                plan.skipped += 1
                 plan.warnings.append(
                     f"{note['id']}: Phrase '{note['phrase']}' nicht mehr genau einmal im Absatz, übersprungen."
                 )
@@ -707,12 +734,17 @@ def build_footnote_plan(output_root: Path, style: str, chapters: Iterable[Any]) 
             start = starts[0]
             span = (start, start + len(note["phrase"]))
             if any(span[0] < o[1] and o[0] < span[1] for o in taken.get((note["scene"], paragraph), [])):
+                plan.skipped += 1
                 plan.warnings.append(f"{note['id']}: überlappt eine andere Note, übersprungen.")
                 continue
             key = note["phrase"].casefold()
             if key in seen:
+                plan.skipped += 1
                 plan.warnings.append(f"{note['id']}: Begriff '{note['phrase']}' doppelt im Buch, übersprungen.")
                 continue
+            if note.get("type") != "foreign" and _CYRILLIC.search(note["note"]):
+                # nur Hinweis: fremdsprachige Noten (type foreign) duerfen Originalschrift zitieren
+                plan.warnings.append(f"{note['id']}: Note enthält kyrillische Zeichen (bleibt im Buch, bitte prüfen).")
             seen.add(key)
             taken.setdefault((note["scene"], paragraph), []).append(span)
             counter += 1

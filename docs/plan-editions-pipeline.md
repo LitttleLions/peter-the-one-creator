@@ -59,8 +59,8 @@ Anmerkungstitel im PDF als `<p>`, nicht als Überschrift.
   - `<section class="chapter-notes">` im Kapitel, Titel als `<p>`, durchlaufende Nummerierung, CSS (`break-inside`, `orphans`, `widows`).
   - Paperback-Lauf Aelita: keine neuen Leerseiten, Bundsteg-Iteration läuft durch.
 - [x] **4.11 DOCX**: hochgestellte Ziffern, Absatz „Anmerkungen“ mit Liste am Kapitelende.
-- [ ] **4.12 Glossar**: nur bei `glossary: true`, nur freigegebene Noten, nach den Anhängen.
-- [ ] **4.13 Warnungen und Manifest**: `check_enrichment` beim Export, `footnotes: {applied, skipped, stale_chapters, warnings}` im Manifest, Warnung bei Kyrillisch in Noten, alles WARNING.
+- [x] **4.12 Glossar**: nur bei `glossary: true`, nur freigegebene Noten, nach den Anhängen.
+- [x] **4.13 Warnungen und Manifest** (Plan ist falsch, solange nichts freigegeben ist; Kyrillisch nur Hinweis, Ausnahme `type: foreign`; Manifest-Feld `footnotes`): `check_enrichment` beim Export, `footnotes: {applied, skipped, stale_chapters, warnings}` im Manifest, Warnung bei Kyrillisch in Noten, alles WARNING.
 - [ ] **4.14 Probelauf Aelita (3 Kapitel)**: erst Dry-Run mit Kostenangabe, Go von Sebastian abwarten, dann Lauf, Freigabe, Export EPUB/PDF/Paperback, Stichprobe.
 
 **Commit-Gate Phase 4:** `test_enrich_footnotes`, `test_enrich_chapter`, `test_book_analysis`, `test_export_manuscript`, `test_print_export`, `test_workbench_api`, `test_edition`, `test_cast_list`, `test_book_project` grün; `test_backend_api` bis auf die zwei bekannten `translate_batch`-Fehler.

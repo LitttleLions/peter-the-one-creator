@@ -60,10 +60,10 @@ Stand: 2026-12-03. Zielort im Repo: `docs/plan-editions-checkliste.md`. Der Deta
 
 | Nr. | Unterpunkt | Ergebnis / Abnahme | Status |
 |---|---|---|---|
-| 4.1 | Schema `work/enrichment/<stil>/NNN.json` | Felder `id, scene, paragraph, phrase, note, type, status` | offen |
-| 4.2 | Generator `tools/lib/enrich_footnotes.py` | Vier Typen, Verbote, höchstens 40 Wörter, Spoilerlimit, Dedupe über Bible | offen |
-| 4.3 | Validator mit Retry | Phrase genau einmal im Absatz, Wortlimit, Typ gesetzt, kein Duplikat | offen |
-| 4.4 | Intensität leicht/mittel/dicht | Obergrenze Noten je 1000 Wörter je Stufe | offen |
+| 4.1 | Schema `work/enrichment/<stil>/NNN.json` | Felder `id, scene, paragraph, phrase, note, type, status` | erledigt (EnrichmentFile in tools/lib/enrich_footnotes.py, work/enrichment/<stil>/NNN.json) |
+| 4.2 | Generator `tools/lib/enrich_footnotes.py` | Vier Typen, Verbote, höchstens 40 Wörter, Spoilerlimit, Dedupe über Bible | erledigt (build_llm_footnotes, vier Kategorien, Verbote, Spoilerlimit: nur dieses Kapitel, Dedupe: bereits erklaerte Begriffe im Prompt und buchweit beim Einhaengen) |
+| 4.3 | Validator mit Retry | Phrase genau einmal im Absatz, Wortlimit, Typ gesetzt, kein Duplikat | erledigt (validate_footnotes + 1 Retry mit Fehlermeldung) |
+| 4.4 | Intensität leicht/mittel/dicht | Obergrenze Noten je 1000 Wörter je Stufe | erledigt (note_cap: 1/3/6 je 1000 Woerter, mindestens eine Stufe) |
 | 4.5 | CLI `tools/enrich_chapter.py` und Dashboard-Aktion `enrich` | `--dry-run`, `--overwrite`, Kapitelbereich | offen |
 | 4.6 | Export-Einhängung für EPUB/Markdown | Nur `approved`; buchweit eindeutige Ids | offen |
 | 4.7 | PDF: Anmerkungen am Kapitelende | Abschnitt "Anmerkungen", buchweite Nummerierung | offen |

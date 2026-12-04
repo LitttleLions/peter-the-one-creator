@@ -1,0 +1,225 @@
+# Checkliste: Dashboard-Design „Flächen“
+
+Ausführlicher Plan mit allen Werten und Selektoren: [plan-design-flaechen.md](./plan-design-flaechen.md). Die IDs hier sind identisch mit dem Plan.
+
+## Arbeitsanweisung für den Umsetzer (Sonnet)
+
+1. **Zuerst lesen:** `AGENTS.md` (Repo-Root), dann `docs/plan-design-flaechen.md` vollständig, dann diese Checkliste. Den Mail Desk (`C:\code\motivatier-mail-desk`) nur bei Unklarheit lesen, nie ändern.
+2. **Branch:** `design/flaechen-dashboard`, abgezweigt von `feature/editions-module`. Nie auf `main`. **Kein Push** ohne ausdrückliche Freigabe.
+3. **Reihenfolge strikt:** D0 → D1 → … → D8. Keine Phase überspringen oder zusammenlegen.
+4. **Nach jeder Phase stoppen und dem Nutzer berichten:** Was geändert (Selektoren), Prüfergebnisse, Commit-Hash, welche URL er öffnen und worauf er achten soll (Abschnitt „Nutzer im Browser“ der Phase), was nicht prüfbar war. Erst nach seiner Rückmeldung die nächste Phase beginnen.
+5. **Nur Optik.** Keine Funktions-, Daten- oder Strukturänderung. Kein JSX-Umbau, keine Klassen umbenennen; `data-testid`, `aria-label`, Texte bleiben. Erlaubte TSX-Änderungen nur D1.6 (bei F1 = A) und D6.8 (bei F2 = ja). Alles andere, was JSX bräuchte: unten unter „Rückfragen an den Nutzer“ eintragen, nicht umsetzen.
+6. **Werte nur über Tokens** aus dem `:root`-Block. Bestehende Regeln an Ort und Stelle ändern. Hover nach Hintergrund setzen; `.active`/`.selected` nach `:hover`. Kein `outline: none`. Checkboxen nicht runden. Grau (`--canvas`) nur an `:root`, `body`, `.top-bar`. Status-, Log-, Lesetext- und Code-Farben/-Schriften bleiben.
+7. **Keine neuen Abhängigkeiten** ohne Freigabe (F1).
+8. **Prüfen je Phase** (alles grün, sonst nicht committen):
+   ```powershell
+   .\.venv\Scripts\python.exe -m unittest discover -s tests      # Repo-Root
+   npx tsc --noEmit                                               # in webapp\frontend
+   npx vitest run
+   npm run build
+   ```
+   plus Sichtprüfung im Browser nach Plan Abschnitt 7.1.
+9. **Commit je Phase:** nur genaue Pfade stagen (nie `git add -A`/`git add .`; fremde Änderungen unter `books/…` nicht anfassen, nicht stashen). Nachricht in eine Datei schreiben, `git commit -F <datei>`. Letzte Zeile:
+   `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`
+10. **Abhaken:** `- [ ]` → `- [x]`, Status-Zeile der Phase und Gesamttabelle mit Datum und Commit-Hash aktualisieren. Die Checkliste wird im Commit der jeweils **nächsten** Phase mitgenommen (bzw. bei D8 im selben Commit), damit der eigene Hash eingetragen werden kann. Abweichungen vom Plan unter „Notizen“ der Phase festhalten.
+11. **Bei Rot vor eigener Änderung** (D0.3) oder unklarem Befund: stoppen und den Nutzer fragen, nicht raten.
+
+## Offene Fragen an den Nutzer
+
+| ID | Frage | Antwort | Wirkung |
+|---|---|---|---|
+| F1 | Schrift: **A** lokal gebündelt (`@fontsource/inter`, `@fontsource/jetbrains-mono`, neue Abhängigkeit, offline-fähig – Empfehlung) oder **B** Google-Fonts-Link wie heute? | **A entschieden (2026-12-04, Nutzer): lokal gebündelt, D1.6 wird umgesetzt, Freigabe für die zwei neuen Pakete liegt vor** | D1.1, D1.6 |
+| F2 | Kurzliste auf „Modelle“ von roten Fehler-Plaketten zu neutralen Mono-Etiketten (1 Klassenname in `ModelsPage.tsx`)? | _offen_ (ohne Antwort: unverändert) | D6.8 |
+
+## Rückfragen an den Nutzer (während der Umsetzung gefunden)
+
+_(Umsetzer trägt hier Stellen ein, die nur mit JSX-/Strukturänderung lösbar wären.)_
+
+---
+
+## D0 – Vorbereitung
+
+**Status:** offen · Datum: – · Commit: –
+
+- [ ] D0.1 `git status --short --branch`: Branch `feature/editions-module`, fremde Änderungen notiert
+- [ ] D0.2 Branch `design/flaechen-dashboard` angelegt
+- [ ] D0.3 Ausgangsprüfung grün (Python, tsc, vitest, build)
+- [ ] D0.4 Zählung „vorher“ unten eingetragen
+- [ ] D0.5 Ausgangs-Screenshots aller Routen (nicht im Repo)
+- [ ] D0.6 Commit der zwei Plan-Dateien
+
+Notizen:
+
+## D1 – Tokens und Schrift
+
+**Status:** offen · Datum: – · Commit: – · Schrift-Variante: –
+
+- [ ] D1.1 Zeile 1 `@import`: Variante B ersetzt bzw. Variante A gelöscht
+- [ ] D1.2 `:root`-Block durch Token-Block ersetzt (Werte exakt laut Plan)
+- [ ] D1.3 sonst keine Selektor-Änderung (Diff geprüft)
+- [ ] D1.4 Prüfbefehle grün
+- [ ] D1.5 Browser: Body-Schrift Inter, `document.fonts.check` ok
+- [ ] D1.6 nur bei F1 = A: Pakete installiert, Imports in `main.tsx`, `woff2` in `dist/assets`, keine Google-Anfrage (sonst „entfällt“)
+- [ ] D1.7 Bericht an den Nutzer (URL `/books/aelita/overview`)
+
+Notizen:
+
+## D2 – Karten, Buttons, Umschalter-Pille
+
+**Status:** offen · Datum: – · Commit: –
+
+- [ ] D2.1 `.panel` ohne Rand, `--shadow-card`
+- [ ] D2.2 `.empty-state` Karte + neue Regel `.panel .empty-state`
+- [ ] D2.3 `.empty-state.compact` Fläche, Radius, 14px
+- [ ] D2.4 `.button, .icon-button` Rand transparent, `--radius-control`, 14px, 600
+- [ ] D2.5 alte `.button.ghost.active` gelöscht
+- [ ] D2.6 `.button.secondary` als Umriss
+- [ ] D2.7 `.icon-button` Fläche, rund
+- [ ] D2.8 Buttons-Zustände-Block nach `.icon-button.small` (Reihenfolge exakt)
+- [ ] D2.9 `.filter-row` als Pille
+- [ ] D2.10 Prüfbefehle grün, Hover/Aktiv im Browser geprüft
+- [ ] D2.11 Bericht an den Nutzer (Übersicht, Review, Edition)
+
+Notizen:
+
+## D3 – Felder, Etiketten, Hinweise, Tabellen, Statusboxen
+
+**Status:** offen · Datum: – · Commit: –
+
+- [ ] D3.1 Felder (5 Regeln inkl. `.form-field textarea` am Dateiende) weiß, `--input`, `--radius-control`
+- [ ] D3.2 `.form-field span, .toggle-row span` Gewicht 600
+- [ ] D3.3 `.hint` definiert
+- [ ] D3.4 `table` 14px
+- [ ] D3.5 `th` Größe/Gewicht entfernt
+- [ ] D3.6 `.table-state` Fläche
+- [ ] D3.7 `.error-box`, `.success-box` Radius + 14px (Farben/Rand unverändert)
+- [ ] D3.8 `.help-box` Fläche ohne Rand
+- [ ] D3.9 `.issue-badge` Form-Eigenschaften entfernt
+- [ ] D3.10 `.field-label` aus 12px-Gruppe entfernt
+- [ ] D3.11 Etikett-Block am Dateiende (ohne `display`)
+- [ ] D3.12 Prüfbefehle grün; Checkbox-Radius unverändert; Fokus sichtbar
+- [ ] D3.13 Bericht an den Nutzer (Übersetzen, Namen, Settings, Edition)
+
+Notizen:
+
+## D4 – App-Rahmen und Übersicht (Hauptansicht)
+
+**Status:** offen · Datum: – · Commit: –
+
+- [ ] D4.1 `:root`/`body` Grund `--canvas`
+- [ ] D4.2 `.sidebar` schwebende Karte
+- [ ] D4.3 `@media (max-width: 900px)` `.sidebar` zurückgesetzt
+- [ ] D4.4 `.nav-item` Pille, Hover `--surface`
+- [ ] D4.5 `.sidebar-note` Fläche
+- [ ] D4.6 `.top-bar` ohne Linie, `--canvas / 0.92`
+- [ ] D4.7 `.top-status` Etikett
+- [ ] D4.8 `.context-bar span` Etikett weiß
+- [ ] D4.9 `.metric` Fläche
+- [ ] D4.10 `.missing-chip` Etikett
+- [ ] D4.11 `.job-row` Fläche + Hover vor `.selected`
+- [ ] D4.12 `.job-row em` Etikett weiß
+- [ ] D4.13 `.progress-line` Fläche, 14px
+- [ ] D4.14 `.log-tail` nur Radius
+- [ ] D4.15 `.action-row code` Fläche, `--radius-item`
+- [ ] D4.16 Panel-Beschreibungen 14px
+- [ ] D4.17 Prüfbefehle grün; Handy (< 900px): Seitenleiste ein/aus sauber, `.top-status` verborgen
+- [ ] D4.18 Bericht an den Nutzer (Übersicht Desktop + schmal)
+
+Notizen:
+
+## D5 – Übersetzen, Stiltest, Review, Export
+
+**Status:** offen · Datum: – · Commit: –
+
+- [ ] D5.1 `.compare-card` Fläche
+- [ ] D5.2 `.compare-card code` weiß, `--radius-item`
+- [ ] D5.3 `.style-test-text` weiß, Radius (Rand + Georgia bleiben)
+- [ ] D5.4 `.command-preview > span` Etikett-Typo
+- [ ] D5.5 Sichtprüfung 4 Seiten; Zusatzfunde hier notiert
+- [ ] D5.6 Prüfbefehle grün
+- [ ] D5.7 Bericht an den Nutzer (4 URLs)
+
+Notizen:
+
+## D6 – Edition und Modelle
+
+**Status:** offen · Datum: – · Commit: –
+
+- [ ] D6.1 `.stage-card` Fläche ohne Rand
+- [ ] D6.2 `.stage-card .stage-head` + Hover
+- [ ] D6.3 `.stage-state` Etikett weiß
+- [ ] D6.4 `.stage-summary` 12px
+- [ ] D6.5 `.stage-body` unverändert geprüft
+- [ ] D6.6 `.note-card` weiß, Status-Rand „approved“ wirkt
+- [ ] D6.7 rohe `td`-Felder gestylt (Checkbox ausgenommen)
+- [ ] D6.8 nur bei F2 = ja: `model-chip` (sonst „entfällt“)
+- [ ] D6.9 `ModelPicker.tsx` unverändert
+- [ ] D6.10 Prüfbefehle grün; `data-testid` unverändert (`git diff` auf TSX leer bzw. nur D6.8)
+- [ ] D6.11 Bericht an den Nutzer (Edition, Modelle)
+
+Notizen:
+
+## D7 – Bilder, Namen, Logs, Buch-Setup, Buch-Settings, Website
+
+**Status:** offen · Datum: – · Commit: –
+
+- [ ] D7.1 `.setting-preview` Fläche, 14px
+- [ ] D7.2 Sichtprüfung 6 Seiten, `.empty-state` allein = Karte, in Panel = Fläche
+- [ ] D7.3 `/website` Seitenleiste wie D4
+- [ ] D7.4 Zusatzfunde hier notiert
+- [ ] D7.5 Prüfbefehle grün
+- [ ] D7.6 Bericht an den Nutzer (6 URLs)
+
+Notizen:
+
+## D8 – Restwerte, Zählung, Doku
+
+**Status:** offen · Datum: – · Commit: –
+
+- [ ] D8.1 Zählung „vor D8“ eingetragen
+- [ ] D8.2 feste Radien → Tokens
+- [ ] D8.3 Schatten nur Tokens/`none`
+- [ ] D8.4 `.nav-backdrop` → `--foreground / 0.35`; Log-Farben unverändert
+- [ ] D8.5 `800` → `700`
+- [ ] D8.6 Schriftgrößen auf Stufen (Lesetext 13px bleibt)
+- [ ] D8.7 `--font-code` Token, Wert identisch
+- [ ] D8.8 `--background` ohne Restnutzung
+- [ ] D8.9 überschriebene Reste an Etikett-Elementen entfernt
+- [ ] D8.10 Zählung „nachher“ eingetragen
+- [ ] D8.11 Hinweis oben in `docs/dashboard-design-system.md`
+- [ ] D8.12 Checkliste vollständig, Prüfbefehle grün
+- [ ] D8.13 Abschlussbericht an den Nutzer (Stichprobe aller Routen, offene Punkte, Push nur auf Freigabe)
+
+Notizen:
+
+---
+
+## Zählung fester Werte (`webapp/frontend/src/styles.css`)
+
+Befehle: Plan D8.1. Werte vom Planer am 2026-12-04 ermittelt; Umsetzer bestätigt in D0.4.
+
+| Art | Planer 2026-12-04 | D0 (bestätigt) | vor D8 | nach D8 | Ziel |
+|---|---|---|---|---|---|
+| Feste `border-radius` (px) | 28 (12px ×13, 8px ×8, 999px ×6, 10px ×1) | | | | 0 (+1 `inherit`) |
+| Feste `box-shadow` | 1 | | | | 0 |
+| Feste Farben (ohne Token) | 5 | | | | 4 (Log) |
+| `font-size: 13px` | 12 | | | | 1 (Lesetext) |
+| `font-weight: 800` | 7 | | | | 0 |
+| Nutzungen `hsl(var(--background))` | 11 | | | | 0 |
+| Inline-Styles in TSX | 1 (funktional) | | | | 1 |
+
+## Gesamt-Status
+
+| Phase | Inhalt | Status | Datum | Commit |
+|---|---|---|---|---|
+| D0 | Vorbereitung, Branch, Plan-Commit | offen | – | – |
+| D1 | Tokens und Schrift | offen | – | – |
+| D2 | Karten, Buttons, Umschalter-Pille | offen | – | – |
+| D3 | Felder, Etiketten, Hinweise, Tabellen | offen | – | – |
+| D4 | App-Rahmen und Übersicht | offen | – | – |
+| D5 | Übersetzen, Stiltest, Review, Export | offen | – | – |
+| D6 | Edition und Modelle | offen | – | – |
+| D7 | Bilder, Namen, Logs, Setup, Settings, Website | offen | – | – |
+| D8 | Restwerte, Zählung, Doku | offen | – | – |
+
+Status-Werte: `offen` · `in Arbeit` · `erledigt` · `wartet auf Nutzer`.

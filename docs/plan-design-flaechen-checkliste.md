@@ -69,7 +69,7 @@ Notizen: Installiert `@fontsource/inter` und `@fontsource/jetbrains-mono` (beide
 
 ## D2 – Karten, Buttons, Umschalter-Pille
 
-**Status:** wartet auf Nutzer · Datum: 2026-12-04 · Commit: (Hash wird im D3-Commit nachgetragen)
+**Status:** erledigt (vom Nutzer abgenommen) · Datum: 2026-12-04 · Commit: `35a7831`
 
 - [x] D2.1 `.panel` ohne Rand, `--shadow-card`
 - [x] D2.2 `.empty-state` Karte + neue Regel `.panel .empty-state`
@@ -87,23 +87,23 @@ Notizen: Alle Punkte laut Plan umgesetzt, nur `styles.css`. **Abweichung (1 Zeil
 
 ## D3 – Felder, Etiketten, Hinweise, Tabellen, Statusboxen
 
-**Status:** offen · Datum: – · Commit: –
+**Status:** wartet auf Nutzer · Datum: 2026-12-04 · Commit: (Hash wird im D4-Commit nachgetragen)
 
-- [ ] D3.1 Felder (5 Regeln inkl. `.form-field textarea` am Dateiende) weiß, `--input`, `--radius-control`
-- [ ] D3.2 `.form-field span, .toggle-row span` Gewicht 600
-- [ ] D3.3 `.hint` definiert
-- [ ] D3.4 `table` 14px
-- [ ] D3.5 `th` Größe/Gewicht entfernt
-- [ ] D3.6 `.table-state` Fläche
-- [ ] D3.7 `.error-box`, `.success-box` Radius + 14px (Farben/Rand unverändert)
-- [ ] D3.8 `.help-box` Fläche ohne Rand
-- [ ] D3.9 `.issue-badge` Form-Eigenschaften entfernt
-- [ ] D3.10 `.field-label` aus 12px-Gruppe entfernt
-- [ ] D3.11 Etikett-Block am Dateiende (ohne `display`)
-- [ ] D3.12 Prüfbefehle grün; Checkbox-Radius unverändert; Fokus sichtbar
-- [ ] D3.13 Bericht an den Nutzer (Übersetzen, Namen, Settings, Edition)
+- [x] D3.1 Felder (5 Regeln inkl. `.form-field textarea` am Dateiende) weiß, `--input`, `--radius-control`
+- [x] D3.2 `.form-field span, .toggle-row span` Gewicht 600
+- [x] D3.3 `.hint` definiert
+- [x] D3.4 `table` 14px
+- [x] D3.5 `th` Größe/Gewicht entfernt
+- [x] D3.6 `.table-state` Fläche
+- [x] D3.7 `.error-box`, `.success-box` Radius + 14px (Farben/Rand unverändert)
+- [x] D3.8 `.help-box` Fläche ohne Rand
+- [x] D3.9 `.issue-badge` Form-Eigenschaften entfernt
+- [x] D3.10 `.field-label` aus 12px-Gruppe entfernt
+- [x] D3.11 Etikett-Block am Dateiende (ohne `display`)
+- [x] D3.12 Prüfbefehle grün; Checkbox-Radius unverändert; Fokus sichtbar
+- [x] D3.13 Bericht an den Nutzer (Übersetzen, Namen, Settings, Edition)
 
-Notizen:
+Notizen: Alle Punkte laut Plan umgesetzt, nur `styles.css`, keine Abweichung vom Plan-Wortlaut nötig. Browser-Messwerte (Dev-Server): Felder (`select`, `input`, `.book-select`, `.table-input`, `.form-field textarea`, `textarea.setting-editor`) Grund `rgb(255, 255, 255)`, Rand `rgb(194, 199, 208)`, Radius 14px, Schrift 14px; die Randbreite meldet der Browser-Bereich als `0.8px` (Skalierung des Fensters, im CSS steht `1px`). `th` und `.field-label` (Label „Buch“ in der Seitenleiste) JetBrains Mono 11px/500, Großbuchstaben, Abstand 0.44px; `.issue-badge` (Modelle-Kurzliste, per DOM-Probe gemessen) Mono 11px, Radius 6px, Padding 4px 6px, Rot-Tönung unverändert; `.hint` 12px grau, Zeilenhöhe 1.45; `table`/`td` 14px; `.table-state` `rgb(243, 244, 246)` (`--surface`), 12px-Radius, 14px; `.error-box`/`.success-box` 14px, Radius 12px (Farben/Rand unverändert); `.form-field span` 12px/600. Checkbox-Radius weiter 0px (wie D0). Fokus: Textfeld zeigt den Standard-Fokusring (`outline: auto`, orange), nichts entfernt. Spezifität/Reihenfolge geprüft (Felder am Dateiende, Etikett-Block ganz am Ende): kein Hover-/Spezifitätsproblem gefunden. Nicht geprüft: `.help-box` (kam auf keiner geöffneten Seite vor, nur per CSS-Diff belegt) und die Aufklapp-Zustände mit Fehlerdaten (`.issue-badge` in Figuren/Noten, keine passenden Daten im Buch „aelita“).
 
 ## D4 – App-Rahmen und Übersicht (Hauptansicht)
 
@@ -217,8 +217,8 @@ Befehle: Plan D8.1. Werte vom Planer am 2026-12-04 ermittelt; Umsetzer bestätig
 |---|---|---|---|---|
 | D0 | Vorbereitung, Branch, Plan-Commit | erledigt | 2026-12-04 | `be4af42` |
 | D1 | Tokens und Schrift | erledigt | 2026-12-04 | `d780b00` |
-| D2 | Karten, Buttons, Umschalter-Pille | wartet auf Nutzer | 2026-12-04 | (Hash wird im D3-Commit nachgetragen) |
-| D3 | Felder, Etiketten, Hinweise, Tabellen | offen | – | – |
+| D2 | Karten, Buttons, Umschalter-Pille | erledigt | 2026-12-04 | `35a7831` |
+| D3 | Felder, Etiketten, Hinweise, Tabellen | wartet auf Nutzer | 2026-12-04 | (Hash wird im D4-Commit nachgetragen) |
 | D4 | App-Rahmen und Übersicht | offen | – | – |
 | D5 | Übersetzen, Stiltest, Review, Export | offen | – | – |
 | D6 | Edition und Modelle | offen | – | – |

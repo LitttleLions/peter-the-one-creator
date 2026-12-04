@@ -132,7 +132,6 @@ button:disabled {
 }
 
 .brand-subtitle,
-.field-label,
 .job-row em {
   font-size: 12px;
   font-weight: 600;
@@ -141,9 +140,9 @@ button:disabled {
 .book-select {
   height: 40px;
   width: 100%;
-  border: 1px solid hsl(var(--border));
-  border-radius: 8px;
-  background: hsl(var(--background));
+  border: 1px solid hsl(var(--input));
+  border-radius: var(--radius-control);
+  background: hsl(var(--card));
   color: hsl(var(--foreground));
   padding: 0 12px;
   font-size: 14px;
@@ -432,12 +431,12 @@ button:disabled {
 .table-input {
   min-width: 130px;
   width: 100%;
-  border: 1px solid hsl(var(--border));
-  border-radius: 8px;
-  background: hsl(var(--background));
+  border: 1px solid hsl(var(--input));
+  border-radius: var(--radius-control);
+  background: hsl(var(--card));
   color: hsl(var(--foreground));
   padding: 8px 9px;
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 
 .table-input.wide {
@@ -447,7 +446,7 @@ button:disabled {
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 
 th,
@@ -460,17 +459,15 @@ td {
 
 th {
   color: hsl(var(--muted-foreground));
-  font-size: 11px;
-  font-weight: 800;
   text-transform: uppercase;
 }
 
 .table-state {
-  border-radius: 12px;
-  background: hsl(var(--muted));
+  border-radius: var(--radius-inner);
+  background: hsl(var(--surface));
   color: hsl(var(--muted-foreground));
   padding: 16px;
-  font-size: 13px;
+  font-size: var(--text-base);
   font-weight: 600;
 }
 
@@ -890,7 +887,7 @@ th {
 .toggle-row span {
   color: hsl(var(--muted-foreground));
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .form-field select,
@@ -898,9 +895,9 @@ th {
   height: 40px;
   min-width: 0;
   width: 100%;
-  border: 1px solid hsl(var(--border));
-  border-radius: 8px;
-  background: hsl(var(--background));
+  border: 1px solid hsl(var(--input));
+  border-radius: var(--radius-control);
+  background: hsl(var(--card));
   color: hsl(var(--foreground));
   padding: 0 12px;
   font-size: 14px;
@@ -911,9 +908,9 @@ textarea.setting-editor {
   min-width: 0;
   width: 100%;
   min-height: 160px;
-  border: 1px solid hsl(var(--border));
-  border-radius: 8px;
-  background: hsl(var(--background));
+  border: 1px solid hsl(var(--input));
+  border-radius: var(--radius-control);
+  background: hsl(var(--card));
   color: hsl(var(--foreground));
   padding: 12px;
   font-size: 14px;
@@ -941,6 +938,12 @@ textarea.setting-editor {
 .muted-note {
   color: hsl(var(--muted-foreground));
   font-size: 12px;
+}
+
+.hint {
+  color: hsl(var(--muted-foreground));
+  font-size: var(--text-small);
+  line-height: 1.45;
 }
 
 .toggle-row {
@@ -980,41 +983,37 @@ textarea.setting-editor {
 }
 
 .issue-badge {
-  border-radius: 999px;
   background: hsl(var(--destructive) / 0.12);
   color: hsl(var(--destructive));
-  padding: 5px 9px;
-  font-size: 12px;
-  font-weight: 800;
 }
 
 .error-box {
   border: 1px solid hsl(var(--destructive) / 0.4);
-  border-radius: 12px;
+  border-radius: var(--radius-inner);
   background: hsl(var(--destructive) / 0.08);
   color: hsl(var(--destructive));
   padding: 12px;
-  font-size: 13px;
+  font-size: var(--text-base);
   font-weight: 700;
 }
 
 .success-box {
   border: 1px solid hsl(var(--success) / 0.35);
-  border-radius: 12px;
+  border-radius: var(--radius-inner);
   background: hsl(var(--success) / 0.1);
   color: hsl(var(--success));
   padding: 12px;
-  font-size: 13px;
+  font-size: var(--text-base);
   font-weight: 700;
 }
 
 .help-box {
-  border: 1px solid hsl(var(--border));
-  border-radius: 12px;
-  background: hsl(var(--muted));
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: hsl(var(--surface));
   color: hsl(var(--muted-foreground));
   padding: 12px 14px;
-  font-size: 13px;
+  font-size: var(--text-base);
   line-height: 1.45;
 }
 
@@ -1203,11 +1202,33 @@ textarea.setting-editor {
 .form-field textarea {
   min-width: 0;
   width: 100%;
-  border: 1px solid hsl(var(--border));
-  border-radius: 8px;
-  background: hsl(var(--background));
+  border: 1px solid hsl(var(--input));
+  border-radius: var(--radius-control);
+  background: hsl(var(--card));
   color: hsl(var(--foreground));
   padding: 8px 12px;
   font: inherit;
   font-size: 14px;
+}
+
+/* Mono-Etikett (Schrift-Rolle "Etikett"): nur Status-/Typ-Marker, Metadaten,
+   Modell-/Schluesselnamen, Tabellenkoepfe, kleine Abschnittsueberschriften. */
+th,
+.field-label,
+.issue-badge {
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Etikett als Chip (blasse Flaeche kommt aus der jeweiligen Regel).
+   KEIN display hier: der Block steht am Dateiende und wuerde sonst
+   display:none aus @media-Regeln ueberschreiben (z. B. .top-status unter 900px). */
+.issue-badge {
+  border-radius: var(--radius-label);
+  padding: 4px 6px;
+  line-height: 1;
 }

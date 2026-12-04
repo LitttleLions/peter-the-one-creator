@@ -67,12 +67,21 @@ def plan_for(root: Path, meta: dict, scope: str = "book", chapters=None):
 
 
 class GatingTests(unittest.TestCase):
-    def test_module_aus_und_kapitelexport_geben_nichts(self) -> None:
+    def test_module_aus_gibt_nichts(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_data(root)
             self.assertIsNone(plan_for(root, meta_with(False, False)))
-            self.assertIsNone(plan_for(root, meta_with(), scope="chapter"))
+            self.assertIsNone(plan_for(root, meta_with(False, False), scope="chapter"))
+
+    def test_kapitelexport_bekommt_die_extras_seines_kapitels(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_data(root)
+            plan = plan_for(root, meta_with(), scope="chapter")
+            other = plan_for(root, meta_with(), scope="chapter", chapters=[chapter("002")])
+        self.assertEqual((len(plan.context), len(plan.mottos)), (1, 1))
+        self.assertFalse(other)
 
     def test_nur_ein_modul(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

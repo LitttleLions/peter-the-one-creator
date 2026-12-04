@@ -4,6 +4,9 @@ Ausführlicher Plan mit allen Werten und Selektoren: [plan-design-flaechen.md](.
 
 ## Arbeitsanweisung für den Umsetzer (Sonnet)
 
+
+> **Änderung 2026-12-04 (Nutzer):** Es wird nur auf EINEM Branch gearbeitet. Der Branch `design/flaechen-dashboard` wurde nach D1 in `feature/editions-module` zusammengeführt und gelöscht; alle weiteren Phasen (D2 ff.) werden direkt auf `feature/editions-module` committet. Wo im Plan `design/flaechen-dashboard` steht, gilt `feature/editions-module`.
+
 1. **Zuerst lesen:** `AGENTS.md` (Repo-Root), dann `docs/plan-design-flaechen.md` vollständig, dann diese Checkliste. Den Mail Desk (`C:\code\motivatier-mail-desk`) nur bei Unklarheit lesen, nie ändern.
 2. **Branch:** `design/flaechen-dashboard`, abgezweigt von `feature/editions-module`. Nie auf `main`. **Kein Push** ohne ausdrückliche Freigabe.
 3. **Reihenfolge strikt:** D0 → D1 → … → D8. Keine Phase überspringen oder zusammenlegen.

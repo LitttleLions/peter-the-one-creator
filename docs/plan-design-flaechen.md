@@ -12,6 +12,9 @@
 
 ## 1. Befund (Ist-Analyse)
 
+
+> **Änderung 2026-12-04 (Nutzer):** Es wird nur auf EINEM Branch gearbeitet. Der Branch `design/flaechen-dashboard` wurde nach D1 in `feature/editions-module` zusammengeführt und gelöscht; alle weiteren Phasen (D2 ff.) werden direkt auf `feature/editions-module` committet. Wo im Plan `design/flaechen-dashboard` steht, gilt `feature/editions-module`.
+
 ### 1.1 Stack – belegt
 
 | Frage | Befund | Beleg |

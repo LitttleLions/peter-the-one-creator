@@ -64,7 +64,7 @@ export function ModelsPage({ bookId }: { bookId: string }) {
                     disabled={save.isPending}
                     onChange={(event) => save.mutate({ defaults: { [topic.key]: event.target.value } })}
                   >
-                    <option value="">Eingebaut: {data?.builtin[topic.key] ?? "Standard des Schritts"}</option>
+                    <option value="">Eingebaut: {data?.builtin?.[topic.key] ?? "Standard des Schritts"}</option>
                     {shortlist.map((id) => <option key={id} value={id}>{byId.has(id) ? modelLabel(byId.get(id)!) : id}</option>)}
                   </select>
                 </label>

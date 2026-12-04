@@ -1000,14 +1000,16 @@ def context_heading(meta: dict[str, Any]) -> str:
 def extras_for_export(
     meta: dict[str, Any], output_root: Path, style: str, chapters: list[ChapterExport], scope: str
 ) -> ExtrasPlan | None:
-    """Kontextseiten und Zeit-Zitate vor den Kapiteln, sonst None (beide Module aus, Kapitelexport).
+    """Kontextseiten und Zeit-Zitate nach der Kapitelueberschrift, sonst None (beide Module aus).
+
+    Gilt fuer Buch- und Kapitelexport; ein Kapitelexport bekommt nur die Extras seines Kapitels.
 
     Der Plan ist falsch (`bool(plan)`), solange keine freigegebene Seite und kein gueltiges
     Zitat vorliegt. Warnungen gehen auf stderr und ins Manifest; der Export bricht nie ab.
     """
     context = module_enabled(meta, "context_page")
     epigraph = module_enabled(meta, "epigraph")
-    if scope != "book" or not (context or epigraph):
+    if not (context or epigraph):
         return None
     plan = build_extras_plan(
         output_root, style, chapters, context=context, epigraph=epigraph, heading=context_heading(meta)

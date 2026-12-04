@@ -39,30 +39,30 @@ _(Umsetzer trägt hier Stellen ein, die nur mit JSX-/Strukturänderung lösbar w
 
 ## D0 – Vorbereitung
 
-**Status:** offen · Datum: – · Commit: –
+**Status:** erledigt · Datum: 2026-12-04 · Commit: `be4af42`
 
-- [ ] D0.1 `git status --short --branch`: Branch `feature/editions-module`, fremde Änderungen notiert
-- [ ] D0.2 Branch `design/flaechen-dashboard` angelegt
-- [ ] D0.3 Ausgangsprüfung grün (Python, tsc, vitest, build)
-- [ ] D0.4 Zählung „vorher“ unten eingetragen
-- [ ] D0.5 Ausgangs-Screenshots aller Routen (nicht im Repo)
-- [ ] D0.6 Commit der zwei Plan-Dateien
+- [x] D0.1 `git status --short --branch`: Branch `feature/editions-module`, fremde Änderungen notiert
+- [x] D0.2 Branch `design/flaechen-dashboard` angelegt
+- [x] D0.3 Ausgangsprüfung grün (Python, tsc, vitest, build)
+- [x] D0.4 Zählung „vorher“ unten eingetragen
+- [x] D0.5 Ausgangs-Screenshots aller Routen (nicht im Repo)
+- [x] D0.6 Commit der zwei Plan-Dateien
 
-Notizen:
+Notizen: D0.1: außer den zwei Plan-Dateien war der Arbeitsbaum sauber (keine fremden `books/…`-Änderungen). D0.3: Python 874 Tests OK (1 übersprungen), tsc ohne Fehler, vitest 49 Tests in 6 Dateien grün, build grün. D0.5: nur Übersicht als Screenshot (Browser-Fenster ca. 800 px breit) plus Basiswerte per JS; Checkbox-Radius auf `/translate` = `0px`; Panel-Schatten `0 2px 12px -2px`, Body-Schrift Plus Jakarta Sans. Die übrigen Routen wurden nicht einzeln vorab fotografiert.
 
 ## D1 – Tokens und Schrift
 
-**Status:** offen · Datum: – · Commit: – · Schrift-Variante: –
+**Status:** wartet auf Nutzer · Datum: 2026-12-04 · Commit: (Hash wird im D2-Commit nachgetragen) · Schrift-Variante: A (lokal gebündelt)
 
-- [ ] D1.1 Zeile 1 `@import`: Variante B ersetzt bzw. Variante A gelöscht
-- [ ] D1.2 `:root`-Block durch Token-Block ersetzt (Werte exakt laut Plan)
-- [ ] D1.3 sonst keine Selektor-Änderung (Diff geprüft)
-- [ ] D1.4 Prüfbefehle grün
-- [ ] D1.5 Browser: Body-Schrift Inter, `document.fonts.check` ok
-- [ ] D1.6 nur bei F1 = A: Pakete installiert, Imports in `main.tsx`, `woff2` in `dist/assets`, keine Google-Anfrage (sonst „entfällt“)
-- [ ] D1.7 Bericht an den Nutzer (URL `/books/aelita/overview`)
+- [x] D1.1 Zeile 1 `@import`: Variante B ersetzt bzw. Variante A gelöscht (A: Zeile samt Leerzeile gelöscht)
+- [x] D1.2 `:root`-Block durch Token-Block ersetzt (Werte exakt laut Plan)
+- [x] D1.3 sonst keine Selektor-Änderung (Diff geprüft)
+- [x] D1.4 Prüfbefehle grün
+- [x] D1.5 Browser: Body-Schrift Inter, `document.fonts.check` ok
+- [x] D1.6 nur bei F1 = A: Pakete installiert, Imports in `main.tsx`, `woff2` in `dist/assets`, keine Google-Anfrage (sonst „entfällt“)
+- [x] D1.7 Bericht an den Nutzer (URL `/books/aelita/overview`)
 
-Notizen:
+Notizen: Installiert `@fontsource/inter` und `@fontsource/jetbrains-mono` (beide `^5.3.0`); `package-lock.json` änderte sich nur um diese zwei Pakete. `dist/assets` enthält 39 `woff2` (Inter latin/latin-ext/cyrillic/cyrillic-ext/greek/greek-ext je 300–700, JetBrains Mono latin 500 u. a.), Kyrillisch ist also abgedeckt. Dev-Server: keine Anfrage an Google, Inter 400/600/700 (latin + cyrillic) geladen; `JetBrains Mono` wird erst ab D3 benutzt (vorher nicht angefordert; `document.fonts.load` lädt die Datei lokal).
 
 ## D2 – Karten, Buttons, Umschalter-Pille
 
@@ -200,20 +200,20 @@ Befehle: Plan D8.1. Werte vom Planer am 2026-12-04 ermittelt; Umsetzer bestätig
 
 | Art | Planer 2026-12-04 | D0 (bestätigt) | vor D8 | nach D8 | Ziel |
 |---|---|---|---|---|---|
-| Feste `border-radius` (px) | 28 (12px ×13, 8px ×8, 999px ×6, 10px ×1) | | | | 0 (+1 `inherit`) |
-| Feste `box-shadow` | 1 | | | | 0 |
-| Feste Farben (ohne Token) | 5 | | | | 4 (Log) |
-| `font-size: 13px` | 12 | | | | 1 (Lesetext) |
-| `font-weight: 800` | 7 | | | | 0 |
-| Nutzungen `hsl(var(--background))` | 11 | | | | 0 |
-| Inline-Styles in TSX | 1 (funktional) | | | | 1 |
+| Feste `border-radius` (px) | 28 (12px ×13, 8px ×8, 999px ×6, 10px ×1) | 28 (12px ×13, 8px ×8, 999px ×6, 10px ×1) | | | 0 (+1 `inherit`) |
+| Feste `box-shadow` | 1 | 1 (Zeile 271, `.panel`) | | | 0 |
+| Feste Farben (ohne Token) | 5 | 5 (Zeilen 607, 608, 631, 636, 980) | | | 4 (Log) |
+| `font-size: 13px` | 12 | 12 | | | 1 (Lesetext) |
+| `font-weight: 800` | 7 | 7 | | | 0 |
+| Nutzungen `hsl(var(--background))` | 11 | 11 | | | 0 |
+| Inline-Styles in TSX | 1 (funktional) | 1 (`App.tsx:936`) | | | 1 |
 
 ## Gesamt-Status
 
 | Phase | Inhalt | Status | Datum | Commit |
 |---|---|---|---|---|
-| D0 | Vorbereitung, Branch, Plan-Commit | offen | – | – |
-| D1 | Tokens und Schrift | offen | – | – |
+| D0 | Vorbereitung, Branch, Plan-Commit | erledigt | 2026-12-04 | `be4af42` |
+| D1 | Tokens und Schrift | wartet auf Nutzer | 2026-12-04 | (Hash wird im D2-Commit nachgetragen) |
 | D2 | Karten, Buttons, Umschalter-Pille | offen | – | – |
 | D3 | Felder, Etiketten, Hinweise, Tabellen | offen | – | – |
 | D4 | App-Rahmen und Übersicht | offen | – | – |

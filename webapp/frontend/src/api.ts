@@ -39,6 +39,7 @@ import type {
   MarketingContext,
   NamesPlanResponse,
   NoteChange,
+  NotesAllResponse,
   NotesChapterResponse,
   NotesOverviewResponse,
   MarketingJobRequest,
@@ -452,6 +453,10 @@ export function applyNamesPlan(bookId: string, planHash: string): Promise<{ appl
 
 export function getNotesOverview(bookId: string, style: string): Promise<NotesOverviewResponse> {
   return requestJson<NotesOverviewResponse>(bookUrl(bookId, "edition/notes", style));
+}
+
+export function getNotesAll(bookId: string, style: string): Promise<NotesAllResponse> {
+  return requestJson<NotesAllResponse>(bookUrl(bookId, "edition/notes-all", style));
 }
 
 export function getNotesChapter(bookId: string, chapter: string, style: string): Promise<NotesChapterResponse> {

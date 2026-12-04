@@ -42,6 +42,7 @@ from lib.edition_review import (  # noqa: E402
     characters_view,
     names_apply,
     names_plan,
+    notes_all,
     notes_overview,
     notes_view,
     update_characters,
@@ -1548,6 +1549,16 @@ def create_app(repo_root: Path = REPO_ROOT) -> FastAPI:
         chosen = style or str(book.get("style_mode") or "")
         rows = _review_call(notes_overview, book_output_root(root, book), chosen)
         return jsonable({"book_id": book_id, "style": chosen, "chapters": rows}, root)
+
+    @app.get("/api/books/{book_id}/edition/notes-all")
+    def api_edition_notes_all(
+        book_id: str, request: Request, style: str | None = Query(default=None)
+    ) -> dict[str, Any]:
+        root = _repo_root(request)
+        book = _load_book_or_404(root, book_id)
+        chosen = style or str(book.get("style_mode") or "")
+        data = _review_call(notes_all, book_output_root(root, book), chosen)
+        return jsonable({"book_id": book_id, **data}, root)
 
     @app.get("/api/books/{book_id}/edition/notes/{chapter}")
     def api_edition_notes_get(

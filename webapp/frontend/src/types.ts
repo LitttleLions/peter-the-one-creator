@@ -811,6 +811,13 @@ export type NotesChapterResponse = {
   footnotes: FootnoteNote[];
 };
 
+export type NotesAllResponse = {
+  book_id: string;
+  style: string;
+  chapters: { chapter: string; revision: string; stale: boolean }[];
+  notes: (FootnoteNote & { chapter: string })[];
+};
+
 export type NoteChange = {
   id: string;
   status?: "proposed" | "approved" | "rejected";

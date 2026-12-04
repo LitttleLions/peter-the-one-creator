@@ -1,0 +1,11 @@
+.notes-list-bar {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(150px, 1fr) minmax(200px, 2fr);
+  gap: 12px;
+}
+
+.notes-list-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

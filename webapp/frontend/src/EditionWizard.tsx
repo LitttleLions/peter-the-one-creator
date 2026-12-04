@@ -21,6 +21,7 @@ import {
   startEnrichJob
 } from "./api";
 import {
+  FOOTNOTE_TYPE_LABEL,
   STAGE_STATE_LABEL,
   costConfirmText,
   firstActionableStage,
@@ -30,6 +31,7 @@ import {
   type NoteDraft
 } from "./editionStages";
 import { ModelPicker, useBookModel } from "./ModelPicker";
+import { NotesList } from "./NotesList";
 import type { BibleCharacter, EditionStage, FootnoteType, MottoEntry, StageState } from "./types";
 
 const STAGES_REFETCH_MS = 5_000;
@@ -39,13 +41,6 @@ const DOT_CLASS: Record<StageState, string> = {
   stale: "stale",
   blocked: "",
   skipped: ""
-};
-const FOOTNOTE_TYPE_LABEL: Record<FootnoteType, string> = {
-  foreign: "Fremdsprache",
-  archaic: "Altes Wort",
-  history: "Geschichte",
-  culture: "Kultur",
-  unit: "Maßeinheit"
 };
 
 type Intensity = "light" | "medium" | "dense";
@@ -455,6 +450,7 @@ function NamesPanel({ bookId, locked, onChanged }: BodyProps) {
 
 function NotesPanel({ bookId, style, locked, onChanged }: BodyProps) {
   const [chapter, setChapter] = useState<string | null>(null);
+  const [mode, setMode] = useState<"list" | "chapters">("list");
   const overview = useQuery({ queryKey: ["notes", bookId, style], queryFn: () => getNotesOverview(bookId, style) });
   if (chapter) {
     return (
@@ -468,6 +464,24 @@ function NotesPanel({ bookId, style, locked, onChanged }: BodyProps) {
       />
     );
   }
+  const modeSwitch = (
+    <div className="action-row">
+      <button className={`button compact ${mode === "list" ? "primary" : "secondary"}`} type="button" onClick={() => setMode("list")}>
+        Liste: alle Noten
+      </button>
+      <button className={`button compact ${mode === "chapters" ? "primary" : "secondary"}`} type="button" onClick={() => setMode("chapters")}>
+        Nach Kapiteln
+      </button>
+    </div>
+  );
+  if (mode === "list") {
+    return (
+      <div className="stack-panel">
+        {modeSwitch}
+        <NotesList bookId={bookId} style={style} locked={locked} onChanged={onChanged} />
+      </div>
+    );
+  }
   if (overview.isLoading) {
     return <div className="table-state">Kapitel werden geladen...</div>;
   }
@@ -477,6 +491,8 @@ function NotesPanel({ bookId, style, locked, onChanged }: BodyProps) {
   const sum = (field: "proposed" | "approved" | "rejected") =>
     overview.data.chapters.reduce((total, row) => total + (row[field] ?? 0), 0);
   return (
+    <div className="stack-panel">
+      {modeSwitch}
     <div className="table-wrap-scroll">
       <table>
         <thead><tr><th>Kapitel</th><th>Offen</th><th>Freigegeben</th><th>Abgelehnt</th><th>Hinweis</th><th /></tr></thead>
@@ -510,6 +526,7 @@ function NotesPanel({ bookId, style, locked, onChanged }: BodyProps) {
           </tr>
         </tfoot>
       </table>
+    </div>
     </div>
   );
 }

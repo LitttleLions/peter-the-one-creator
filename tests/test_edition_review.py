@@ -149,6 +149,13 @@ class NotesReviewTests(PipelineTestCase):
         self.assertEqual(rows[0]["proposed"], 2)
         self.assertFalse(rows[1]["has_file"])
 
+    def test_alle_noten_buchweit_mit_kapitel_und_revision(self) -> None:
+        data = er.notes_all(self.out, "stil")
+        self.assertEqual([c["chapter"] for c in data["chapters"]], ["001"])
+        self.assertTrue(data["chapters"][0]["revision"])
+        self.assertEqual([n["id"] for n in data["notes"]], ["fn_001_01", "fn_001_02"])
+        self.assertTrue(all(n["chapter"] == "001" and "context" in n for n in data["notes"]))
+
     def test_freigeben_ablehnen_und_bearbeiten(self) -> None:
         view = self.view()
         result = er.update_notes(self.out, "stil", "001", revision=view["revision"], changes=[

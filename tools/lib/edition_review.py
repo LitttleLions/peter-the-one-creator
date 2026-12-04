@@ -301,6 +301,24 @@ def notes_view(output_root: Path, style: str, chapter: str) -> dict[str, Any]:
     }
 
 
+def notes_all(output_root: Path, style: str) -> dict[str, Any]:
+    """Alle Noten des Buchs in einer Liste (für die Listenfreigabe), je Kapitel mit Revision."""
+    _check_style(style)
+    chapters: list[dict[str, Any]] = []
+    notes: list[dict[str, Any]] = []
+    for chapter in chapter_ids(output_root, style):
+        path = enrichment_path(output_root, style, chapter)
+        try:
+            if load_enrichment(path) is None:
+                continue
+            view = notes_view(output_root, style, chapter)
+        except (EnrichError, ReviewError):
+            continue
+        chapters.append({"chapter": chapter, "revision": view["revision"], "stale": view["stale"]})
+        notes.extend({**note, "chapter": chapter} for note in view["footnotes"])
+    return {"style": style, "chapters": chapters, "notes": notes}
+
+
 def _load_blocked_names(output_root: Path) -> list[str]:
     path = bible_path(output_root)
     if not path.exists():

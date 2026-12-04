@@ -56,6 +56,74 @@ export function splitAtPhrase(context: string, phrase: string): [string, string,
   return [context.slice(0, match.index), match[0], context.slice(match.index + match[0].length)];
 }
 
+export const FOOTNOTE_TYPE_LABEL: Record<FootnoteNote["type"], string> = {
+  foreign: "Fremdsprache",
+  archaic: "Altes Wort",
+  history: "Geschichte",
+  culture: "Kultur",
+  unit: "Maßeinheit"
+};
+
+export type NoteStatus = FootnoteNote["status"];
+export type NoteListEntry = FootnoteNote & { chapter: string };
+export type NoteFilter = { status: NoteStatus | "all"; chapter: string; query: string };
+
+export const noteKey = (note: { chapter: string; id: string }): string => `${note.chapter}/${note.id}`;
+
+/** Filter der Listenansicht: Status, Kapitel und Suchtext (in Phrase, Note und Kontext). */
+export function filterNotes(notes: NoteListEntry[], filter: NoteFilter): NoteListEntry[] {
+  const query = filter.query.trim().toLowerCase();
+  return notes.filter(
+    (note) =>
+      (filter.status === "all" || note.status === filter.status) &&
+      (!filter.chapter || note.chapter === filter.chapter) &&
+      (!query || `${note.phrase} ${note.note} ${note.context}`.toLowerCase().includes(query))
+  );
+}
+
+export type NoteBatchItem = { chapter: string; id: string; change: NoteChange };
+export type NoteBatchResult = { done: string[]; failed: { key: string; message: string }[] };
+
+/**
+ * Speichert Änderungen kapitelweise. Scheitert ein Kapitel als Ganzes (die Freigabe prüft jede Note),
+ * wird jede Note einzeln versucht, damit eine schlechte Note die übrigen nicht blockiert.
+ * `save` liefert die neue Revision der Kapiteldatei.
+ */
+export async function saveNoteBatch(
+  items: NoteBatchItem[],
+  revisions: Record<string, string>,
+  save: (chapter: string, revision: string, changes: NoteChange[]) => Promise<string>
+): Promise<NoteBatchResult> {
+  const result: NoteBatchResult = { done: [], failed: [] };
+  const byChapter = new Map<string, NoteBatchItem[]>();
+  for (const item of items) {
+    byChapter.set(item.chapter, [...(byChapter.get(item.chapter) ?? []), item]);
+  }
+  for (const [chapter, group] of byChapter) {
+    let revision = revisions[chapter];
+    try {
+      revision = await save(chapter, revision, group.map((item) => item.change));
+      result.done.push(...group.map(noteKey));
+      continue;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (group.length === 1) {
+        result.failed.push({ key: noteKey(group[0]), message });
+        continue;
+      }
+    }
+    for (const item of group) {
+      try {
+        revision = await save(chapter, revision, [item.change]);
+        result.done.push(noteKey(item));
+      } catch (error) {
+        result.failed.push({ key: noteKey(item), message: error instanceof Error ? error.message : String(error) });
+      }
+    }
+  }
+  return result;
+}
+
 export type NoteDraft = { note?: string; type?: FootnoteNote["type"]; status?: FootnoteNote["status"] };
 
 /** Nur tatsächlich geänderte Felder an den Server schicken. */

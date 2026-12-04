@@ -212,7 +212,6 @@ def estimate_step(
 # Schaltbar in export.yaml, aber der Export wertet sie noch nicht aus (geplant fuer spaeter).
 UNIMPLEMENTED_MODULES = {
     "relation_map": "Beziehungskarte",
-    "character_cards": "Figurenkarten",
     "map": "Karte",
 }
 
@@ -461,6 +460,10 @@ def edition_stages(*, repo_root: Path, book: dict[str, Any], style: str) -> dict
         warnings.append("Modul „Fußnoten“ ist aktiv, aber keine Note ist freigegeben.")
     if modules["cast_list"]["enabled"] and by_status["approved"] == 0:
         warnings.append("Modul „Personenverzeichnis“ ist aktiv, aber keine Figur ist freigegeben.")
+    if modules["character_cards"]["enabled"] and not any(
+        c.get("main") and str(c.get("status") or "proposed") == "approved" for c in characters
+    ):
+        warnings.append("Modul „Figurenkarten“ ist aktiv, aber keine freigegebene Hauptfigur ist markiert.")
     for name, label in UNIMPLEMENTED_MODULES.items():
         if modules[name]["enabled"]:
             warnings.append(f"Modul „{label}“ ist eingeschaltet, wird vom Export aber noch nicht umgesetzt.")

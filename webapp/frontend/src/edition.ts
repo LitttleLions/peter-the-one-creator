@@ -7,7 +7,7 @@ export const EDITION_MODULES: EditionModuleInfo[] = [
   { id: "footnotes", label: "Fussnoten", help: "Erklaerungen zu Fremdwoertern, alten Massen, Personen und Anspielungen. Im EPUB als Pop-up, im PDF am Kapitelende." },
   { id: "cast_list", label: "Personenverzeichnis", help: "Gruppierte Liste der Figuren hinter der Titelei, spoilerfrei." },
   { id: "relation_map", label: "Beziehungskarte", help: "Grafik der Beziehungen zwischen den Figuren beim Personenverzeichnis.", implemented: false },
-  { id: "character_cards", label: "Figurenkarten", help: "Referenzbilder je Figur fuer gleichbleibendes Aussehen in den Kapitelbildern.", implemented: false },
+  { id: "character_cards", label: "Figurenkarten", help: "Steckbrief je Hauptfigur (Name, Rolle, erster Auftritt, Beziehungen) hinter dem Personenverzeichnis. Hauptfiguren markierst du bei den Figuren; spoilerfrei." },
   { id: "epigraph", label: "Zeit-Zitat", help: "Kuratiertes Zitat aus gemeinfreier Quelle (work/mottos.yaml) unter der Kapitelueberschrift." },
   { id: "context_page", label: "Kontextseite", help: "Kurze Einordnung zum Kapitel (drei Absaetze, gerahmt) nach der Kapitelueberschrift; nur freigegebene Seiten." },
   { id: "map", label: "Karte", help: "Landkarte, wenn die Handlung Orte bewegt.", implemented: false }

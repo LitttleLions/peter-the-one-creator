@@ -44,6 +44,15 @@ from lib.asset_images import MASTER_DIRNAME
 from lib.book_project import find_book as find_book_project
 from lib.credits import apply_editor_credit, publisher_label
 from lib.cast_list import DEFAULT_HEADING as CAST_HEADING, cast_html, cast_markdown, cast_plain_rows, load_cast
+from lib.character_cards import (
+    CARDS_CSS_EPUB,
+    CARDS_CSS_PRINT,
+    DEFAULT_HEADING as CARDS_HEADING,
+    cards_html,
+    cards_markdown,
+    cards_plain_rows,
+    load_cards,
+)
 from lib.edition import load_edition, module_enabled
 from lib.edition_extras import CONTEXT_HEADING, ExtrasPlan, build_extras_plan, extras_css
 from lib.enrich_footnotes import (
@@ -971,6 +980,20 @@ def cast_heading(meta: dict[str, Any]) -> str:
     return str(front_matter_config(meta).get("cast_heading") or CAST_HEADING)
 
 
+def cards_for_export(meta: dict[str, Any], scope: str):
+    """Figurenkarten fuer den Buchexport, sonst None (Modul aus, Kapitelexport, keine Karten)."""
+    if scope != "book" or not module_enabled(meta, "character_cards"):
+        return None
+    card_set = load_cards(meta)
+    for warning in card_set.warnings:
+        print(f"Hinweis Figurenkarten: {warning}", file=sys.stderr)
+    return card_set if card_set.cards else None
+
+
+def cards_heading(meta: dict[str, Any]) -> str:
+    return str(front_matter_config(meta).get("cards_heading") or CARDS_HEADING)
+
+
 def notes_heading(meta: dict[str, Any]) -> str:
     return str(front_matter_config(meta).get("notes_heading") or NOTES_HEADING)
 
@@ -1189,6 +1212,9 @@ def render_export_markdown(
     cast = cast_list_for_export(meta, scope)
     if cast:
         lines.extend(cast_markdown(cast, cast_heading(meta)))
+    cards = cards_for_export(meta, scope)
+    if cards:
+        lines.extend(cards_markdown(cards, cards_heading(meta)))
     page_break_before_chapter = bool(meta.get("output", {}).get("page_break_before_chapter", True))
     last_group_id = None
     has_groups = bool(meta.get("structure_groups"))
@@ -1504,6 +1530,9 @@ def render_pdf_html(
     cast = cast_list_for_export(meta, scope)
     if cast:
         lines.extend(cast_html(cast, cast_heading(meta)))
+    cards = cards_for_export(meta, scope)
+    if cards:
+        lines.extend(cards_html(cards, cards_heading(meta)))
 
     last_group_id = None
     has_groups = bool(meta.get("structure_groups"))
@@ -1720,6 +1749,7 @@ def write_pdf_css(path: Path) -> Path:
         "}\n"
         ".castpage .cast-item { margin: 0 0 1.6mm 4mm; text-indent: -4mm; font-size: 0.95em; line-height: 1.3; }\n"
         ".cast-name { font-weight: bold; }\n"
+        + CARDS_CSS_PRINT +
         "sup.noteref { font-size: 0.72em; line-height: 0; vertical-align: super; text-indent: 0; margin: 0 0.12em 0 0.18em; }\n"
         "sup.noteref a { color: inherit; text-decoration: none; }\n"
         ".chapter-notes { margin-top: 9mm; padding-top: 3mm; border-top: 0.5pt solid #444; text-align: left; hyphens: none; }\n"
@@ -2113,6 +2143,22 @@ def write_docx(
                 person_par.paragraph_format.line_spacing = 1.12
         document.add_page_break()
 
+    cards = cards_for_export(meta, scope)
+    if cards:
+        document.add_heading(cards_heading(meta), 1)
+        for kind, text in cards_plain_rows(cards):
+            card_par = document.add_paragraph()
+            card_run = card_par.add_run(text)
+            card_par.paragraph_format.space_after = Pt(2)
+            if kind == "name":
+                card_run.bold = True
+                card_par.paragraph_format.space_before = Pt(10)
+            elif kind == "meta":
+                card_run.italic = True
+            elif kind == "relation":
+                card_par.paragraph_format.left_indent = Inches(0.25)
+        document.add_page_break()
+
     page_break_before_chapter = bool(meta.get("output", {}).get("page_break_before_chapter", True))
     last_group_id = None
     for cidx, chapter in enumerate(chapters):
@@ -2414,6 +2460,7 @@ def write_epub_css(path: Path, extras: bool = False) -> Path:
         ".cast-name {\n"
         "  font-weight: bold;\n"
         "}\n"
+        + CARDS_CSS_EPUB +
         "\n"
         ".imprintpage .imprint-title {\n"
         "  margin-bottom: 0.45em;\n"

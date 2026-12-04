@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from lib.character_cards import CARDS_CSS_PRINT
 from lib.print_spec import PrintSpec
 
 ILLUSTRATION_MAX_WIDTH_RATIO = 0.72
@@ -181,6 +182,7 @@ def build_paperback_css(spec: PrintSpec, css_path: Path, page_count: int) -> str
         f"  widows: 2;\n"
         f"}}\n"
         f".cast-name {{ font-weight: 600; }}\n"
+        f"{CARDS_CSS_PRINT}"
         f"sup.noteref {{ font-size: 0.72em; line-height: 0; vertical-align: super; text-indent: 0; }}\n"
         f"sup.noteref a {{ color: inherit; text-decoration: none; }}\n"
         f".chapter-notes {{\n"

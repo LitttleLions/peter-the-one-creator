@@ -110,6 +110,11 @@ def slim_model(raw: Any, *, now: datetime | None = None) -> dict[str, Any] | Non
     model_id = raw["id"]
     if not model_id.startswith(ALLOWED_PROVIDER_PREFIXES) or any(p.match(model_id) for p in _LEGACY_OPENAI):
         return None
+    if model_id.endswith(":batch"):
+        return None  # asynchrone Batch-Variante, fuer unsere Sofort-Aufrufe unbrauchbar
+    outputs = (raw.get("architecture") or {}).get("output_modalities")
+    if isinstance(outputs, list) and outputs != ["text"]:
+        return None  # Bild-/Audio-Ausgabe: keine Textmodelle
     pricing = raw.get("pricing") or {}
     price_in, price_out = _price_per_mtok(pricing.get("prompt")), _price_per_mtok(pricing.get("completion"))
     if price_in is None or price_out is None:
@@ -170,7 +175,12 @@ def fetch_live_models(
     *, api_key: str | None = None, http_get: Callable[[str, dict[str, str]], dict[str, Any]] | None = None,
     now: datetime | None = None,
 ) -> list[dict[str, Any]]:
-    key = (api_key if api_key is not None else os.getenv("OPENROUTER_API_KEY", "")).strip()
+    if api_key is None:
+        from dotenv import load_dotenv
+
+        load_dotenv(Path(__file__).resolve().parents[2] / ".env", override=False)
+        api_key = os.getenv("OPENROUTER_API_KEY", "")
+    key = api_key.strip()
     if not key:
         raise ModelsLiveError("OPENROUTER_API_KEY fehlt; die Live-Modellliste braucht den Schluessel.")
     data = (http_get or _default_get)(MODELS_URL, {"Authorization": f"Bearer {key}", "X-Title": "peter-the-one"})

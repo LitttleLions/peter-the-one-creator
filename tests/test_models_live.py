@@ -44,6 +44,9 @@ class SlimTests(unittest.TestCase):
         self.assertIsNone(self.slim(raw("google/teuer", ts(2026, 6), price_out="0.000050")))  # > 20 USD
         self.assertIsNone(self.slim(raw("google/gratis-unklar", ts(2026, 6), price_in="-1")))
         self.assertIsNone(self.slim(raw("google/abgelaufen", ts(2026, 6), expiration_date="2026-11-01")))
+        self.assertIsNone(self.slim(raw("google/neu:batch", ts(2026, 6))))
+        self.assertIsNone(self.slim(raw("google/bild", ts(2026, 6), architecture={"output_modalities": ["image", "text"]})))
+        self.assertIsNotNone(self.slim(raw("google/text", ts(2026, 6), architecture={"output_modalities": ["text"]})))
         self.assertIsNone(self.slim({"id": 5}))
         self.assertIsNone(self.slim(raw("google/ohne-preis", ts(2026, 6), price_in="x")))
 

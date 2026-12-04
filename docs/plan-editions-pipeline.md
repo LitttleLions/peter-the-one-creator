@@ -93,6 +93,13 @@ Stufen: 1 Profil, 2 Analyse, 3 Figuren prüfen, 4 Namen, 5 Fußnoten, 6 Noten pr
 - [x] **Beifang (Nutzerhinweise)**: Fußnotenmarker mit Abstand (PDF/EPUB-CSS); EPUB-Notenblock steht direkt hinter dem Kapiteltext statt hinter dem Bild des nächsten Kapitels auf eigener Seite; Hauptfigur-Markierung und eigener Listentext je Figur (Bibel-Felder `main`, `cast_text`, Gruppe „Hauptfiguren“ steht im Personenverzeichnis zuerst, Handpflege übersteht neue Analysen).
 - [ ] **Offen**: Sichtprobe PDF/EPUB mit echten Kontextseiten (Aelita: noch keine erzeugt, KI-Lauf wartet auf Kostenfreigabe); Zitate für Aelita muss der Nutzer aus gemeinfreien Quellen liefern.
 
+## Beifang 2026-12-04: Live-Modellauswahl
+
+- `tools/lib/models_live.py` holt die OpenRouter-Modellliste live (`GET /api/models/live`, `?refresh=true`): nur Textmodelle ohne `:batch`, Anbieter-Allowlist, höchstens 20 USD je Mio. Tokens, jünger als 12 Monate, 1 h Cache unter `var/cache/` mit Fallback auf den alten Stand. Die Kostenschätzung nimmt Preise notfalls aus diesem Cache.
+- Dashboard: Modellauswahl (je Schritt gemerkt) bei Analyse, Fußnoten und Kontextseiten; leer = Standardmodell des Schritts. Modell-IDs werden serverseitig geprüft.
+- `OpenRouterClient.for_structured(model)` schaltet Reasoning ab und fällt auf `low` zurück, wenn ein Modell es verlangt.
+- Messung Kapitel 003 (Kontextseite): `gemini-2.5-flash-lite` 1870/1875 Zeichen (zu lang), `gemini-3.5-flash-lite` 1441 (gültig, knapp), `claude-haiku-5.5` 1526 (zu lang, Wiederholung), `claude-sonnet-5.5` 1243 (gültig, konkret, ca. 0,014 USD).
+
 ## Phase P: Pilot zweites Buch
 
 - [ ] **P.1** Buch wählen (E2), Gruppen und fremdsprachige Stellen prüfen.

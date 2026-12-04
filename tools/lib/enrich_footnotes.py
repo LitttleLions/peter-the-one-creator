@@ -480,7 +480,7 @@ def build_llm_footnotes(
     cap = note_cap(count_words(scenes), intensity)
     if client is None:
         try:
-            client = OpenRouterClient.from_env(model_override=model_name)
+            client = OpenRouterClient.for_structured(model_name)
         except OpenRouterError as exc:
             raise EnrichError(str(exc)) from exc
     terms = list(known_terms or [])

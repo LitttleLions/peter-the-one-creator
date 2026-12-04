@@ -20,13 +20,14 @@ def model_prices(model_id: str | None) -> tuple[float, float] | None:
     try:
         entry = load_models_registry().get(model_id)
     except ModelError:
-        return None
-    if not entry:
-        return None
-    price_in, price_out = entry.get("price_in_usd_per_mtok"), entry.get("price_out_usd_per_mtok")
+        entry = None
+    price_in, price_out = (entry or {}).get("price_in_usd_per_mtok"), (entry or {}).get("price_out_usd_per_mtok")
     if isinstance(price_in, (int, float)) and isinstance(price_out, (int, float)):
         return float(price_in), float(price_out)
-    return None
+    # Nicht im Katalog oder ohne Preis: Preis aus der zwischengespeicherten Live-Liste (kein Netzwerk).
+    from lib.models_live import cached_price
+
+    return cached_price(model_id)
 
 
 def build_estimate(

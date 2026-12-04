@@ -44,6 +44,7 @@ import type {
   MarketingJobRequest,
   XClipJobRequest,
   HiggsfieldModelsResponse,
+  LiveModelsResponse,
   ReviewArtifactsResponse,
   ReviewFixRequest,
   ReviewJobRequest,
@@ -207,6 +208,10 @@ export function getStyleTest(bookId: string, chapter: string, scene?: string): P
 
 export function getModels(): Promise<ModelsResponse> {
   return requestJson<ModelsResponse>("/api/models");
+}
+
+export function getLiveModels(refresh = false): Promise<LiveModelsResponse> {
+  return requestJson<LiveModelsResponse>(`/api/models/live${refresh ? "?refresh=true" : ""}`);
 }
 
 export function getHiggsfieldModels(): Promise<HiggsfieldModelsResponse> {

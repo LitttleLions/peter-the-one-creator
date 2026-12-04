@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from lib import dashboard_jobs
+from lib.models_live import is_safe_model_id
 from lib.book_analysis import (
     DEFAULT_MODEL as ANALYZE_DEFAULT_MODEL,
     AnalysisError,
@@ -136,6 +137,8 @@ def estimate_step(
     if step not in STEPS:
         raise PipelineError(f"Unbekannte Stufe: {step!r} (erlaubt: {', '.join(STEPS)})")
     _check_style(style)
+    if model and not is_safe_model_id(model):
+        raise PipelineError(f"Ungueltige Modell-ID: {model!r}")
     output_root = book_output_root(repo_root, book)
     all_ids = chapter_ids(output_root, style)
     if not all_ids:

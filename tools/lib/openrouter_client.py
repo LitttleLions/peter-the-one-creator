@@ -103,6 +103,17 @@ class OpenRouterClient:
     last_finish_reason: str = ""
 
     @classmethod
+    def for_structured(cls, model: Optional[str] = None) -> "OpenRouterClient":
+        """Client fuer kurze, strukturierte Antworten (JSON): ohne verdecktes Reasoning.
+
+        Reasoning-faehige Modelle verbrauchen sonst ungefragt Denkbudget aus `max_tokens`
+        und liefern zu wenig oder keinen Text.
+        """
+        client = cls.from_env(model_override=model)
+        client.reasoning_effort = "none"
+        return client
+
+    @classmethod
     def from_env(
         cls,
         model_override: Optional[str] = None,
@@ -196,6 +207,14 @@ class OpenRouterClient:
                     raise OpenRouterError(
                         f"OpenRouter 429 (Rate Limit): {r.text[:300]}"
                     )
+                if (
+                    r.status_code == 400
+                    and (payload.get("reasoning") or {}).get("effort") == "none"
+                    and "reasoning is mandatory" in r.text.lower()
+                ):
+                    # Manche Anbieter erzwingen Reasoning: einmal mit dem kleinsten Budget wiederholen.
+                    payload["reasoning"] = {"effort": "low"}
+                    continue
                 if r.status_code >= 400:
                     # 4xx — kein Retry, sondern harter Fehler
                     raise OpenRouterError(

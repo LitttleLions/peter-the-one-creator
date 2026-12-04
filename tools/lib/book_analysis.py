@@ -407,7 +407,7 @@ def build_llm_chapter(
     model_name = model or DEFAULT_MODEL
     if client is None:
         try:
-            client = OpenRouterClient.from_env(model_override=model_name)
+            client = OpenRouterClient.for_structured(model_name)
         except OpenRouterError as exc:
             raise AnalysisError(str(exc)) from exc
     entry_list = list(entries or [])

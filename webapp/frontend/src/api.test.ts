@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { applyNamesPlan, estimateEditionStep, getContextPage, getMottos, saveContextPage, saveMottos, startEnrichContextJob, formatProgress, getEditionStages, getNotesChapter, isConflictError, saveBibleCharacters, saveNotesChapter, startEnrichJob, getBookEdition, getBookNames, getBookWebsite, getLog, getLogs, getWebsiteBooks, jobEventsUrl, parseSseJobPayload, planAction, saveBookEdition, saveBookSettings, saveBookWebsite, startAnalyzeBookJob, startBuildShelfWebsiteJob, startBuildWebpageDistJob, startExportJob, startReviewJob, startTranslateBatchJob } from "./api";
+import { getLiveModels, applyNamesPlan, estimateEditionStep, getContextPage, getMottos, saveContextPage, saveMottos, startEnrichContextJob, formatProgress, getEditionStages, getNotesChapter, isConflictError, saveBibleCharacters, saveNotesChapter, startEnrichJob, getBookEdition, getBookNames, getBookWebsite, getLog, getLogs, getWebsiteBooks, jobEventsUrl, parseSseJobPayload, planAction, saveBookEdition, saveBookSettings, saveBookWebsite, startAnalyzeBookJob, startBuildShelfWebsiteJob, startBuildWebpageDistJob, startExportJob, startReviewJob, startTranslateBatchJob } from "./api";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -390,6 +390,14 @@ describe("edition wizard api", () => {
       method: "POST",
       body: expect.stringContaining('"step":"footnotes"')
     }));
+  });
+
+  it("liest die Live-Modellliste, mit Refresh nur auf Wunsch", async () => {
+    const fetchMock = mockOk({ models: [], fetched_at: 1, source: "live", error: null });
+    await getLiveModels();
+    await getLiveModels(true);
+    expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/models/live", expect.any(Object));
+    expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/models/live?refresh=true", expect.any(Object));
   });
 
   it("startet Enrich-Jobs mit Kostenfreigabe", async () => {

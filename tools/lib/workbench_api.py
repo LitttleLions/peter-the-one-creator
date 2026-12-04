@@ -613,6 +613,14 @@ def _require_paid_ok(provider: str, dry_run: bool, allow_paid_llm: bool) -> None
         )
 
 
+def _safe_model(model: str) -> str:
+    from lib.models_live import is_safe_model_id
+
+    if not is_safe_model_id(model):
+        raise ValueError(f"Ungueltige Modell-ID: {model!r}")
+    return model
+
+
 def build_enrich_command(options: EnrichOptions) -> list[str]:
     provider = str(options.provider or "none").strip().lower()
     if provider not in {"auto", "none", "openrouter"}:
@@ -635,7 +643,7 @@ def build_enrich_command(options: EnrichOptions) -> list[str]:
             raise ValueError(f"Unbekannte Intensitaet: {options.intensity}")
         cmd.extend(["--intensity", options.intensity])
     if options.model:
-        cmd.extend(["--model", options.model])
+        cmd.extend(["--model", _safe_model(options.model)])
     if options.overwrite:
         cmd.append("--overwrite")
     if options.dry_run:
@@ -657,7 +665,7 @@ def build_enrich_context_command(options: EnrichContextOptions) -> list[str]:
         if options.end_chapter:
             cmd.extend(["--to", _safe_chapter(options.end_chapter, "end_chapter")])
     if options.model:
-        cmd.extend(["--model", options.model])
+        cmd.extend(["--model", _safe_model(options.model)])
     if options.overwrite:
         cmd.append("--overwrite")
     if options.dry_run:
@@ -688,7 +696,7 @@ def build_analyze_book_command(options: AnalyzeBookOptions) -> list[str]:
         if options.end_chapter:
             cmd.extend(["--to", _safe_chapter(options.end_chapter, "end_chapter")])
     if options.model:
-        cmd.extend(["--model", options.model])
+        cmd.extend(["--model", _safe_model(options.model)])
     if options.overwrite:
         cmd.append("--overwrite")
     if options.dry_run:

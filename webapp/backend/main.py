@@ -112,6 +112,7 @@ from lib.workbench_api import (  # noqa: E402
 )
 from lib.workbench_state import book_by_id, chapter_rows, load_books, load_models  # noqa: E402
 from lib.ollama_client import list_ollama_models  # noqa: E402
+from lib.models_live import ModelsLiveError, live_models  # noqa: E402
 from lib.higgsfield_models import (  # noqa: E402
     list_higgsfield_models,
     load_higgsfield_model_catalog,
@@ -1735,6 +1736,14 @@ def create_app(repo_root: Path = REPO_ROOT) -> FastAPI:
     def api_models(request: Request) -> dict[str, Any]:
         root = _repo_root(request)
         return {"models": jsonable(load_models(root), root)}
+
+    @app.get("/api/models/live")
+    def api_models_live(request: Request, refresh: bool = Query(default=False)) -> dict[str, Any]:
+        root = _repo_root(request)
+        try:
+            return live_models(root, refresh=refresh)
+        except ModelsLiveError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
 
     @app.get("/api/higgsfield-models")
     def api_higgsfield_models(request: Request) -> dict[str, Any]:

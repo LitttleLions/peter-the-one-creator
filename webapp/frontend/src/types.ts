@@ -558,6 +558,7 @@ export type AnalyzeBookRequest = {
   end_chapter?: string;
   overwrite?: boolean;
   dry_run?: boolean;
+  model?: string;
 };
 
 export type StageState = "done" | "todo" | "blocked" | "stale" | "skipped";
@@ -631,6 +632,7 @@ export type EnrichJobRequest = {
   chapter?: string;
   overwrite?: boolean;
   allow_paid_llm?: boolean;
+  model?: string;
 };
 
 export type EnrichContextJobRequest = {
@@ -641,6 +643,27 @@ export type EnrichContextJobRequest = {
   chapter?: string;
   overwrite?: boolean;
   allow_paid_llm?: boolean;
+  model?: string;
+};
+
+export type LiveModel = {
+  id: string;
+  name: string;
+  provider: string;
+  created: string | null;
+  freshness: "current" | "unknown";
+  description: string;
+  context_length: number;
+  max_completion_tokens: number | null;
+  price_in_usd_per_mtok: number;
+  price_out_usd_per_mtok: number;
+};
+
+export type LiveModelsResponse = {
+  models: LiveModel[];
+  fetched_at: number;
+  source: "live" | "cache" | "stale-cache";
+  error: string | null;
 };
 
 export type ContextStatus = "proposed" | "approved" | "rejected";

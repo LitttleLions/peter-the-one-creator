@@ -242,7 +242,7 @@ def build_llm_context(
     model_name = model or CONTEXT_MODEL
     if client is None:
         try:
-            client = OpenRouterClient.from_env(model_override=model_name)
+            client = OpenRouterClient.for_structured(model_name)
         except OpenRouterError as exc:
             raise EnrichError(str(exc)) from exc
     usage: dict[str, Any] = {}

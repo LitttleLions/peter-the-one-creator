@@ -135,6 +135,25 @@ class BackendApiTests(unittest.TestCase):
         self.assertEqual(models.status_code, 200)
         self.assertEqual(models.json()["models"][0]["id"], "anthropic/claude-sonnet-4.6")
 
+    def test_live_models_endpoint(self) -> None:
+        payload = {"models": [{"id": "google/neu"}], "fetched_at": 1.0, "source": "live", "error": None}
+        with patch("webapp.backend.main.live_models", return_value=payload) as mocked:
+            ok = self.client.get("/api/models/live?refresh=true")
+        self.assertEqual((ok.status_code, ok.json()["models"][0]["id"]), (200, "google/neu"))
+        self.assertTrue(mocked.call_args.kwargs["refresh"])
+        from lib.models_live import ModelsLiveError
+
+        with patch("webapp.backend.main.live_models", side_effect=ModelsLiveError("kein Schluessel")):
+            bad = self.client.get("/api/models/live")
+        self.assertEqual((bad.status_code, bad.json()["detail"]), (502, "kein Schluessel"))
+
+    def test_ungueltige_modell_id_wird_abgelehnt(self) -> None:
+        response = self.client.post(
+            "/api/books/sample/edition/estimate",
+            json={"step": "context", "style": "stil", "scope": "book", "model": "../boese id"},
+        )
+        self.assertGreaterEqual(response.status_code, 400)
+
     def test_names(self) -> None:
         response = self.client.get("/api/books/sample/names")
 

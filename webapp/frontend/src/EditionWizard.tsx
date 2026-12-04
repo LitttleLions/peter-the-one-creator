@@ -29,6 +29,7 @@ import {
   splitAtPhrase,
   type NoteDraft
 } from "./editionStages";
+import { ModelPicker, useStoredModel } from "./ModelPicker";
 import type { BibleCharacter, EditionStage, FootnoteType, MottoEntry, StageState } from "./types";
 
 const STAGES_REFETCH_MS = 5_000;
@@ -202,21 +203,23 @@ function StageBody(props: BodyProps) {
 function RunPanel({ stage, bookId, style, footnoteIntensity, locked, onJobStarted, step }: BodyProps & { step: "analyze" | "footnotes" }) {
   const [provider, setProvider] = useState<"none" | "openrouter">("none");
   const [overwrite, setOverwrite] = useState(false);
+  const [storedModel, setModel] = useStoredModel(step);
+  const model = provider === "openrouter" && storedModel ? storedModel : undefined;
   const isAnalysis = step === "analyze";
   const estimateMutation = useMutation({
     mutationFn: () =>
-      estimateEditionStep(bookId, { step, style, provider, intensity: footnoteIntensity, overwrite })
+      estimateEditionStep(bookId, { step, style, provider, model, intensity: footnoteIntensity, overwrite })
   });
   const startMutation = useMutation({
     mutationFn: async () => {
-      const estimate = await estimateEditionStep(bookId, { step, style, provider, intensity: footnoteIntensity, overwrite });
+      const estimate = await estimateEditionStep(bookId, { step, style, provider, model, intensity: footnoteIntensity, overwrite });
       const what = isAnalysis ? "Die Analyse" : "Die Fußnoten-Erzeugung";
       if (provider === "openrouter" && !window.confirm(costConfirmText(estimate, what))) {
         return null;
       }
       return isAnalysis
-        ? startAnalyzeBookJob({ action: "analyze_book", book_id: bookId, style, provider, overwrite, allow_paid_llm: provider === "openrouter" })
-        : startEnrichJob({ action: "enrich", book_id: bookId, style, provider, intensity: footnoteIntensity, overwrite, allow_paid_llm: provider === "openrouter" });
+        ? startAnalyzeBookJob({ action: "analyze_book", book_id: bookId, style, provider, model, overwrite, allow_paid_llm: provider === "openrouter" })
+        : startEnrichJob({ action: "enrich", book_id: bookId, style, provider, model, intensity: footnoteIntensity, overwrite, allow_paid_llm: provider === "openrouter" });
     },
     onSuccess: (result) => {
       if (result) {
@@ -244,6 +247,7 @@ function RunPanel({ stage, bookId, style, footnoteIntensity, locked, onJobStarte
             <option value="openrouter">OpenRouter (KI, kostet Tokens)</option>
           </select>
         </label>
+        {provider === "openrouter" && <ModelPicker value={storedModel} onChange={setModel} />}
       </div>
       <div className="toggle-row">
         <label>
@@ -266,7 +270,7 @@ function RunPanel({ stage, bookId, style, footnoteIntensity, locked, onJobStarte
         <button className="button primary" type="button" disabled={locked || startMutation.isPending} onClick={() => startMutation.mutate()}>
           {isAnalysis ? "Analyse starten" : "Vorschläge erzeugen"}
         </button>
-        <code>{style} / {provider}</code>
+        <code>{style} / {provider}{model ? ` / ${model}` : ""}</code>
       </div>
     </div>
   );
@@ -622,9 +626,11 @@ function ContextPanel({ bookId, style, locked, onJobStarted, onChanged }: BodyPr
   const [chapter, setChapter] = useState<string | null>(null);
   const [overwrite, setOverwrite] = useState(false);
   const [scopeChapter, setScopeChapter] = useState("");
+  const [storedModel, setModel] = useStoredModel("context");
+  const model = storedModel || undefined;
   const overview = useQuery({ queryKey: ["context", bookId, style], queryFn: () => getContextOverview(bookId, style) });
   const scope = scopeChapter.trim() ? ("chapter" as const) : ("book" as const);
-  const request = { step: "context" as const, style, provider: "openrouter" as const, scope, chapter: scopeChapter.trim() || undefined, overwrite };
+  const request = { step: "context" as const, style, provider: "openrouter" as const, model, scope, chapter: scopeChapter.trim() || undefined, overwrite };
   const estimateMutation = useMutation({ mutationFn: () => estimateEditionStep(bookId, request) });
   const startMutation = useMutation({
     mutationFn: async () => {
@@ -634,7 +640,7 @@ function ContextPanel({ bookId, style, locked, onJobStarted, onChanged }: BodyPr
       }
       return startEnrichContextJob({
         action: "enrich_context", book_id: bookId, style, scope, chapter: scopeChapter.trim() || undefined,
-        overwrite, allow_paid_llm: true
+        model, overwrite, allow_paid_llm: true
       });
     },
     onSuccess: (result) => {
@@ -659,6 +665,7 @@ function ContextPanel({ bookId, style, locked, onJobStarted, onChanged }: BodyPr
           <span>Nur Kapitel (leer = ganzes Buch)</span>
           <input value={scopeChapter} placeholder="z. B. 003" onChange={(event) => setScopeChapter(event.target.value)} />
         </label>
+        <ModelPicker value={storedModel} onChange={setModel} />
       </div>
       <div className="toggle-row">
         <label>

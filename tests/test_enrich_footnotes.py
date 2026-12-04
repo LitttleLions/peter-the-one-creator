@@ -399,6 +399,49 @@ class HardeningTests(unittest.TestCase):
         plan = ef.FootnotePlan(applied=[{**item(scene=1, paragraph=1, phrase="Wer"), "id": "fn_1_01", "chapter": "1", "number": 1}])
         self.assertEqual(plan.apply_markdown("1", 1, "Werst ist nicht Wer da."), "Werst ist nicht Wer[^fn_1_01] da.")
 
+    def test_spekulative_note_wird_verworfen(self) -> None:
+        for text in ("Vermutlich ein Wegemaß.", "Eine fiktive Figur.", "Der Autor spielt hier an."):
+            valid, errors = ef.validate_footnotes([item(note=text)], SCENES, cap=5)
+            self.assertEqual(valid, [], text)
+            self.assertTrue(any("spekulativ" in e for e in errors))
+
+    def test_phrase_hoechstens_vier_woerter(self) -> None:
+        paragraph = {1: ["Er sah eine sehr lange schwarze Werst heute."]}
+        valid, errors = ef.validate_footnotes(
+            [item(scene=1, paragraph=1, phrase="eine sehr lange schwarze Werst")], paragraph, cap=5
+        )
+        self.assertEqual(valid, [])
+        self.assertTrue(any("Wörter" in e for e in errors))
+
+    def test_figurenname_in_phrase_bekommt_keine_note(self) -> None:
+        scenes = {1: ["Ingenieur M. S. Los stand am Tor."]}
+        valid, errors = ef.validate_footnotes(
+            [item(scene=1, paragraph=1, phrase="Ingenieur M. S. Los", note="Erfinder.", type_="history")],
+            scenes, cap=5, blocked_names=["Los"],
+        )
+        self.assertEqual(valid, [])
+        self.assertTrue(any("Buchfigur" in e for e in errors))
+        ok, _ = ef.validate_footnotes(
+            [item(scene=1, paragraph=1, phrase="Tor", note="Eingang.", type_="culture")],
+            scenes, cap=5, blocked_names=["Los"],
+        )
+        self.assertEqual(len(ok), 1)
+
+    def test_figurennamen_nur_nicht_abgelehnte(self) -> None:
+        bible = {"characters": [
+            {"name": "Los", "aliases": ["Mstislaw", "L"], "status": "approved"},
+            {"name": "Machno", "aliases": [], "status": "rejected"},
+            {"name": "Katja", "aliases": ["Katjuscha"], "status": "proposed"},
+        ]}
+        self.assertEqual(ef.character_names(bible), ["Los", "Mstislaw", "Katja", "Katjuscha"])
+        self.assertEqual(ef.character_names(None), [])
+
+    def test_prompt_nennt_figuren_und_verbote(self) -> None:
+        prompt = ef._user_prompt(chapter_id="003", scenes=SCENES, cap=3, known_terms=[], blocked_names=["Los", "Katja"])
+        self.assertIn("Los, Katja", prompt)
+        self.assertIn("Vermutungen", prompt)
+        self.assertIn("leere Liste", prompt)
+
     def test_kapitelschluessel_numerisch(self) -> None:
         self.assertLess(ef.chapter_key("9"), ef.chapter_key("10"))
         self.assertLess(ef.chapter_key("003"), ef.chapter_key("003a"))

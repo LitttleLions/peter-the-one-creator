@@ -32,6 +32,7 @@ FOOTNOTE_TYPES = ("foreign", "archaic", "history", "culture", "unit")
 STATUSES = ("proposed", "approved", "rejected")
 MAX_NOTE_WORDS = 40
 MAX_PHRASE_CHARS = 60
+MAX_PHRASE_WORDS = 4
 DEFAULT_NOTES_HEADING = "Anmerkungen"
 DEFAULT_GLOSSARY_HEADING = "Glossar"
 MAX_OUTPUT_TOKENS = 3000  # max_tokens je Aufruf in build_llm_footnotes
@@ -78,6 +79,13 @@ def note_cap(words: int, intensity: str) -> int:
 
 def count_words(scenes: dict[int, list[str]]) -> int:
     return sum(len(p.split()) for paragraphs in scenes.values() for p in paragraphs)
+
+
+# Unsichere Formulierungen verraten eine geratene Erklaerung; solche Noten fallen weg.
+_HEDGE = re.compile(
+    r"(?<!\w)(fiktiv\w*|vermutlich|möglicherweise|wahrscheinlich|angeblich|vielleicht|der Autor|des Autors)(?!\w)",
+    re.IGNORECASE,
+)
 
 
 def phrase_pattern(phrase: str) -> re.Pattern[str]:
@@ -160,9 +168,14 @@ def validate_footnotes(
     scenes: dict[int, list[str]],
     *,
     cap: int,
+    blocked_names: Iterable[str] = (),
 ) -> tuple[list[dict[str, Any]], list[str]]:
-    """Prueft Roh-Eintraege. Gibt (gueltige, nach Stelle sortiert; Fehlermeldungen) zurueck."""
+    """Prueft Roh-Eintraege. Gibt (gueltige, nach Stelle sortiert; Fehlermeldungen) zurueck.
+
+    `blocked_names`: Namen der Buchfiguren; eine Phrase, die einen davon enthaelt, bekommt keine Note.
+    """
     errors: list[str] = []
+    blocked = [n.casefold() for n in blocked_names if len(_clean(n)) >= 3]
     accepted: list[tuple[tuple[int, int, int], dict[str, Any]]] = []
     spans: dict[tuple[int, int], list[tuple[int, int]]] = {}
     seen: set[str] = set()
@@ -190,8 +203,16 @@ def validate_footnotes(
         if len(note.split()) > MAX_NOTE_WORDS:
             errors.append(f"Note länger als {MAX_NOTE_WORDS} Wörter: {_label(item)}")
             continue
-        if not phrase or len(phrase) > MAX_PHRASE_CHARS:
-            errors.append(f"Phrase leer oder länger als {MAX_PHRASE_CHARS} Zeichen: {_label(item)}")
+        if not phrase or len(phrase) > MAX_PHRASE_CHARS or len(phrase.split()) > MAX_PHRASE_WORDS:
+            errors.append(
+                f"Phrase leer oder länger als {MAX_PHRASE_WORDS} Wörter/{MAX_PHRASE_CHARS} Zeichen: {_label(item)}"
+            )
+            continue
+        if _HEDGE.search(note):
+            errors.append(f"Note klingt spekulativ (nur belegbare Erklärungen): {_label(item)}")
+            continue
+        if any(phrase_starts(phrase.casefold(), name) for name in blocked):
+            errors.append(f"Phrase enthält den Namen einer Buchfigur, dazu gibt es keine Note: {_label(item)}")
             continue
         if scene not in scenes or not 1 <= paragraph <= len(scenes[scene]):
             errors.append(f"Szene oder Absatz unbekannt: {_label(item)}")
@@ -346,6 +367,8 @@ def check_enrichment(
             warnings.append(f"{nid}: Note länger als {MAX_NOTE_WORDS} Wörter.")
         if note.get("type") not in FOOTNOTE_TYPES:
             warnings.append(f"{nid}: Typ fehlt oder ungültig.")
+        if _HEDGE.search(_clean(note.get("note"))):
+            warnings.append(f"{nid}: Note klingt spekulativ, bitte prüfen.")
         scene = scenes.get(int(note.get("scene") or 0))
         paragraph = int(note.get("paragraph") or 0)
         if scene is None or not 1 <= paragraph <= len(scene) or len(phrase_starts(scene[paragraph - 1], note.get("phrase", ""))) != 1:
@@ -380,12 +403,19 @@ def _user_prompt(
     cap: int,
     known_terms: list[str],
     errors: list[str] | None = None,
+    blocked_names: list[str] | None = None,
 ) -> str:
     known = (
         "Diese Begriffe wurden in früheren Kapiteln bereits erklärt; schreibe dazu keine Note: "
         + ", ".join(known_terms)
         if known_terms
         else "Es gibt noch keine bereits erklärten Begriffe."
+    )
+    figures = (
+        "Figuren dieses Buches (zu ihnen schreibst du NIE eine Note, auch nicht zu Namen, die sie enthalten): "
+        + ", ".join(blocked_names)
+        if blocked_names
+        else "Zu Figuren des Buches schreibst du nie eine Note."
     )
     retry = ""
     if errors:
@@ -404,13 +434,18 @@ Welche Stellen eine Note verdienen (vier Kategorien):
 - culture: Bildungs- und Kulturanspielungen, soweit für die Szene nötig
 
 Verbote:
-- Keine Wörterbuchbegriffe, die jeder kennt.
+- Keine Wörterbuchbegriffe, die jeder kennt (Kleidungsstücke, Krankheiten, Alltagsgegenstände, Planeten, Himmelsrichtungen).
+- Nur Erklärungen, die du sicher weißt. Keine Vermutungen, keine Wörter wie "vermutlich", "möglicherweise", "fiktiv"; nichts über den Autor oder das Buch selbst.
+- Keine Note zu Figuren, Spitznamen oder Namen von Figuren der Handlung; keine Namensdeutungen.
+- Eine Note erklärt die Phrase selbst, nicht den Satz drumherum.
 - Keine Spoiler: Der Leser kennt nur dieses Kapitel und die davor, nichts Späteres.
 - Keine Aufsätze: höchstens {MAX_NOTE_WORDS} Wörter je Note (zähle nach).
 - Nichts erfinden; im Zweifel keine Note.
-- "phrase" muss WÖRTLICH und genau EINMAL im genannten Absatz stehen, möglichst kurz (ein bis drei Wörter).
+- "phrase" muss WÖRTLICH und genau EINMAL im genannten Absatz stehen, möglichst kurz (ein bis drei Wörter, nie mehr als vier).
+- Lieber weniger Noten als schwache: Höchstzahl ist eine Obergrenze, kein Ziel. Ohne sichere Erklärung: leere Liste.
 - Keine zwei Noten zum selben Begriff, keine überlappenden Phrasen.
 {known}
+{figures}
 
 Antworte mit genau diesem JSON ("scene" und "paragraph" aus den Markierungen [S.. A..]):
 {{"footnotes": [{{"scene": 1, "paragraph": 4, "phrase": "Werst", "note": "Russisches Wegemaß, etwa 1,07 km.", "type": "unit"}}]}}
@@ -438,6 +473,7 @@ def build_llm_footnotes(
     intensity: str,
     client: Any | None = None,
     known_terms: list[str] | None = None,
+    blocked_names: list[str] | None = None,
     retries: int = 1,
 ) -> EnrichmentFile:
     model_name = model or DEFAULT_MODEL
@@ -448,6 +484,7 @@ def build_llm_footnotes(
         except OpenRouterError as exc:
             raise EnrichError(str(exc)) from exc
     terms = list(known_terms or [])
+    names = list(blocked_names or [])
     usage: dict[str, Any] = {}
 
     def ask(errors: list[str] | None) -> list[Any] | str:
@@ -455,7 +492,7 @@ def build_llm_footnotes(
         try:
             raw = client.chat(
                 system=_SYSTEM_PROMPT,
-                user=_user_prompt(chapter_id=chapter_id, scenes=scenes, cap=cap, known_terms=terms, errors=errors),
+                user=_user_prompt(chapter_id=chapter_id, scenes=scenes, cap=cap, known_terms=terms, errors=errors, blocked_names=names),
                 temperature=0.2,
                 max_tokens=MAX_OUTPUT_TOKENS,
             )
@@ -477,7 +514,7 @@ def build_llm_footnotes(
         errors.append(items)
     else:
         collected = list(items)
-    valid, item_errors = validate_footnotes(collected, scenes, cap=cap)
+    valid, item_errors = validate_footnotes(collected, scenes, cap=cap, blocked_names=names)
     errors.extend(item_errors)
     attempt = 0
     while any("Obergrenze" not in e for e in errors) and attempt < retries:
@@ -487,7 +524,7 @@ def build_llm_footnotes(
             errors = [more]
             continue
         collected = [*valid, *more]
-        valid, errors = validate_footnotes(collected, scenes, cap=cap)
+        valid, errors = validate_footnotes(collected, scenes, cap=cap, blocked_names=names)
     if isinstance(items, str) and not valid and errors and errors[0].startswith("Antwort ist kein JSON"):
         raise EnrichError(f"Kapitel {chapter_id}: {errors[0]}")
     return EnrichmentFile(
@@ -780,6 +817,16 @@ def save_enrichment(path: Path, enrichment: EnrichmentFile) -> None:
     write_json_atomic(path, enrichment.to_dict())
 
 
+def character_names(bible: dict[str, Any] | None) -> list[str]:
+    """Namen und Kosenamen der Figuren (nicht abgelehnte); zu ihnen gibt es keine Fussnote."""
+    names: list[str] = []
+    for char in (bible or {}).get("characters") or []:
+        if char.get("status") == "rejected":
+            continue
+        names.extend([str(char.get("name") or ""), *[str(a) for a in char.get("aliases") or []]])
+    return list(dict.fromkeys(n.strip() for n in names if len(n.strip()) >= 3))
+
+
 def earlier_terms(output_root: Path, style: str, chapter_id: str, bible: dict[str, Any] | None) -> list[str]:
     """Begriffe, die in frueheren Kapiteln schon erklaert sind (Bibel und nicht abgelehnte Noten)."""
     here = chapter_key(chapter_id)
@@ -859,7 +906,7 @@ def enrich_chapters(
             known = earlier_terms(output_root, style, chapter_id, bible)
             result = build_llm_footnotes(
                 chapter_id=chapter_id, style=style, scenes=scenes, text_sha=digest, model=model,
-                intensity=intensity, client=client, known_terms=known,
+                intensity=intensity, client=client, known_terms=known, blocked_names=character_names(bible),
             )
         else:
             result = build_candidates(chapter_id=chapter_id, style=style, scenes=scenes, text_sha=digest, bible=bible)

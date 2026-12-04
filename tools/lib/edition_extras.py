@@ -679,6 +679,23 @@ def context_overview(output_root: Path, style: str) -> list[dict[str, Any]]:
     return rows
 
 
+def context_all(output_root: Path, style: str) -> dict[str, Any]:
+    """Alle vorhandenen Kontextseiten des Buchs (für die Listenfreigabe)."""
+    review = _review()
+    review._check_style(style)
+    from lib.book_analysis import chapter_ids
+
+    pages = []
+    for chapter in chapter_ids(output_root, style):
+        try:
+            if load_context(context_path(output_root, style, chapter)) is None:
+                continue
+            pages.append(context_view(output_root, style, chapter))
+        except (ExtrasError, review.ReviewError):
+            continue
+    return {"style": style, "pages": pages}
+
+
 def context_view(output_root: Path, style: str, chapter: str) -> dict[str, Any]:
     review = _review()
     review._check_chapter(output_root, style, chapter)

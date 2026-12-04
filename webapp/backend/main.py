@@ -28,6 +28,7 @@ if str(TOOLS_DIR) not in sys.path:
 from lib import dashboard_jobs  # noqa: E402
 from lib.book_project import book_project  # noqa: E402
 from lib.edition_extras import (  # noqa: E402
+    context_all,
     context_overview,
     context_view,
     mottos_view,
@@ -1642,6 +1643,16 @@ def create_app(repo_root: Path = REPO_ROOT) -> FastAPI:
         chosen = style or str(book.get("style_mode") or "")
         rows = _review_call(context_overview, book_output_root(root, book), chosen)
         return jsonable({"book_id": book_id, "style": chosen, "chapters": rows}, root)
+
+    @app.get("/api/books/{book_id}/edition/context-all")
+    def api_edition_context_all(
+        book_id: str, request: Request, style: str | None = Query(default=None)
+    ) -> dict[str, Any]:
+        root = _repo_root(request)
+        book = _load_book_or_404(root, book_id)
+        chosen = style or str(book.get("style_mode") or "")
+        data = _review_call(context_all, book_output_root(root, book), chosen)
+        return jsonable({"book_id": book_id, **data}, root)
 
     @app.get("/api/books/{book_id}/edition/context/{chapter}")
     def api_edition_context_get(

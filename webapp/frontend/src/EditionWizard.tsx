@@ -31,6 +31,7 @@ import {
   type NoteDraft
 } from "./editionStages";
 import { ModelPicker, useBookModel } from "./ModelPicker";
+import { ContextList } from "./ContextList";
 import { NotesList } from "./NotesList";
 import type { BibleCharacter, EditionStage, FootnoteType, MottoEntry, StageState } from "./types";
 
@@ -280,6 +281,7 @@ function CharactersPanel({ bookId, locked, onChanged }: BodyProps) {
   const query = useQuery({ queryKey: ["bible-characters", bookId], queryFn: () => getBibleCharacters(bookId) });
   const [drafts, setDrafts] = useState<Record<string, BibleCharacter["status"]>>({});
   const [edits, setEdits] = useState<Record<string, { main?: boolean; cast_text?: string }>>({});
+  const [onlyOpen, setOnlyOpen] = useState(false);
   const saveMutation = useMutation({
     mutationFn: (approveRest: boolean) =>
       saveBibleCharacters(bookId, { revision: query.data!.revision, statuses: drafts, approve_rest: approveRest, edits }),
@@ -317,13 +319,19 @@ function CharactersPanel({ bookId, locked, onChanged }: BodyProps) {
         einer eigenen Gruppe ganz oben; der Text für das Verzeichnis ersetzt den Satz vom ersten Auftreten (leer lassen =
         Satz behalten). Warnmarken sind Hinweise, keine Fehler.
       </p>
+      <div className="toggle-row">
+        <label>
+          <input type="checkbox" checked={onlyOpen} onChange={(event) => setOnlyOpen(event.target.checked)} />
+          <span>Nur offene Figuren zeigen ({stillOpen})</span>
+        </label>
+      </div>
       <div className="table-wrap-scroll">
         <table>
           <thead>
             <tr><th>Name</th><th>Ab Kap.</th><th>Haupt&shy;figur</th><th>Text im Personenverzeichnis</th><th>Hinweise</th><th>Status</th></tr>
           </thead>
           <tbody>
-            {rows.map((char) => (
+            {rows.filter((char) => !onlyOpen || statusOf(char) === "proposed" || char.id in drafts).map((char) => (
               <tr key={char.id}>
                 <td>
                   <strong>{char.name}</strong>
@@ -641,6 +649,7 @@ function NotesChapter({ bookId, style, chapter, locked, onBack, onChanged }: {
 
 function ContextPanel({ bookId, style, locked, onJobStarted, onChanged }: BodyProps) {
   const [chapter, setChapter] = useState<string | null>(null);
+  const [mode, setMode] = useState<"list" | "chapters">("list");
   const [overwrite, setOverwrite] = useState(false);
   const [scopeChapter, setScopeChapter] = useState("");
   const model = useBookModel(bookId, "context");
@@ -705,9 +714,18 @@ function ContextPanel({ bookId, style, locked, onJobStarted, onChanged }: BodyPr
           Kontextseiten erzeugen
         </button>
       </div>
-      {overview.isLoading && <div className="table-state">Kapitel werden geladen...</div>}
-      {overview.isError && <div className="error-box">{errorText(overview.error)}</div>}
-      {rows.length > 0 && (
+      <div className="action-row">
+        <button className={`button compact ${mode === "list" ? "primary" : "secondary"}`} type="button" onClick={() => setMode("list")}>
+          Liste: alle Seiten
+        </button>
+        <button className={`button compact ${mode === "chapters" ? "primary" : "secondary"}`} type="button" onClick={() => setMode("chapters")}>
+          Nach Kapiteln
+        </button>
+      </div>
+      {mode === "list" && <ContextList bookId={bookId} style={style} locked={locked} onChanged={onChanged} />}
+      {mode === "chapters" && overview.isLoading && <div className="table-state">Kapitel werden geladen...</div>}
+      {mode === "chapters" && overview.isError && <div className="error-box">{errorText(overview.error)}</div>}
+      {mode === "chapters" && rows.length > 0 && (
         <div className="table-wrap-scroll">
           <table>
             <thead><tr><th>Kapitel</th><th>Status</th><th>Zeichen</th><th>Hinweis</th><th /></tr></thead>

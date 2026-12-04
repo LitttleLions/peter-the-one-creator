@@ -18,6 +18,7 @@ import type {
   EditionStagesResponse,
   EnrichContextJobRequest,
   EnrichJobRequest,
+  ContextAllResponse,
   ContextOverviewResponse,
   ContextPageResponse,
   MottoEntry,
@@ -392,6 +393,10 @@ export function startEnrichContextJob(payload: EnrichContextJobRequest): Promise
 
 export function getContextOverview(bookId: string, style: string): Promise<ContextOverviewResponse> {
   return requestJson<ContextOverviewResponse>(bookUrl(bookId, "edition/context", style));
+}
+
+export function getContextAll(bookId: string, style: string): Promise<ContextAllResponse> {
+  return requestJson<ContextAllResponse>(bookUrl(bookId, "edition/context-all", style));
 }
 
 export function getContextPage(bookId: string, chapter: string, style: string): Promise<ContextPageResponse> {

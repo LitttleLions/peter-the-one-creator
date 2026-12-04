@@ -724,6 +724,12 @@ export type ContextPageResponse = {
   chapter_start: string;
 };
 
+export type ContextAllResponse = {
+  book_id: string;
+  style: string;
+  pages: ContextPageResponse[];
+};
+
 export type MottoEntry = {
   chapter: string;
   text: string;

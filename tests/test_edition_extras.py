@@ -166,6 +166,12 @@ class EnrichContextTests(ExtrasTestCase):
         self.assertEqual(prot["chapters"][0]["action"], "geschuetzt")
         self.assertEqual(len(client.calls), 1)
 
+    def test_context_all_liefert_vorhandene_seiten(self) -> None:
+        self.write_page("001", status="proposed")
+        data = ex.context_all(self.out, "stil")
+        self.assertEqual([p["chapter"] for p in data["pages"]], ["001"])
+        self.assertTrue(data["pages"][0]["revision"])
+
     def test_overwrite_ersetzt_unfreigegebene(self) -> None:
         self.write_page("001", status="proposed")
         client = FakeClient(reply([para(7, 400), para(8, 400), para(9, 400)]))

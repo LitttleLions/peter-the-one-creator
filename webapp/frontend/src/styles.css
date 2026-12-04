@@ -35,7 +35,7 @@
   --text-label: 11px;
 
   color: hsl(var(--foreground));
-  background: hsl(var(--background));
+  background: hsl(var(--canvas));
   font-family: var(--font-sans);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -50,7 +50,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: hsl(var(--background));
+  background: hsl(var(--canvas));
 }
 
 button,
@@ -84,14 +84,16 @@ button:disabled {
 
 .sidebar {
   position: sticky;
-  top: 0;
+  top: 12px;
   z-index: 20;
   display: flex;
-  height: 100vh;
+  height: calc(100vh - 24px);
   flex-direction: column;
   gap: 18px;
-  border-right: 1px solid hsl(var(--border));
+  margin: 12px 0 12px 12px;
+  border-radius: var(--radius);
   background: hsl(var(--card));
+  box-shadow: var(--shadow-card);
   padding: 24px 18px;
 }
 
@@ -131,8 +133,7 @@ button:disabled {
   color: hsl(var(--muted-foreground));
 }
 
-.brand-subtitle,
-.job-row em {
+.brand-subtitle {
   font-size: 12px;
   font-weight: 600;
 }
@@ -158,7 +159,7 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-pill);
   color: hsl(var(--muted-foreground));
   padding: 10px 14px;
   text-decoration: none;
@@ -166,7 +167,7 @@ button:disabled {
 }
 
 .nav-item:hover {
-  background: hsl(var(--secondary));
+  background: hsl(var(--surface));
   color: hsl(var(--foreground));
 }
 
@@ -179,9 +180,9 @@ button:disabled {
   display: flex;
   gap: 10px;
   margin-top: auto;
-  border-radius: 12px;
-  background: hsl(var(--secondary));
-  color: hsl(var(--secondary-foreground));
+  border-radius: var(--radius-inner);
+  background: hsl(var(--surface));
+  color: hsl(var(--muted-foreground));
   padding: 12px;
   font-size: 12px;
   line-height: 1.45;
@@ -196,8 +197,7 @@ button:disabled {
   top: 0;
   z-index: 10;
   height: 72px;
-  border-bottom: 1px solid hsl(var(--border));
-  background: hsl(var(--background) / 0.92);
+  background: hsl(var(--canvas) / 0.92);
   padding: 0 32px;
   backdrop-filter: blur(12px);
 }
@@ -217,12 +217,8 @@ button:disabled {
 }
 
 .top-status {
-  border-radius: 999px;
   background: hsl(var(--primary) / 0.12);
   color: hsl(var(--primary));
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 700;
 }
 
 .page-stack {
@@ -253,12 +249,8 @@ button:disabled {
 }
 
 .context-bar span {
-  border: 1px solid hsl(var(--border));
-  border-radius: 999px;
   background: hsl(var(--card));
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 700;
+  color: hsl(var(--muted-foreground));
 }
 
 .overview-grid {
@@ -308,7 +300,7 @@ button:disabled {
 .job-detail-head p,
 .empty-state p {
   margin: 5px 0 0;
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 
 .metric-grid {
@@ -319,8 +311,8 @@ button:disabled {
 
 .metric {
   min-height: 78px;
-  border-radius: 12px;
-  background: hsl(var(--muted));
+  border-radius: var(--radius-inner);
+  background: hsl(var(--surface));
   padding: 14px;
 }
 
@@ -378,13 +370,8 @@ button:disabled {
 .missing-chip {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--background));
+  background: hsl(var(--surface));
   color: hsl(var(--warning));
-  font-size: 12px;
-  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -501,11 +488,15 @@ th {
   align-items: center;
   gap: 10px;
   border: 1px solid transparent;
-  border-radius: 12px;
-  background: hsl(var(--muted));
+  border-radius: var(--radius-inner);
+  background: hsl(var(--surface));
   color: inherit;
   padding: 10px;
   text-align: left;
+}
+
+.job-row:hover {
+  background: hsl(var(--muted));
 }
 
 .job-row.selected {
@@ -519,6 +510,11 @@ th {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.job-row em {
+  background: hsl(var(--card));
+  color: hsl(var(--muted-foreground));
 }
 
 .status-dot {
@@ -653,10 +649,10 @@ th {
 .progress-line {
   display: flex;
   justify-content: space-between;
-  border-radius: 12px;
-  background: hsl(var(--muted));
+  border-radius: var(--radius-inner);
+  background: hsl(var(--surface));
   padding: 12px;
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 
 .log-tail {
@@ -664,7 +660,7 @@ th {
   flex: 1;
   overflow: auto;
   border: 1px solid hsl(var(--border));
-  border-radius: 12px;
+  border-radius: var(--radius-inner);
   background: hsl(230 25% 10%);
   color: hsl(230 20% 94%);
   padding: 12px;
@@ -967,8 +963,8 @@ textarea.setting-editor {
 .action-row code {
   max-width: 100%;
   overflow: hidden;
-  border-radius: 8px;
-  background: hsl(var(--muted));
+  border-radius: var(--radius-item);
+  background: hsl(var(--surface));
   color: hsl(var(--muted-foreground));
   padding: 8px 10px;
   font-size: 12px;
@@ -1070,6 +1066,10 @@ textarea.setting-editor {
   .sidebar {
     position: fixed;
     left: 0;
+    top: 0;
+    height: 100vh;
+    margin: 0;
+    border-radius: 0;
     transform: translateX(-104%);
     width: min(86vw, 320px);
     transition: transform 180ms ease;
@@ -1215,7 +1215,11 @@ textarea.setting-editor {
    Modell-/Schluesselnamen, Tabellenkoepfe, kleine Abschnittsueberschriften. */
 th,
 .field-label,
-.issue-badge {
+.issue-badge,
+.top-status,
+.context-bar span,
+.missing-chip,
+.job-row em {
   font-family: var(--font-label);
   font-size: var(--text-label);
   font-style: normal;
@@ -1227,7 +1231,11 @@ th,
 /* Etikett als Chip (blasse Flaeche kommt aus der jeweiligen Regel).
    KEIN display hier: der Block steht am Dateiende und wuerde sonst
    display:none aus @media-Regeln ueberschreiben (z. B. .top-status unter 900px). */
-.issue-badge {
+.issue-badge,
+.top-status,
+.context-bar span,
+.missing-chip,
+.job-row em {
   border-radius: var(--radius-label);
   padding: 4px 6px;
   line-height: 1;

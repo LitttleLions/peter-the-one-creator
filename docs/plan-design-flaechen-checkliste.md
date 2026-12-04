@@ -87,7 +87,7 @@ Notizen: Alle Punkte laut Plan umgesetzt, nur `styles.css`. **Abweichung (1 Zeil
 
 ## D3 – Felder, Etiketten, Hinweise, Tabellen, Statusboxen
 
-**Status:** wartet auf Nutzer · Datum: 2026-12-04 · Commit: (Hash wird im D4-Commit nachgetragen)
+**Status:** wartet auf Nutzer · Datum: 2026-12-04 · Commit: 4f56b12
 
 - [x] D3.1 Felder (5 Regeln inkl. `.form-field textarea` am Dateiende) weiß, `--input`, `--radius-control`
 - [x] D3.2 `.form-field span, .toggle-row span` Gewicht 600
@@ -107,28 +107,28 @@ Notizen: Alle Punkte laut Plan umgesetzt, nur `styles.css`, keine Abweichung vom
 
 ## D4 – App-Rahmen und Übersicht (Hauptansicht)
 
-**Status:** offen · Datum: – · Commit: –
+**Status:** wartet auf Nutzer · Datum: 2026-12-04 · Commit: (Hash wird im D5-Commit nachgetragen)
 
-- [ ] D4.1 `:root`/`body` Grund `--canvas`
-- [ ] D4.2 `.sidebar` schwebende Karte
-- [ ] D4.3 `@media (max-width: 900px)` `.sidebar` zurückgesetzt
-- [ ] D4.4 `.nav-item` Pille, Hover `--surface`
-- [ ] D4.5 `.sidebar-note` Fläche
-- [ ] D4.6 `.top-bar` ohne Linie, `--canvas / 0.92`
-- [ ] D4.7 `.top-status` Etikett
-- [ ] D4.8 `.context-bar span` Etikett weiß
-- [ ] D4.9 `.metric` Fläche
-- [ ] D4.10 `.missing-chip` Etikett
-- [ ] D4.11 `.job-row` Fläche + Hover vor `.selected`
-- [ ] D4.12 `.job-row em` Etikett weiß
-- [ ] D4.13 `.progress-line` Fläche, 14px
-- [ ] D4.14 `.log-tail` nur Radius
-- [ ] D4.15 `.action-row code` Fläche, `--radius-item`
-- [ ] D4.16 Panel-Beschreibungen 14px
-- [ ] D4.17 Prüfbefehle grün; Handy (< 900px): Seitenleiste ein/aus sauber, `.top-status` verborgen
-- [ ] D4.18 Bericht an den Nutzer (Übersicht Desktop + schmal)
+- [x] D4.1 `:root`/`body` Grund `--canvas`
+- [x] D4.2 `.sidebar` schwebende Karte
+- [x] D4.3 `@media (max-width: 900px)` `.sidebar` zurückgesetzt
+- [x] D4.4 `.nav-item` Pille, Hover `--surface`
+- [x] D4.5 `.sidebar-note` Fläche
+- [x] D4.6 `.top-bar` ohne Linie, `--canvas / 0.92`
+- [x] D4.7 `.top-status` Etikett
+- [x] D4.8 `.context-bar span` Etikett weiß
+- [x] D4.9 `.metric` Fläche
+- [x] D4.10 `.missing-chip` Etikett
+- [x] D4.11 `.job-row` Fläche + Hover vor `.selected`
+- [x] D4.12 `.job-row em` Etikett weiß
+- [x] D4.13 `.progress-line` Fläche, 14px
+- [x] D4.14 `.log-tail` nur Radius
+- [x] D4.15 `.action-row code` Fläche, `--radius-item`
+- [x] D4.16 Panel-Beschreibungen 14px
+- [x] D4.17 Prüfbefehle grün (Build, vitest); Handy (< 900px) vom Nutzer zu prüfen: Seitenleiste ein/aus, `.top-status` verborgen
+- [x] D4.18 Bericht an den Nutzer (Übersicht Desktop + schmal)
 
-Notizen:
+Notizen: Alle 16 Regeln laut Plan in `styles.css`, keine Abweichung. Nur Build und vitest geprüft; keine Browsermessung (Nutzerwunsch: kein eigenes Durchklicken). Die Handy-Ansicht (Seitenleiste unter 900px ohne 12px-Streifen) und die Großbuchstaben-Etiketten (A6) prüft der Nutzer.
 
 ## D5 – Übersetzen, Stiltest, Review, Export
 

@@ -146,7 +146,7 @@ Notizen: D5.1–D5.4 laut Plan in `styles.css`, keine Abweichung. Nur Build und 
 
 ## D6 – Edition und Modelle
 
-**Status:** wartet auf Nutzer · Datum: 2026-12-04 · Commit: (Hash wird im D7-Commit nachgetragen)
+**Status:** wartet auf Nutzer · Datum: 2026-12-04 · Commit: 8dbc196
 
 - [x] D6.1 `.stage-card` Fläche ohne Rand
 - [x] D6.2 `.stage-card .stage-head` + Hover
@@ -164,36 +164,36 @@ Notizen: D6.1–D6.7 laut Plan in `styles.css`, keine Abweichung; keine TSX-Änd
 
 ## D7 – Bilder, Namen, Logs, Buch-Setup, Buch-Settings, Website
 
-**Status:** offen · Datum: – · Commit: –
+**Status:** wartet auf Nutzer · Datum: 2026-12-04 · Commit: (Hash steht in der Gesamtübersicht)
 
-- [ ] D7.1 `.setting-preview` Fläche, 14px
-- [ ] D7.2 Sichtprüfung 6 Seiten, `.empty-state` allein = Karte, in Panel = Fläche
-- [ ] D7.3 `/website` Seitenleiste wie D4
-- [ ] D7.4 Zusatzfunde hier notiert
-- [ ] D7.5 Prüfbefehle grün
-- [ ] D7.6 Bericht an den Nutzer (6 URLs)
+- [x] D7.1 `.setting-preview` Fläche, 14px
+- [x] D7.2 Sichtprüfung 6 Seiten, `.empty-state` allein = Karte, in Panel = Fläche
+- [x] D7.3 `/website` Seitenleiste wie D4
+- [x] D7.4 Zusatzfunde hier notiert
+- [x] D7.5 Prüfbefehle grün
+- [x] D7.6 Bericht an den Nutzer (6 URLs)
 
-Notizen:
+Notizen: D7.1 `.setting-preview` laut Plan (Fläche, 12px-Radius, 14px). Sichtprüfung im Browser (Dev-Server 5173, Backend 8000 des Nutzers mitbenutzt): `/images`, `/names`, `/logs`, `/setup`, `/settings`, `/website`, `/overview` geladen, Layout stimmig (graue Seitenfläche, schwebende Seitenleiste, weiße Karten, Mono-Etiketten); `/website` nutzt dieselbe Seitenleiste. Messwerte: Body `rgb(234, 236, 240)`, Sidebar Radius 16px + `--shadow-card`, Panel Rand 0px + `--shadow-card`, `.setting-preview` `rgb(243, 244, 246)` / 12px / 14px, `.top-status` JetBrains Mono 11px Großbuchstaben. Zusatzfund D7.4: keiner mit Rahmen-Kasten in Karten gesehen. **Zusatzfund außerhalb Design:** React-Warnung „zwei Kinder mit gleichem Key“ in der Modellauswahl der Buch-Settings (Übersetzungs- und Review-Modell identisch, beide wurden als „nicht in deiner Auswahl“ angehängt) in `useSelectableModels.ts` behoben, Test ergänzt.
 
 ## D8 – Restwerte, Zählung, Doku
 
-**Status:** offen · Datum: – · Commit: –
+**Status:** wartet auf Nutzer · Datum: 2026-12-04 · Commit: (Hash steht in der Gesamtübersicht)
 
-- [ ] D8.1 Zählung „vor D8“ eingetragen
-- [ ] D8.2 feste Radien → Tokens
-- [ ] D8.3 Schatten nur Tokens/`none`
-- [ ] D8.4 `.nav-backdrop` → `--foreground / 0.35`; Log-Farben unverändert
-- [ ] D8.5 `800` → `700`
-- [ ] D8.6 Schriftgrößen auf Stufen (Lesetext 13px bleibt)
-- [ ] D8.7 `--font-code` Token, Wert identisch
-- [ ] D8.8 `--background` ohne Restnutzung
-- [ ] D8.9 überschriebene Reste an Etikett-Elementen entfernt
-- [ ] D8.10 Zählung „nachher“ eingetragen
-- [ ] D8.11 Hinweis oben in `docs/dashboard-design-system.md`
-- [ ] D8.12 Checkliste vollständig, Prüfbefehle grün
-- [ ] D8.13 Abschlussbericht an den Nutzer (Stichprobe aller Routen, offene Punkte, Push nur auf Freigabe)
+- [x] D8.1 Zählung „vor D8“ eingetragen
+- [x] D8.2 feste Radien → Tokens
+- [x] D8.3 Schatten nur Tokens/`none`
+- [x] D8.4 `.nav-backdrop` → `--foreground / 0.35`; Log-Farben unverändert
+- [x] D8.5 `800` → `700`
+- [x] D8.6 Schriftgrößen auf Stufen (Lesetext 13px bleibt)
+- [x] D8.7 `--font-code` Token, Wert identisch
+- [x] D8.8 `--background` ohne Restnutzung
+- [x] D8.9 überschriebene Reste an Etikett-Elementen entfernt
+- [x] D8.10 Zählung „nachher“ eingetragen
+- [x] D8.11 Hinweis oben in `docs/dashboard-design-system.md`
+- [x] D8.12 Checkliste vollständig, Prüfbefehle grün
+- [x] D8.13 Abschlussbericht an den Nutzer (Stichprobe aller Routen, offene Punkte, Push nur auf Freigabe)
 
-Notizen:
+Notizen: Die meisten festen Werte waren durch D2–D7 schon weg; D8 hat den Rest erledigt: 2× `999px` → `--radius-pill` (`.coverage-bar`, `.status-dot`), 3× `800` → `700`, `.nav-backdrop` → `hsl(var(--foreground) / 0.35)` (gemessen `rgba(29, 32, 37, 0.35)`), 11× `12px` → `--text-small`, 7× `14px` → `--text-base`, `--font-code` Token (Wert identisch), redundantes `text-transform` an `th` entfernt. Handy (375 px): Seitenleiste geschlossen vollständig außerhalb (`right` −12.8), geöffnet `left 0`, `top 0`, volle Höhe, Radius 0; `.top-status` verborgen. Abnahme-Erwartung „13px 1, Farben 4“ erreicht; `border-radius: 0` (Handy-Rücksetzer der Seitenleiste) und `inherit` bleiben bewusst.
 
 ---
 
@@ -203,13 +203,13 @@ Befehle: Plan D8.1. Werte vom Planer am 2026-12-04 ermittelt; Umsetzer bestätig
 
 | Art | Planer 2026-12-04 | D0 (bestätigt) | vor D8 | nach D8 | Ziel |
 |---|---|---|---|---|---|
-| Feste `border-radius` (px) | 28 (12px ×13, 8px ×8, 999px ×6, 10px ×1) | 28 (12px ×13, 8px ×8, 999px ×6, 10px ×1) | | | 0 (+1 `inherit`) |
-| Feste `box-shadow` | 1 | 1 (Zeile 271, `.panel`) | | | 0 |
-| Feste Farben (ohne Token) | 5 | 5 (Zeilen 607, 608, 631, 636, 980) | | | 4 (Log) |
-| `font-size: 13px` | 12 | 12 | | | 1 (Lesetext) |
-| `font-weight: 800` | 7 | 7 | | | 0 |
-| Nutzungen `hsl(var(--background))` | 11 | 11 | | | 0 |
-| Inline-Styles in TSX | 1 (funktional) | 1 (`App.tsx:936`) | | | 1 |
+| Feste `border-radius` (px) | 28 (12px ×13, 8px ×8, 999px ×6, 10px ×1) | 28 (12px ×13, 8px ×8, 999px ×6, 10px ×1) | 3 (999px ×2, `0` ×1 Handy-Rücksetzer; nach D7) | 1 (`0` Handy-Rücksetzer) + `inherit` | 0 (+1 `inherit`) |
+| Feste `box-shadow` | 1 | 1 (Zeile 271, `.panel`) | 0 | 0 | 0 |
+| Feste Farben (ohne Token) | 5 | 5 (Zeilen 607, 608, 631, 636, 980) | 5 | 4 (Log, `.log-line`) | 4 (Log) |
+| `font-size: 13px` | 12 | 12 | 1 | 1 (Lesetext) | 1 (Lesetext) |
+| `font-weight: 800` | 7 | 7 | 3 | 0 | 0 |
+| Nutzungen `hsl(var(--background))` | 11 | 11 | 0 | 0 | 0 |
+| Inline-Styles in TSX | 1 (funktional) | 1 (`App.tsx:936`) | 1 | 1 | 1 |
 
 ## Gesamt-Status
 
@@ -218,11 +218,11 @@ Befehle: Plan D8.1. Werte vom Planer am 2026-12-04 ermittelt; Umsetzer bestätig
 | D0 | Vorbereitung, Branch, Plan-Commit | erledigt | 2026-12-04 | `be4af42` |
 | D1 | Tokens und Schrift | erledigt | 2026-12-04 | `d780b00` |
 | D2 | Karten, Buttons, Umschalter-Pille | erledigt | 2026-12-04 | `35a7831` |
-| D3 | Felder, Etiketten, Hinweise, Tabellen | wartet auf Nutzer | 2026-12-04 | (Hash wird im D4-Commit nachgetragen) |
-| D4 | App-Rahmen und Übersicht | offen | – | – |
-| D5 | Übersetzen, Stiltest, Review, Export | offen | – | – |
-| D6 | Edition und Modelle | offen | – | – |
-| D7 | Bilder, Namen, Logs, Setup, Settings, Website | offen | – | – |
-| D8 | Restwerte, Zählung, Doku | offen | – | – |
+| D3 | Felder, Etiketten, Hinweise, Tabellen | wartet auf Nutzer | 2026-12-04 | `4f56b12` |
+| D4 | App-Rahmen und Übersicht | wartet auf Nutzer | 2026-12-04 | `54391cf` |
+| D5 | Übersetzen, Stiltest, Review, Export | wartet auf Nutzer | 2026-12-04 | `3cf2069` |
+| D6 | Edition und Modelle | wartet auf Nutzer | 2026-12-04 | `8dbc196` |
+| D7 | Bilder, Namen, Logs, Setup, Settings, Website | wartet auf Nutzer | 2026-12-04 | (D7/D8-Commit) |
+| D8 | Restwerte, Zählung, Doku | wartet auf Nutzer | 2026-12-04 | (D7/D8-Commit) |
 
 Status-Werte: `offen` · `in Arbeit` · `erledigt` · `wartet auf Nutzer`.

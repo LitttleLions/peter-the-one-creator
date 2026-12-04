@@ -1,3 +1,5 @@
+> **Hinweis (Stand 2026-12-04):** Im React-Dashboard gilt seit diesem Datum das Design „Flächen“. Tokens stehen in `webapp/frontend/src/styles.css` (`:root`), der Plan in `docs/plan-design-flaechen.md`. Schrift: Inter, Etiketten in JetBrains Mono; der Akzent bleibt unverändert `28 95% 55%`. Die übrigen Abschnitte dieser Datei beschreiben den älteren Stand.
+
 Vollständige Design-System-Spezifikation
 
 > **Zweck**: Dieser Prompt beschreibt das gesamte visuelle Erscheinungsbild der Web-App. Nutze ihn, um jede Oberfläche – egal in welchem Framework – optisch identisch zu gestalten.

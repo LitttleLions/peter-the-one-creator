@@ -320,6 +320,10 @@ class EpubTests(unittest.TestCase):
         # Nummer als Rücksprung-Link und Überschrift, auch für Reader ohne Pop-up
         self.assertGreaterEqual(linked, 1)
         self.assertEqual(again, 0)
+        # Marker sind hochgestellt (<sup>), sonst klebt die Ziffer am Wort; zweiter Lauf aendert nichts
+        self.assertRegex(xhtml, r'class="footnote-ref"[^>]*><sup>1</sup></a>')
+        self.assertNotRegex(xhtml, r'class="footnote-ref"[^>]*>\d+</a>')
+        self.assertNotIn("<sup><sup>", xhtml)
         self.assertRegex(xhtml, r'<a class="fn-num" href="#fnref1" role="doc-backlink">1\.</a> ')
         self.assertIn('<p class="footnotes-title"><strong>Anmerkungen</strong></p>', xhtml)
         self.assertEqual(xhtml.count("footnotes-title"), 1)

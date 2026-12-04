@@ -2456,9 +2456,14 @@ def write_epub_css(path: Path, extras: bool = False) -> Path:
         "  margin: 0 0 0.4em;\n"
         "}\n"
         "\n"
+        "a.footnote-ref {\n"
+        "  text-decoration: none;\n"
+        "}\n"
+        "\n"
         "a.footnote-ref sup {\n"
         "  font-size: 0.72em;\n"
         "  line-height: 0;\n"
+        "  vertical-align: super;\n"
         "  margin: 0 0.12em 0 0.18em;\n"
         "}\n"
     )
@@ -2674,9 +2679,16 @@ def link_epub_footnotes(path: Path, heading: str) -> int:
     title = (
         b'<p class="footnotes-title"><strong>' + html.escape(heading).encode("utf-8") + b"</strong></p>"
     )
+    # Pandoc 3.x setzt im EPUB3 die Ziffer ohne <sup> in den Link; dann wirkt keine Hochstellung
+    # und der Abstand (CSS `a.footnote-ref sup`) greift nie: die Ziffer klebt am Wort.
+    marker_re = re.compile(rb'(<a\b[^>]*\bclass="footnote-ref"[^>]*>)(\d+)(</a>)')
     linked = 0
+    superscripted = 0
     new_entries: list[tuple[zipfile.ZipInfo, bytes]] = []
     for info, data in entries:
+        if info.filename.endswith(".xhtml") and b'class="footnote-ref"' in data:
+            data, marked = marker_re.subn(rb"\1<sup>\2</sup>\3", data)
+            superscripted += marked
         if info.filename.endswith(".xhtml") and b'epub:type="footnotes"' in data:
             data, count = note_re.subn(
                 lambda m: m.group(1) + b'<a class="fn-num" href="#fnref' + m.group(2)
@@ -2689,7 +2701,7 @@ def link_epub_footnotes(path: Path, heading: str) -> int:
                 linked += count
         new_entries.append((info, data))
 
-    if not linked:
+    if not linked and not superscripted:
         return 0
     tmp = path.with_suffix(path.suffix + ".tmp")
     with zipfile.ZipFile(tmp, "w") as zf:

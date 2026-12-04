@@ -88,10 +88,10 @@ Stand: 2026-12-03. Zielort im Repo: `docs/plan-editions-checkliste.md`. Der Deta
 | Nr. | Unterpunkt | Ergebnis / Abnahme | Status |
 |---|---|---|---|
 | 6.1 | Kanten und Gruppen aus Bible, Freigabe in der Namen-Seite | Beziehungen editierbar | offen |
-| 6.2 | `tools/lib/relation_map.py`: Layout und SVG-Ausgabe | Schrift und Palette aus `export.yaml` | offen |
-| 6.3 | Einbindung EPUB (SVG mit PNG-Fallback) und PDF | Karte beim Personenverzeichnis | offen |
+| 6.2 | `tools/lib/relation_map.py`: Layout und SVG-Ausgabe | Schwarz auf Weiß, höchstens 14 Figuren, Zentrum plus Ring, spoilerfrei; Schrift kommt vom Buch | erledigt |
+| 6.3 | Einbindung EPUB (SVG mit PNG-Fallback) und PDF | SVG in EPUB (Pandoc) und PDF/Paperback inline, PNG per PyMuPDF in DOCX, immer mit Textliste; nach den Figurenkarten | erledigt |
 | 6.4 | Vorschau im Dashboard | SVG sichtbar | offen |
-| 6.5 | Test an Aelita und Peter I | Keine überlappenden Beschriftungen | offen |
+| 6.5 | Test an Aelita und Peter I | Keine überlappenden Beschriftungen (Kollisionsprüfung, `tests/test_relation_map.py`); Sicht in Peter I geprüft | erledigt |
 
 ## Phase 7: Figurenkonsistenz in Kapitelbildern
 

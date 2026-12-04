@@ -53,6 +53,15 @@ from lib.character_cards import (
     cards_plain_rows,
     load_cards,
 )
+from lib.relation_map import (
+    DEFAULT_HEADING as RELATION_HEADING,
+    RELATION_CSS_EPUB,
+    RELATION_CSS_PRINT,
+    load_relation_map,
+    relation_html,
+    relation_markdown,
+    relation_png,
+)
 from lib.edition import load_edition, module_enabled
 from lib.edition_extras import CONTEXT_HEADING, ExtrasPlan, build_extras_plan, extras_css
 from lib.enrich_footnotes import (
@@ -994,6 +1003,20 @@ def cards_heading(meta: dict[str, Any]) -> str:
     return str(front_matter_config(meta).get("cards_heading") or CARDS_HEADING)
 
 
+def relation_map_for_export(meta: dict[str, Any], scope: str):
+    """Beziehungskarte fuer den Buchexport, sonst None (Modul aus, Kapitelexport, zu wenige Beziehungen)."""
+    if scope != "book" or not module_enabled(meta, "relation_map"):
+        return None
+    rel_map = load_relation_map(meta)
+    for warning in rel_map.warnings:
+        print(f"Hinweis Beziehungskarte: {warning}", file=sys.stderr)
+    return rel_map if rel_map.nodes else None
+
+
+def relation_heading(meta: dict[str, Any]) -> str:
+    return str(front_matter_config(meta).get("relation_heading") or RELATION_HEADING)
+
+
 def notes_heading(meta: dict[str, Any]) -> str:
     return str(front_matter_config(meta).get("notes_heading") or NOTES_HEADING)
 
@@ -1215,6 +1238,9 @@ def render_export_markdown(
     cards = cards_for_export(meta, scope)
     if cards:
         lines.extend(cards_markdown(cards, cards_heading(meta)))
+    relation = relation_map_for_export(meta, scope)
+    if relation:
+        lines.extend(relation_markdown(relation, relation_heading(meta)))
     page_break_before_chapter = bool(meta.get("output", {}).get("page_break_before_chapter", True))
     last_group_id = None
     has_groups = bool(meta.get("structure_groups"))
@@ -1533,6 +1559,9 @@ def render_pdf_html(
     cards = cards_for_export(meta, scope)
     if cards:
         lines.extend(cards_html(cards, cards_heading(meta)))
+    relation = relation_map_for_export(meta, scope)
+    if relation:
+        lines.extend(relation_html(relation, relation_heading(meta)))
 
     last_group_id = None
     has_groups = bool(meta.get("structure_groups"))
@@ -1749,7 +1778,8 @@ def write_pdf_css(path: Path) -> Path:
         "}\n"
         ".castpage .cast-item { margin: 0 0 1.6mm 4mm; text-indent: -4mm; font-size: 0.95em; line-height: 1.3; }\n"
         ".cast-name { font-weight: bold; }\n"
-        + CARDS_CSS_PRINT +
+        + CARDS_CSS_PRINT
+        + RELATION_CSS_PRINT +
         "sup.noteref { font-size: 0.72em; line-height: 0; vertical-align: super; text-indent: 0; margin: 0 0.12em 0 0.18em; }\n"
         "sup.noteref a { color: inherit; text-decoration: none; }\n"
         ".chapter-notes { margin-top: 9mm; padding-top: 3mm; border-top: 0.5pt solid #444; text-align: left; hyphens: none; }\n"
@@ -2159,6 +2189,19 @@ def write_docx(
                 card_par.paragraph_format.left_indent = Inches(0.25)
         document.add_page_break()
 
+    relation = relation_map_for_export(meta, scope)
+    if relation:
+        document.add_heading(relation_heading(meta), 1)
+        png = relation_png(relation)
+        if png:
+            document.add_picture(io.BytesIO(png), height=Inches(5.0))
+        else:
+            print("Hinweis Beziehungskarte: Grafik fuer DOCX nicht erzeugbar (PyMuPDF fehlt); nur Textliste.", file=sys.stderr)
+        for sentence in relation.sentences:
+            relation_par = document.add_paragraph(sentence)
+            relation_par.paragraph_format.space_after = Pt(2)
+        document.add_page_break()
+
     page_break_before_chapter = bool(meta.get("output", {}).get("page_break_before_chapter", True))
     last_group_id = None
     for cidx, chapter in enumerate(chapters):
@@ -2460,7 +2503,8 @@ def write_epub_css(path: Path, extras: bool = False) -> Path:
         ".cast-name {\n"
         "  font-weight: bold;\n"
         "}\n"
-        + CARDS_CSS_EPUB +
+        + CARDS_CSS_EPUB
+        + RELATION_CSS_EPUB +
         "\n"
         ".imprintpage .imprint-title {\n"
         "  margin-bottom: 0.45em;\n"

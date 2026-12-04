@@ -45,6 +45,7 @@ from lib.book_project import find_book as find_book_project
 from lib.credits import apply_editor_credit, publisher_label
 from lib.cast_list import DEFAULT_HEADING as CAST_HEADING, cast_html, cast_markdown, cast_plain_rows, load_cast
 from lib.edition import load_edition, module_enabled
+from lib.enrich_footnotes import FootnotePlan, build_footnote_plan
 from lib.print_pdf import count_pdf_pages, export_paperback_interior, write_print_report
 from lib.print_spec import (
     CHAPTER_START_MODES,
@@ -963,6 +964,21 @@ def cast_heading(meta: dict[str, Any]) -> str:
     return str(front_matter_config(meta).get("cast_heading") or CAST_HEADING)
 
 
+def footnote_plan_for_export(
+    meta: dict[str, Any], output_root: Path, style: str, chapters: list[ChapterExport]
+) -> FootnotePlan | None:
+    """Freigegebene Fussnoten fuer den Export, sonst None (Modul aus oder nichts freigegeben).
+
+    Der Szenentext bleibt unveraendert; jeder Renderer haengt Marker und Noten selbst an.
+    """
+    if not module_enabled(meta, "footnotes"):
+        return None
+    plan = build_footnote_plan(output_root, style, chapters)
+    for warning in plan.warnings:
+        print(f"Hinweis Fußnoten: {warning}", file=sys.stderr)
+    return plan if plan.applied else None
+
+
 def render_front_matter_markdown(
     meta: dict[str, Any],
     title: str,
@@ -1066,6 +1082,7 @@ def render_export_markdown(
     markdown_path: Path | None = None,
     illustrations: list[Illustration] | None = None,
     catalog_entries: list[CatalogEntry] | None = None,
+    footnotes: FootnotePlan | None = None,
 ) -> str:
     title = document_title(meta, scope, chapters[0] if chapters else None)
     illustrations_by_key = illustration_map(illustrations or [])
@@ -1167,8 +1184,12 @@ def render_export_markdown(
                 lines.extend(["", str(meta.get("output", {}).get("scene_separator", "* * *")), ""])
             elif idx and str(scene_cfg.get("separator") or ""):
                 lines.extend(["", str(scene_cfg.get("separator")), ""])
-            lines.append(scene.text)
+            lines.append(
+                footnotes.apply_markdown(chapter.chapter_id, scene.number, scene.text) if footnotes else scene.text
+            )
             lines.append("")
+        if footnotes:
+            lines.extend(footnotes.definitions_markdown(chapter.chapter_id))
     if scope == "book":
         lines.extend(appendices_markdown(load_editorial_appendices(meta, style)))
         if markdown_path is not None:
@@ -2747,6 +2768,9 @@ def main() -> int:
         print(f"Illustrationen: {len(illustrations)} gefunden")
         for item in illustrations:
             print(f"  {illustration_label(item)}: {rel_label(item.path)}")
+    footnotes = footnote_plan_for_export(meta, output_root, args.style, result.chapters)
+    if module_enabled(meta, "footnotes"):
+        print(f"Fußnoten: {len(footnotes.applied) if footnotes else 0} freigegebene Note(n)")
     if args.dry_run:
         print("(dry-run: keine Dateien geschrieben)")
         return 0
@@ -2798,6 +2822,7 @@ def main() -> int:
         markdown_path=md_path,
         illustrations=illustrations,
         catalog_entries=catalog_entries,
+        footnotes=footnotes,
     )
     md_path.write_text(md_text, encoding="utf-8")
 

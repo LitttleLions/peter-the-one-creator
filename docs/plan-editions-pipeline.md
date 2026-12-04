@@ -51,7 +51,7 @@ Anmerkungstitel im PDF als `<p>`, nicht als Überschrift.
 - [x] **4.8 Backend-Aktion `enrich`** (erledigt; Frontend schickt `allow_paid_llm` nach Bestätigungsdialog) (`workbench_api.py`, `main.py`)
   - Kapitel per Regex `^\d{3}[a-z]?$`, Stil gegen vorhandene Stile prüfen (400 bei `../`).
   - `provider=openrouter` verlangt `allow_paid_llm: true` (auch für `analyze_book`).
-- [ ] **4.9 Export EPUB/Markdown**
+- [x] **4.9 Export EPUB/Markdown** (erledigt; Pandoc-Test bestätigt `epub:type="noteref"`, `check_epub` ohne Fehler; bei `structure_groups` liegen EPUB-Noten am Ende der Gruppendatei, siehe E2)
   - Plan einmal in `main()` bauen (nur bei aktivem Modul), als Parameter an alle Renderer.
   - Dry-Run nennt die Zahl der Noten. Test mit Pandoc: `epub:type="noteref"`, `check_epub` ohne Fehler.
   - Modul aus: Ausgabe byte-gleich wie bisher.

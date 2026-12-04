@@ -1342,3 +1342,107 @@ th,
 .log-list-table > .button.compact {
   margin: 8px 0 0;
 }
+
+/* Zuklappbare Logs, Kennzahlen, Listen statt dunkler Textbloecke */
+.fold > summary {
+  cursor: pointer;
+  width: fit-content;
+  border-radius: var(--radius-pill);
+  background: hsl(var(--surface));
+  color: hsl(var(--muted-foreground));
+  padding: 6px 12px;
+  font-size: var(--text-small);
+}
+
+.fold > summary:hover {
+  color: hsl(var(--foreground));
+}
+
+.fold[open] > summary {
+  margin-bottom: 8px;
+}
+
+.job-log-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.log-highlights,
+.open-items,
+.file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log-highlight {
+  overflow: hidden;
+  border-radius: var(--radius-inner);
+  background: hsl(var(--surface));
+  padding: 8px 12px;
+  font-size: var(--text-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.log-highlight.error {
+  background: hsl(var(--destructive) / 0.12);
+  color: hsl(var(--destructive));
+}
+
+.log-highlight.warn {
+  background: hsl(var(--primary) / 0.12);
+}
+
+.key-value-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.key-value-list > div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 12px;
+  font-size: var(--text-small);
+}
+
+.key-value-list dt {
+  color: hsl(var(--muted-foreground));
+}
+
+.key-value-list dd {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.open-items li {
+  border-radius: var(--radius-inner);
+  background: hsl(var(--surface));
+  padding: 10px 12px;
+}
+
+.open-items li > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.open-items p {
+  margin: 4px 0 0;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--text-small);
+}
+
+.file-list li {
+  font-family: var(--font-code);
+  font-size: var(--text-small);
+}

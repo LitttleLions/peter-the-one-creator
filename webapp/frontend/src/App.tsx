@@ -73,6 +73,8 @@ import { ModelsPage } from "./ModelsPage";
 import { useSelectableModels } from "./useSelectableModels";
 import { matchesScopeFilter, parseExportPath, type ExportScopeFilter } from "./exportFiles";
 import { useShowMore } from "./useShowMore";
+import { Fold, JobLogSummary, KeyValueList } from "./LogBlock";
+import { countLines } from "./jobLog";
 import { EDITION_MODULES, FOOTNOTE_INTENSITIES, editionYamlPreview, setModuleOption, toggleModule } from "./edition";
 import type { BookSummary, BuildShelfWebsiteRequest, BuildWebpageDistRequest, ChapterRow, EditionModules, ExportJobRequest, ExtractChaptersRequest, IllustrationBatchRequest, InitBookRequest, JobDetail, LogItem, MarketingContext, MarketingJobRequest, MarketingMissingItem, NameRow, OptimizeAssetsRequest, ReviewFixRequest, ReviewJobRequest, TranslateBatchRequest, WebsiteSettings, XClipJobRequest } from "./types";
 import type { WorkspaceSettings } from "./types";
@@ -1243,7 +1245,9 @@ function JobPanel({
                 <code>{selectedJob.log_path}</code>
               </div>
             )}
-            <LogContent text={selectedJob.log_tail || "(noch kein Log-Tail)"} />
+            <JobLogSummary text={selectedJob.log_tail || ""}>
+              <LogContent text={selectedJob.log_tail || "(noch kein Log-Tail)"} />
+            </JobLogSummary>
           </>
         ) : (
           <div className="empty-state compact">
@@ -2395,19 +2399,25 @@ function ReviewPage({ book, settings }: { book?: BookSummary; settings: Workspac
           {review?.fixes.plan.content && (
             <div className="command-preview">
               <span>Fix-Plan</span>
-              <pre className="log-tail compact">{review.fixes.plan.content}</pre>
+              <Fold label={`Anzeigen (${countLines(review.fixes.plan.content)} Zeilen)`}>
+                <pre className="log-tail compact">{review.fixes.plan.content}</pre>
+              </Fold>
             </div>
           )}
           {review?.fixes.manual_review.content && (
             <div className="command-preview">
               <span>Manuelle Befunde</span>
-              <pre className="log-tail compact">{review.fixes.manual_review.content}</pre>
+              <Fold label={`Anzeigen (${countLines(review.fixes.manual_review.content)} Zeilen)`}>
+                <pre className="log-tail compact">{review.fixes.manual_review.content}</pre>
+              </Fold>
             </div>
           )}
           {review?.fixes.manifest.data && (
             <div className="command-preview">
               <span>Staging-Manifest</span>
-              <pre className="log-tail compact">{JSON.stringify(review.fixes.manifest.data, null, 2)}</pre>
+              <Fold label="Anzeigen">
+                <pre className="log-tail compact">{JSON.stringify(review.fixes.manifest.data, null, 2)}</pre>
+              </Fold>
             </div>
           )}
         </div>
@@ -2664,13 +2674,15 @@ function ExportPage({ book, settings }: { book?: BookSummary; settings: Workspac
           {exportContext && (
             <div className="command-preview">
               <span>Export-Kontext</span>
-              <pre className="log-tail compact">{[
-                `Ausgabe: ${exportContext.output_root}`,
-                `Cover: ${exportContext.cover_status}`,
-                `Frontmatter: ${exportContext.front_enabled.length ? exportContext.front_enabled.join(", ") : "aus"}`,
-                `Illustrationen: ${exportContext.illustrations_status} (${exportContext.illustration_counts.chapter} Kapitel / ${exportContext.illustration_counts.scene} Szenen)`,
-                `Umfang: ${exportContext.selected_chapters.length} Kapitel`
-              ].join("\n")}</pre>
+              <KeyValueList
+                rows={[
+                  ["Ausgabe", exportContext.output_root],
+                  ["Cover", exportContext.cover_status],
+                  ["Frontmatter", exportContext.front_enabled.length ? exportContext.front_enabled.join(", ") : "aus"],
+                  ["Illustrationen", `${exportContext.illustrations_status} (${exportContext.illustration_counts.chapter} Kapitel / ${exportContext.illustration_counts.scene} Szenen)`],
+                  ["Umfang", `${exportContext.selected_chapters.length} Kapitel`]
+                ]}
+              />
             </div>
           )}
 
@@ -2687,7 +2699,9 @@ function ExportPage({ book, settings }: { book?: BookSummary; settings: Workspac
           {selectedJob && (selectedJob.kind === "export" || (selectedJob.provider || "").startsWith("export:")) && (
             <div className={selectedJob.status === "failed" ? "error-box" : "command-preview"}>
               <span>Letzter Export-Job: {selectedJob.status}</span>
-              <pre className="log-tail compact">{selectedJob.log_tail || "(noch kein Log)"}</pre>
+              <JobLogSummary text={selectedJob.log_tail || ""}>
+                <pre className="log-tail compact">{selectedJob.log_tail || "(noch kein Log)"}</pre>
+              </JobLogSummary>
             </div>
           )}
 
@@ -2896,21 +2910,29 @@ function MarketingPanel({ book, style }: { book: BookSummary; style: string }) {
       {context && context.missing.length > 0 && (
         <div className="command-preview">
           <span>Offene Angaben</span>
-          <pre className="log-tail compact">
-            {context.missing
-              .map(
-                (item: MarketingMissingItem) =>
-                  `${item.item} (${item.status}): ${item.affects.join(", ") || "kampagnenweit"} -> ${item.resolution}`
-              )
-              .join("\n")}
-          </pre>
+          <ul className="open-items">
+            {context.missing.map((item: MarketingMissingItem) => (
+              <li key={`${item.item}-${item.affects.join(",")}`}>
+                <div>
+                  <strong>{item.item}</strong>
+                  <span className="missing-chip">{item.status}</span>
+                  <small>{item.affects.join(", ") || "kampagnenweit"}</small>
+                </div>
+                <p>{item.resolution}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
       {context?.settings?.export_files && context.settings.export_files.length > 0 && (
         <div className="command-preview">
           <span>Dateien im Paket</span>
-          <pre className="log-tail compact">{context.settings.export_files.join("\n")}</pre>
+          <ul className="file-list">
+            {context.settings.export_files.map((file: string) => (
+              <li key={file} title={file}>{file.split(/[\\/]/).pop()}</li>
+            ))}
+          </ul>
         </div>
       )}
 
@@ -3652,9 +3674,11 @@ function ImagesPage({ book, settings }: { book?: BookSummary; settings: Workspac
                 {gitignoreSettings.state === "ok" ? "" : " – Abschnitt veraltet, bitte speichern."}
               </div>
               {gitignoreSettings.patterns.length > 0 && (
-                <pre className="log-tail compact">
-                  {gitignoreSettings.patterns.join("\n")}
-                </pre>
+                <Fold label={`Muster anzeigen (${gitignoreSettings.patterns.length})`}>
+                  <pre className="log-tail compact">
+                    {gitignoreSettings.patterns.join("\n")}
+                  </pre>
+                </Fold>
               )}
             </>
           )}

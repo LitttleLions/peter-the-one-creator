@@ -126,7 +126,7 @@ class LlmTests(ExtrasTestCase):
 
     def test_bleibender_verstoss_wird_mit_warnung_gespeichert(self) -> None:
         bad = [para(1, 600)] * 3
-        client = FakeClient(reply(bad), reply(bad))
+        client = FakeClient(reply(bad), reply(bad), reply(bad))
         page = ex.build_llm_context(chapter_id="001", style="stil", chapter_text="T", text_sha="x",
                                     model="m", client=client)
         self.assertTrue(page.warnings)
@@ -134,7 +134,7 @@ class LlmTests(ExtrasTestCase):
             ex.set_context_status(page, "approved")
 
     def test_kein_json_zweimal_ist_fehler(self) -> None:
-        client = FakeClient("kein json", "auch nicht")
+        client = FakeClient("kein json", "auch nicht", "wieder nicht")
         with self.assertRaises(ef.EnrichError):
             ex.build_llm_context(chapter_id="001", style="stil", chapter_text="T", text_sha="x",
                                  model="m", client=client)
@@ -198,7 +198,7 @@ class RepetitionTests(ExtrasTestCase):
         self.assertEqual(page.warnings, [])
 
     def test_verbleibende_aehnlichkeit_sperrt_die_freigabe_nicht(self) -> None:
-        client = FakeClient(reply(GOOD), reply(GOOD))
+        client = FakeClient(reply(GOOD), reply(GOOD), reply(GOOD))
         page = ex.build_llm_context(
             chapter_id="002", style="stil", chapter_text="T", text_sha="x", model="m", client=client,
             others={"001": GOOD},

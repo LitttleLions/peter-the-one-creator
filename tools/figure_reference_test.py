@@ -31,6 +31,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).parent))
 
 import generate_illustration as gi  # noqa: E402
+from lib.figure_cards import reference_note  # noqa: E402
 from lib.higgsfield_models import size_cli_args  # noqa: E402
 from lib.illustration_vignette import figure_looks, look_for  # noqa: E402
 from lib.output_paths import book_output_root  # noqa: E402
@@ -45,6 +46,10 @@ REFERENCE_NOTE = "Gesichter, Frisur und Kleidung der Figuren folgen den Referenz
 PORTRAIT_FRAME = (
     "Halbportrait, frontal, ruhiger Blick, neutraler heller Hintergrund, gleichmaessiges Licht, "
     "nur diese eine Person."
+)
+NEUTRAL_FRAME = (
+    "Kopf und Schultern, frontal, ruhiger Blick, schlichtes helles Leinenhemd ohne Schmuck, Orden, "
+    "Schaerpe oder Kopfbedeckung, neutraler heller Hintergrund, gleichmaessiges Licht, nur diese eine Person."
 )
 VOLTA_HF = (
     Path(os.environ.get("LOCALAPPDATA", ""))
@@ -90,8 +95,9 @@ def _one_line(parts: list[str]) -> str:
     return re.sub(r"\s+", " ", " ".join(part for part in parts if part)).strip()
 
 
-def portrait_prompt(book: dict[str, Any], name: str, look: str) -> str:
-    return _one_line([f"{name}: {look}.", PORTRAIT_FRAME, *style_parts(book)])
+def portrait_prompt(book: dict[str, Any], name: str, look: str, neutral: bool = False) -> str:
+    """`neutral`: Karte ohne Kostuem (nur Gesicht), damit Kleidung und Alter aus der Szene kommen."""
+    return _one_line([f"{name}: {look}.", NEUTRAL_FRAME if neutral else PORTRAIT_FRAME, *style_parts(book)])
 
 
 def chapter_request(book: dict[str, Any], chapter: str) -> gi.IllustrationRequest:
@@ -103,7 +109,11 @@ def chapter_request(book: dict[str, Any], chapter: str) -> gi.IllustrationReques
     )
 
 
-def chapter_prompt(book: dict[str, Any], chapter: str, figures: list[tuple[str, str]], *, with_references: bool) -> str:
+def chapter_prompt(
+    book: dict[str, Any], chapter: str, figures: list[tuple[str, str]], *, with_references: bool,
+    production_note: bool = False,
+) -> str:
+    """`production_note`: Referenzsatz wie im echten Ablauf (lib/figure_cards) statt des Satzes aus dem ersten Test."""
     request = chapter_request(book, chapter)
     _, text = gi.read_scene_text(book, request)
     vignette = gi.resolve_vignette(book, request, text)
@@ -113,7 +123,9 @@ def chapter_prompt(book: dict[str, Any], chapter: str, figures: list[tuple[str, 
     composition = f"Bildausschnitt: {vignette.composition}." if vignette and vignette.composition else ""
     figure_line = "Figuren im Bild: " + "; ".join(f"{name} — {look}" for name, look in figures) + "."
     parts = [moment, figure_line, composition]
-    if with_references:
+    if with_references and production_note:
+        parts.append(reference_note([name for name, _ in figures]))
+    elif with_references:
         order = ", ".join(f"Bild {index} ist {name}" for index, (name, _) in enumerate(figures, start=1))
         parts.append(REFERENCE_NOTE.format(order=order))
     return _one_line([*parts, *style_parts(book)])
@@ -182,8 +194,8 @@ def generate_image(hf: str, stem: Path, prompt: str, images: list[Path] | None =
     return path
 
 
-def portrait_stem(base: Path, name: str) -> Path:
-    return base / "portraits" / slug(name)
+def portrait_stem(base: Path, name: str, neutral: bool = False) -> Path:
+    return base / ("portraits-neutral" if neutral else "portraits") / slug(name)
 
 
 def chapter_stem(base: Path, chapter: str, variant: str) -> Path:
@@ -215,11 +227,27 @@ def plan(book: dict[str, Any], base: Path, credits: float | None) -> dict[str, A
     }
 
 
-def stage_portraits(hf: str, book: dict[str, Any], base: Path) -> list[Path]:
+def stage_portraits(hf: str, book: dict[str, Any], base: Path, neutral: bool = False) -> list[Path]:
     figures = figure_looks_for(book)
     return [
-        generate_image(hf, portrait_stem(base, name), portrait_prompt(book, name, look))
+        generate_image(hf, portrait_stem(base, name, neutral), portrait_prompt(book, name, look, neutral))
         for name, look in figures
+    ]
+
+
+def stage_chapters_neutral(hf: str, book: dict[str, Any], base: Path) -> list[Path]:
+    """Zweiter Test: kostuemlose Karten und der Referenzsatz aus dem echten Ablauf (Variante `ref2`)."""
+    figures = figure_looks_for(book)
+    portraits = [existing(portrait_stem(base, name, True)) for name, _ in figures]
+    if not all(portraits):
+        raise SystemExit("Zuerst `portraits-neutral` erzeugen und ansehen.")
+    refs = [p for p in portraits if p]
+    return [
+        generate_image(
+            hf, chapter_stem(base, chapter, "ref2"),
+            chapter_prompt(book, chapter, figures, with_references=True, production_note=True), refs,
+        )
+        for chapter in CHAPTERS
     ]
 
 
@@ -246,9 +274,16 @@ def sheet_html(base: Path, figures: list[str], chapters: tuple[str, ...] = CHAPT
         return f"<td><img src='{html.escape(rel)}' alt='{html.escape(label)}'><div>{html.escape(label)}</div></td>"
 
     rows = ["<tr>" + "".join(img(existing(portrait_stem(base, n)), n) for n in figures) + "</tr>"]
+    if any(existing(portrait_stem(base, n, True)) for n in figures):
+        rows.append(
+            "<tr>" + "".join(img(existing(portrait_stem(base, n, True)), f"{n} (neutral)") for n in figures) + "</tr>"
+        )
+    with_second = any(existing(chapter_stem(base, c, "ref2")) for c in chapters)
     chapter_rows = [
         f"<tr><th>Kapitel {html.escape(c)}</th>{img(existing(chapter_stem(base, c, 'text')), 'nur Text')}"
-        f"{img(existing(chapter_stem(base, c, 'ref')), 'mit Referenz')}</tr>"
+        f"{img(existing(chapter_stem(base, c, 'ref')), 'mit Referenz')}"
+        + (img(existing(chapter_stem(base, c, "ref2")), "Referenz neutral + neue Saetze") if with_second else "")
+        + "</tr>"
         for c in chapters
     ]
     return (
@@ -271,7 +306,11 @@ def stage_sheet(book: dict[str, Any], base: Path) -> Path:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--book", required=True)
-    parser.add_argument("--stage", choices=("plan", "portraits", "chapters", "sheet"), default="plan")
+    parser.add_argument(
+        "--stage",
+        choices=("plan", "portraits", "chapters", "portraits-neutral", "chapters-neutral", "sheet"),
+        default="plan",
+    )
     parser.add_argument("--allow-paid-generation", action="store_true")
     args = parser.parse_args(argv)
 
@@ -286,8 +325,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if not args.allow_paid_generation:
         raise SystemExit("Bezahlte Stufe: --allow-paid-generation setzen (vorher `--stage plan` pruefen).")
-    paths = stage_portraits(hf, book, base) if args.stage == "portraits" else stage_chapters(hf, book, base)
-    for path in paths:
+    runners = {
+        "portraits": lambda: stage_portraits(hf, book, base),
+        "portraits-neutral": lambda: stage_portraits(hf, book, base, neutral=True),
+        "chapters": lambda: stage_chapters(hf, book, base),
+        "chapters-neutral": lambda: stage_chapters_neutral(hf, book, base),
+    }
+    for path in runners[args.stage]():
         print(path)
     print(stage_sheet(book, base))
     return 0

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -1039,7 +1040,29 @@ def higgsfield_available() -> bool:
     return higgsfield_executable() is not None
 
 
+def vendored_higgsfield_binary() -> Path | None:
+    """`hf.exe` neben dem npm-Wrapper (HIGGSFIELD_BIN uebersteuert).
+
+    Der Node-Wrapper `higgsfield.cmd` bricht auf manchen Windows-Rechnern mit
+    `spawn UNKNOWN` ab; das darunterliegende Programm startet direkt.
+    """
+    override = os.environ.get("HIGGSFIELD_BIN")
+    if override and Path(override).is_file():
+        return Path(override)
+    shim = shutil.which("higgsfield.cmd")
+    if not shim:
+        return None
+    candidate = (
+        Path(shim).resolve().parent.parent / "tools" / "image" / "packages" / "@higgsfield" / "cli"
+        / "node_modules" / "@higgsfield" / "cli" / "vendor" / "hf.exe"
+    )
+    return candidate if candidate.is_file() else None
+
+
 def higgsfield_executable() -> str | None:
+    vendored = vendored_higgsfield_binary()
+    if vendored is not None:
+        return str(vendored)
     for name in ("higgsfield.cmd", "higgsfield.exe", "higgsfield"):
         if found := shutil.which(name):
             return found

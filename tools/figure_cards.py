@@ -27,11 +27,11 @@ import generate_illustration as gi  # noqa: E402
 from lib.figure_cards import cards_dir, list_cards, slug  # noqa: E402
 
 
-def adopt_test_portraits(book_root: Path, test_base: Path) -> list[Path]:
+def adopt_test_portraits(book_root: Path, test_base: Path, neutral: bool = False) -> list[Path]:
     """Kopiert Test-Portraits, fuer die es noch keine Karte gibt."""
     cards = list_cards(book_root)
     copied: list[Path] = []
-    folder = test_base / "portraits"
+    folder = test_base / ("portraits-neutral" if neutral else "portraits")
     for source in sorted(folder.glob("*.*")) if folder.is_dir() else []:
         if source.suffix.lower() not in (".png", ".jpg", ".jpeg") or source.stem.lower() in cards:
             continue
@@ -47,6 +47,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--book", required=True)
     parser.add_argument("--list", action="store_true")
     parser.add_argument("--adopt-test", action="store_true")
+    parser.add_argument(
+        "--neutral", action="store_true",
+        help="Karten ohne Kostuem (Kopf und Schultern, schlichtes Hemd); gilt fuer --adopt-test und --figure",
+    )
     parser.add_argument("--figure", action="append", default=[])
     parser.add_argument("--allow-paid-generation", action="store_true")
     args = parser.parse_args(argv)
@@ -55,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
     book_root = gi.REPO_ROOT / str(book["book_root"])
 
     if args.adopt_test:
-        for path in adopt_test_portraits(book_root, frt.test_dir(book)):
+        for path in adopt_test_portraits(book_root, frt.test_dir(book), args.neutral):
             print(f"uebernommen: {path}")
     if args.list or not (args.figure or args.adopt_test):
         cards = list_cards(book_root)
@@ -76,11 +80,12 @@ def main(argv: list[str] | None = None) -> int:
           f"({frt.MODEL}, {frt.SIZE}, {frt.RENDER_QUALITY})")
     if not args.allow_paid_generation:
         for name in missing:
-            print(f"- {name}: {frt.portrait_prompt(book, name, looks[name])}")
+            print(f"- {name}: {frt.portrait_prompt(book, name, looks[name], args.neutral)}")
         print("Nur Plan. Zum Erzeugen --allow-paid-generation setzen.")
         return 0
     for name in missing:
-        path = frt.generate_image(hf, cards_dir(book_root) / slug(name), frt.portrait_prompt(book, name, looks[name]))
+        prompt = frt.portrait_prompt(book, name, looks[name], args.neutral)
+        path = frt.generate_image(hf, cards_dir(book_root) / slug(name), prompt)
         print(f"erzeugt: {path}")
     return 0
 

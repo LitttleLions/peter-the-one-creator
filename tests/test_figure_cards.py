@@ -42,10 +42,10 @@ class SelectCardsTests(unittest.TestCase):
             self.assertEqual(select_cards(root, ENTRIES, ["Sofja"]), [])
 
     def test_reference_note_numbers_images_from_offset(self):
-        self.assertEqual(
-            reference_note(["Peter", "Sofja"], 2),
-            "Gesichter, Frisur und Kleidung der Figuren folgen den Referenzbildern: Bild 2 ist Peter, Bild 3 ist Sofja.",
-        )
+        note = reference_note(["Peter", "Sofja"], 2)
+        self.assertIn("Gesichter der Figuren folgen den Referenzbildern: Bild 2 ist Peter, Bild 3 ist Sofja.", note)
+        self.assertIn("Kleidung und Alter richten sich nach der Szene.", note)
+        self.assertIn("unbeschriftete Flächen", note)
 
     def test_png_wins_over_jpg_for_same_name(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -63,6 +63,20 @@ class AdoptTests(unittest.TestCase):
             touch(root / "assets" / "figures", "peter.png")
             copied = cli.adopt_test_portraits(root, base)
             self.assertEqual([p.name for p in copied], ["sofja.png"])
+
+
+class ExecutableTests(unittest.TestCase):
+    def test_env_override_wins_when_file_exists(self):
+        import os
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp) / "hf.exe"
+            binary.write_bytes(b"x")
+            with patch.dict(os.environ, {"HIGGSFIELD_BIN": str(binary)}):
+                self.assertEqual(gi.higgsfield_executable(), str(binary))
+            with patch.dict(os.environ, {"HIGGSFIELD_BIN": str(Path(tmp) / "fehlt.exe")}):
+                self.assertNotEqual(gi.higgsfield_executable(), str(Path(tmp) / "fehlt.exe"))
 
 
 class PromptIntegrationTests(unittest.TestCase):

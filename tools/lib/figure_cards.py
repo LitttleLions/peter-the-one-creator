@@ -18,7 +18,11 @@ from lib.illustration_vignette import _candidates, look_for, person_entries
 CARDS_DIRNAME = "figures"
 CARD_SUFFIXES = (".png", ".jpg", ".jpeg")
 MAX_CARDS = 3  # Referenztest: drei Karten je Bild; mehr Referenzen verwaessern die Gesichter
-REFERENCE_NOTE = "Gesichter, Frisur und Kleidung der Figuren folgen den Referenzbildern: {order}."
+REFERENCE_NOTE = (
+    "Gesichter der Figuren folgen den Referenzbildern: {order}. "
+    "Kleidung und Alter richten sich nach der Szene. "
+    "Karten, Briefe und Schilder sind unbeschriftete Flächen."
+)
 
 
 def slug(name: str) -> str:

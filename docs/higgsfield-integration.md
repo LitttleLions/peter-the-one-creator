@@ -257,8 +257,14 @@ und nicht mit `--no-reference`. `tools/figure_cards.py --book <id> --list` zeigt
 Karten, `--adopt-test` uebernimmt die Portraits des Referenztests,
 `--figure Name` plant fehlende Karten (Kosten per `hf generate cost`),
 mit `--allow-paid-generation` erzeugt es sie (Modell wie `tools/figure_reference_test.py`:
-`gpt_image_2_6`, 1k, medium, 3:4). Beobachtung aus dem Test: die Referenz haelt Gesichter
-und Kleidung ueber Kapitel stabil, friert aber auch Kleidung und Alter ein.
+`gpt_image_2_6`, 1k, medium, 3:4). Beobachtung aus dem Test (Peter I, vier Kapitel): Karten mit Kostuem
+halten Gesichter und Kleidung stabil, frieren aber Kleidung und Alter ein.
+Kostuemlose Karten (`--neutral`, Kopf und Schultern im schlichten Hemd) mit dem Satz
+„Kleidung und Alter richten sich nach der Szene" loesen die Kleidung, und die Schrift
+im Bild blieb aus; die drei Figuren glichen sich aber stark und das Alter der Karte
+(bei Peter ein Junge) galt in allen Kapiteln. Dafuer braucht es Karten je Lebensabschnitt.
+`higgsfield_executable()` nimmt `hf.exe` aus dem Volta-Ordner (oder `HIGGSFIELD_BIN`)
+vor `higgsfield.cmd`, weil der Node-Wrapper dort mit `spawn UNKNOWN` abbricht.
 
 ## Character-/Soul-Referenzen
 

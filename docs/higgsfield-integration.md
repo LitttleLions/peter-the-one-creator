@@ -246,6 +246,20 @@ keinen echten Moodboard-/Style-Parameter wie `style_id`. Ein Live-Test mit
 Ein Lauf mit `--custom_reference_id <uuid>` liefert zwar ein Bild, setzt aber
 `style.name: General` und behandelt die UUID als Character/Soul-Referenz.
 
+## Figurenkarten (Phase 7.3 der Editionen)
+
+Je Figur ein Referenzbild unter `books/<id>/assets/figures/<name>.png` (Dateiname =
+Figurenname oder ein Alias aus `names.yaml`). Mit `--figure-cards` oder
+`higgsfield.figure_cards: true` haengt `generate_illustration.py` die Karten der
+Figuren aus der Vignette als `--image` an (hoechstens 3) und ergaenzt im Prompt
+„Bild n ist Name". Das gilt nur mit Vignette (`--vignette-provider`), nur ueber die CLI
+und nicht mit `--no-reference`. `tools/figure_cards.py --book <id> --list` zeigt die
+Karten, `--adopt-test` uebernimmt die Portraits des Referenztests,
+`--figure Name` plant fehlende Karten (Kosten per `hf generate cost`),
+mit `--allow-paid-generation` erzeugt es sie (Modell wie `tools/figure_reference_test.py`:
+`gpt_image_2_6`, 1k, medium, 3:4). Beobachtung aus dem Test: die Referenz haelt Gesichter
+und Kleidung ueber Kapitel stabil, friert aber auch Kleidung und Alter ein.
+
 ## Character-/Soul-Referenzen
 
 Character-/Soul-IDs sind ein separater Kanal und ersetzen kein Moodboard.

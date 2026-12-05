@@ -17,7 +17,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from io import BytesIO
 from pathlib import Path
 from typing import Any
@@ -40,6 +40,7 @@ from lib.output_paths import (
 )
 from lib.name_registry import load_names
 from lib.higgsfield_models import size_cli_args
+from lib.figure_cards import reference_note, select_cards
 from lib.illustration_vignette import (
     Figure,
     Vignette,
@@ -114,6 +115,7 @@ class IllustrationRequest:
     vignette_model: str | None = None
     vignette_overwrite: bool = False
     no_master: bool = False
+    figure_cards: bool = False
 
 
 def normalize_chapter_id(value: str) -> str:
@@ -545,8 +547,13 @@ def build_vignette_prompt(
     book: dict[str, Any],
     request: IllustrationRequest,
     vignette: Vignette,
+    card_names: list[str] | None = None,
+    card_start: int = 1,
 ) -> str:
     """Prompt aus der Vignette: Moment, Figuren, Ausschnitt, dann Stil.
+
+    ``card_names`` sind die Figuren mit Figurenkarte (Reihenfolge = Reihenfolge der
+    ``--image``-Karten ab Bildnummer ``card_start``); der Satz dazu steht hinter den Figuren.
 
     Reihenfolge und Laenge sind der Kern der Korrektur: das Bildmodell
     gewichtet den Anfang, deshalb steht der konkrete Moment vorn und der
@@ -574,6 +581,8 @@ def build_vignette_prompt(
                 bits.append(clip_sentences(look, FIGURE_LOOK_LIMIT).rstrip("."))
             figure_lines.append(" — ".join(bits))
         parts.append("Figuren: " + "; ".join(figure_lines) + ".")
+        if card_names:
+            parts.append(reference_note(card_names, card_start))
 
     if vignette.props:
         parts.append("Gegenstände: " + ", ".join(vignette.props) + ".")
@@ -597,6 +606,8 @@ def build_prompt(
     request: IllustrationRequest,
     source_text: str,
     vignette: Vignette | None = None,
+    card_names: list[str] | None = None,
+    card_start: int = 1,
 ) -> str:
     """Build a concise Higgsfield prompt with only positive descriptions.
 
@@ -615,7 +626,7 @@ def build_prompt(
     nicht korrekt verarbeiten.
     """
     if vignette is not None:
-        return build_vignette_prompt(book, request, vignette)
+        return build_vignette_prompt(book, request, vignette, card_names, card_start)
 
     header = prompt_tracking_header(book, request)
     setting = load_illustration_setting(book)
@@ -815,6 +826,7 @@ def higgsfield_defaults(book: dict[str, Any]) -> dict[str, Any]:
         ),
         # Vignetten sind opt-in pro Buch: ohne Eintrag bleibt der bisherige
         # Prompt-Aufbau (off), damit andere Buchpakete unveraendert laufen.
+        "figure_cards": bool(cfg.get("figure_cards")) if isinstance(cfg, dict) else False,
         "vignette_provider": str(vignette_cfg.get("provider") or "off"),
         "vignette_model": (
             str(vignette_cfg.get("model") or "").strip() or None
@@ -1449,7 +1461,19 @@ def generate_illustration(
 
     source_path, source_text = read_scene_text(book, request)
     vignette = resolve_vignette(book, request, source_text)
-    prompt = build_prompt(book, request, source_text, vignette=vignette)
+    card_names: list[str] = []
+    card_start = len(request.images) + 1
+    if request.figure_cards and vignette is not None and not request.no_reference:
+        cards = select_cards(
+            REPO_ROOT / str(book["book_root"]), book_name_entries(book),
+            [figure.name for figure in vignette.figures],
+        )
+        if cards:
+            card_names = [name for name, _ in cards]
+            request = replace(request, images=(*request.images, *(str(path) for _, path in cards)))
+    prompt = build_prompt(
+        book, request, source_text, vignette=vignette, card_names=card_names, card_start=card_start
+    )
 
     def write_files(
         command: list[str],
@@ -1746,6 +1770,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Vignette neu erzeugen, auch wenn bereits eine JSON-Datei existiert",
     )
+    parser.add_argument(
+        "--figure-cards",
+        action="store_true",
+        help=(
+            "Figurenkarten aus assets/figures/ als --image anhaengen (nur Figuren der Vignette); "
+            "Default aus book.yaml higgsfield.figure_cards"
+        ),
+    )
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--overwrite", action="store_true")
     return parser.parse_args(argv)
@@ -1797,6 +1829,7 @@ def main(argv: list[str] | None = None) -> int:
         vignette_model=args.vignette_model or defaults.get("vignette_model"),
         vignette_overwrite=bool(args.vignette_overwrite),
         no_master=bool(args.no_master),
+        figure_cards=bool(args.figure_cards or defaults["figure_cards"]),
     )
     prompt_md, meta_json, image_path = generate_illustration(
         request,

@@ -99,7 +99,7 @@ Stand: 2026-12-03. Zielort im Repo: `docs/plan-editions-checkliste.md`. Der Deta
 |---|---|---|---|
 | 7.1 | `visual` für Hauptfiguren gefüllt und freigegeben | Aus 2.5, in Namen-Seite geprüft | offen |
 | 7.2 | Referenz-Test: `--image` gegen reinen Text (3 Figuren, 4 Kapitel) | `tools/figure_reference_test.py`, `gpt_image_2_6`, 1k, medium, 11 Bilder = 11 Credits; Vergleichsblatt `books/peter-i-buch-01/work/figure-test/vergleich.html`; Entscheidung Sebastian steht aus | Test erledigt, Entscheidung offen |
-| 7.3 | Bei Gewinn: Figurenkarten erzeugen und in `higgsfield.reference_images` führen | Je Figur ein Referenzbild | offen |
+| 7.3 | Bei Gewinn: Figurenkarten erzeugen und in `higgsfield.reference_images` führen | Je Figur ein Referenzbild unter `books/<id>/assets/figures/<name>.png` (`tools/figure_cards.py`, `tools/lib/figure_cards.py`). Abweichung: statt der festen Liste `reference_images` (gilt für jedes Bild) werden nur die Karten der Figuren aus der Vignette angehängt, höchstens 3, mit Satz „Bild n ist Name" im Prompt. Aktiv mit `--figure-cards` oder `higgsfield.figure_cards: true` (Peter I: Karten Peter, Sofja, Alexei vorhanden, Schalter nicht gesetzt) | erledigt |
 | 7.4 | Dashboard-Schalter Referenzbild je Figur (Bilder-Seite) | Nur wenn 7.3 beschlossen | offen |
 
 ## Phase 8: Zeit-Zitat und Kontextseite (optional, nur auf Beschluss)

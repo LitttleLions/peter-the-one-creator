@@ -28,10 +28,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 sys.path.insert(0, str(Path(__file__).parent))
 
 import generate_illustration as gi  # noqa: E402
-from lib.figure_cards import reference_note  # noqa: E402
+from lib.figure_cards import cards_dir, list_cards, reference_note, select_cards  # noqa: E402
 from lib.higgsfield_models import size_cli_args  # noqa: E402
 from lib.illustration_vignette import figure_looks, look_for  # noqa: E402
 from lib.output_paths import book_output_root  # noqa: E402
@@ -50,6 +52,14 @@ PORTRAIT_FRAME = (
 NEUTRAL_FRAME = (
     "Kopf und Schultern, frontal, ruhiger Blick, schlichtes helles Leinenhemd ohne Schmuck, Orden, "
     "Schaerpe oder Kopfbedeckung, neutraler heller Hintergrund, gleichmaessiges Licht, nur diese eine Person."
+)
+# Dritter Test: Karten je Lebensabschnitt, dazu ein Unterscheidungsmerkmal je Figur (Stand der Handlung:
+# Kapitel 002 = Peter als Junge, ab 004 junger Mann). (Dateiname, Figur, Zusatz, ab Kapitel, bis Kapitel)
+STAGE_CARDS = (
+    ("peter-jung", "Peter", "Junge von etwa zehn Jahren, kein Bart, dunkles lockiges Haar.", "001", "003"),
+    ("peter", "Peter", "Junger Mann Mitte zwanzig, hochgewachsen, dunkles lockiges Haar, schmaler Schnurrbart.", "", ""),
+    ("sofja", "Sofja", "Frau Mitte dreissig, dunkles Haar zu einem Knoten im Nacken gesteckt.", "", ""),
+    ("alexei", "Alexei", "Junger Mann Anfang zwanzig, glattes hellbraunes Haar, glatt rasiert, schmales Gesicht.", "", ""),
 )
 VOLTA_HF = (
     Path(os.environ.get("LOCALAPPDATA", ""))
@@ -100,6 +110,17 @@ def portrait_prompt(book: dict[str, Any], name: str, look: str, neutral: bool = 
     return _one_line([f"{name}: {look}.", NEUTRAL_FRAME if neutral else PORTRAIT_FRAME, *style_parts(book)])
 
 
+def stage_card_prompt(book: dict[str, Any], figure: str, look: str, extra: str) -> str:
+    """Kostuemlose Karte mit Lebensabschnitt; `kindlicher Hals` faellt fuer Erwachsene weg."""
+    if "Junge" not in extra:
+        look = look.replace(", kindlicher Hals", "")
+    return _one_line([f"{figure}: {look}.", extra, NEUTRAL_FRAME, *style_parts(book)])
+
+
+def stage_root(base: Path) -> Path:
+    return base / "stage-book"
+
+
 def chapter_request(book: dict[str, Any], chapter: str) -> gi.IllustrationRequest:
     return gi.IllustrationRequest(
         book_id=str(book["id"]), chapter_id=chapter, scene_number=None,
@@ -111,7 +132,7 @@ def chapter_request(book: dict[str, Any], chapter: str) -> gi.IllustrationReques
 
 def chapter_prompt(
     book: dict[str, Any], chapter: str, figures: list[tuple[str, str]], *, with_references: bool,
-    production_note: bool = False,
+    production_note: bool = False, reference_names: list[str] | None = None,
 ) -> str:
     """`production_note`: Referenzsatz wie im echten Ablauf (lib/figure_cards) statt des Satzes aus dem ersten Test."""
     request = chapter_request(book, chapter)
@@ -124,7 +145,7 @@ def chapter_prompt(
     figure_line = "Figuren im Bild: " + "; ".join(f"{name} — {look}" for name, look in figures) + "."
     parts = [moment, figure_line, composition]
     if with_references and production_note:
-        parts.append(reference_note([name for name, _ in figures]))
+        parts.append(reference_note(reference_names or [name for name, _ in figures]))
     elif with_references:
         order = ", ".join(f"Bild {index} ist {name}" for index, (name, _) in enumerate(figures, start=1))
         parts.append(REFERENCE_NOTE.format(order=order))
@@ -251,6 +272,40 @@ def stage_chapters_neutral(hf: str, book: dict[str, Any], base: Path) -> list[Pa
     ]
 
 
+def stage_portraits_stages(hf: str, book: dict[str, Any], base: Path) -> list[Path]:
+    """Dritter Test, Teil 1: Karten je Lebensabschnitt samt stages.yaml (in `stage-book/`, nicht im Buch)."""
+    folder = cards_dir(stage_root(base))
+    looks = dict(figure_looks_for(book, tuple(dict.fromkeys(fig for _, fig, *_ in STAGE_CARDS))))
+    paths = [
+        generate_image(hf, folder / stem, stage_card_prompt(book, figure, looks[figure], extra))
+        for stem, figure, extra, _, _ in STAGE_CARDS
+    ]
+    stages = {
+        stem: {"figure": figure, "from": lo, "to": hi} for stem, figure, _, lo, hi in STAGE_CARDS if lo or hi
+    }
+    (folder / "stages.yaml").write_text(yaml.safe_dump(stages, allow_unicode=True), encoding="utf-8")
+    return paths
+
+
+def stage_chapters_stages(hf: str, book: dict[str, Any], base: Path) -> list[Path]:
+    """Dritter Test, Teil 2: Kapitelbilder (Variante `ref3`) mit Karten, gewaehlt ueber die echte `select_cards`."""
+    figures = figure_looks_for(book)
+    root = stage_root(base)
+    if not list_cards(root):
+        raise SystemExit("Zuerst `portraits-stages` erzeugen und ansehen.")
+    written = []
+    for chapter in CHAPTERS:
+        chosen = select_cards(
+            root, gi.book_name_entries(book), [name for name, _ in figures], chapter=chapter
+        )
+        prompt = chapter_prompt(
+            book, chapter, figures, with_references=True, production_note=True,
+            reference_names=[name for name, _ in chosen],
+        )
+        written.append(generate_image(hf, chapter_stem(base, chapter, "ref3"), prompt, [p for _, p in chosen]))
+    return written
+
+
 def stage_chapters(hf: str, book: dict[str, Any], base: Path) -> list[Path]:
     figures = figure_looks_for(book)
     portraits = [existing(portrait_stem(base, name)) for name, _ in figures]
@@ -278,11 +333,18 @@ def sheet_html(base: Path, figures: list[str], chapters: tuple[str, ...] = CHAPT
         rows.append(
             "<tr>" + "".join(img(existing(portrait_stem(base, n, True)), f"{n} (neutral)") for n in figures) + "</tr>"
         )
-    with_second = any(existing(chapter_stem(base, c, "ref2")) for c in chapters)
+    stage_cards = list_cards(stage_root(base))
+    if stage_cards:
+        rows.append("<tr>" + "".join(img(path, f"Lebensabschnitt: {stem}") for stem, path in stage_cards.items()) + "</tr>")
+    extra = [
+        ("ref2", "Referenz neutral + neue Saetze"),
+        ("ref3", "Referenz je Lebensabschnitt"),
+    ]
+    extra = [(v, label) for v, label in extra if any(existing(chapter_stem(base, c, v)) for c in chapters)]
     chapter_rows = [
         f"<tr><th>Kapitel {html.escape(c)}</th>{img(existing(chapter_stem(base, c, 'text')), 'nur Text')}"
         f"{img(existing(chapter_stem(base, c, 'ref')), 'mit Referenz')}"
-        + (img(existing(chapter_stem(base, c, "ref2")), "Referenz neutral + neue Saetze") if with_second else "")
+        + "".join(img(existing(chapter_stem(base, c, v)), label) for v, label in extra)
         + "</tr>"
         for c in chapters
     ]
@@ -308,7 +370,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--book", required=True)
     parser.add_argument(
         "--stage",
-        choices=("plan", "portraits", "chapters", "portraits-neutral", "chapters-neutral", "sheet"),
+        choices=(
+            "plan", "portraits", "chapters", "portraits-neutral", "chapters-neutral",
+            "portraits-stages", "chapters-stages", "sheet",
+        ),
         default="plan",
     )
     parser.add_argument("--allow-paid-generation", action="store_true")
@@ -330,6 +395,8 @@ def main(argv: list[str] | None = None) -> int:
         "portraits-neutral": lambda: stage_portraits(hf, book, base, neutral=True),
         "chapters": lambda: stage_chapters(hf, book, base),
         "chapters-neutral": lambda: stage_chapters_neutral(hf, book, base),
+        "portraits-stages": lambda: stage_portraits_stages(hf, book, base),
+        "chapters-stages": lambda: stage_chapters_stages(hf, book, base),
     }
     for path in runners[args.stage]():
         print(path)

@@ -1490,6 +1490,7 @@ def generate_illustration(
         cards = select_cards(
             REPO_ROOT / str(book["book_root"]), book_name_entries(book),
             [figure.name for figure in vignette.figures],
+            chapter=request.chapter_id,
         )
         if cards:
             card_names = [name for name, _ in cards]

@@ -262,7 +262,13 @@ halten Gesichter und Kleidung stabil, frieren aber Kleidung und Alter ein.
 Kostuemlose Karten (`--neutral`, Kopf und Schultern im schlichten Hemd) mit dem Satz
 „Kleidung und Alter richten sich nach der Szene" loesen die Kleidung, und die Schrift
 im Bild blieb aus; die drei Figuren glichen sich aber stark und das Alter der Karte
-(bei Peter ein Junge) galt in allen Kapiteln. Dafuer braucht es Karten je Lebensabschnitt.
+(bei Peter ein Junge) galt in allen Kapiteln. Loesung (dritter Test, gleiche vier Kapitel):
+Karten je Lebensabschnitt plus ein Unterscheidungsmerkmal je Figur (bei Peter Lockenkopf,
+Junge bzw. junger Mann mit Schnurrbart; Sofja Haarknoten; Alexei glattes helles Haar).
+`assets/figures/stages.yaml` ordnet eine Karte einem Kapitelbereich zu, z. B.
+`peter-jung: {figure: Peter, from: "001", to: "003"}`; dort ersetzt sie die allgemeine Karte
+`peter.png`, ausserhalb gilt diese. Ergebnis: Peter ist in 002 ein Junge, danach ein
+erwachsener Mann, die drei Figuren bleiben unterscheidbar, Kleidung und Schrift im Bild stimmen.
 `higgsfield_executable()` nimmt `hf.exe` aus dem Volta-Ordner (oder `HIGGSFIELD_BIN`)
 vor `higgsfield.cmd`, weil der Node-Wrapper dort mit `spawn UNKNOWN` abbricht.
 

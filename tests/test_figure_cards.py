@@ -54,6 +54,36 @@ class SelectCardsTests(unittest.TestCase):
             self.assertEqual(list_cards(root)["peter"].suffix, ".png")
 
 
+class StageTests(unittest.TestCase):
+    def make(self, root: Path) -> None:
+        folder = root / "assets" / "figures"
+        touch(folder, "peter.png", "peter-jung.png", "sofja.png")
+        (folder / "stages.yaml").write_text(
+            "peter-jung:\n  figure: Peter\n  from: '001'\n  to: '003'\n", encoding="utf-8"
+        )
+
+    def test_stage_card_replaces_general_card_only_in_its_chapters(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make(root)
+            names = ["Peter", "Sofja"]
+            for chapter, expected in (("002", "peter-jung.png"), ("003", "peter-jung.png"),
+                                      ("004", "peter.png"), ("18", "peter.png"), (None, "peter.png")):
+                chosen = dict(select_cards(root, ENTRIES, names, chapter=chapter))
+                self.assertEqual(chosen["Peter"].name, expected, chapter)
+                self.assertEqual(chosen["Sofja"].name, "sofja.png")
+
+    def test_only_staged_card_never_used_without_matching_chapter(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            touch(root / "assets" / "figures", "peter-jung.png")
+            (root / "assets" / "figures" / "stages.yaml").write_text(
+                "peter-jung: {figure: Peter, from: '001', to: '003'}\n", encoding="utf-8"
+            )
+            self.assertEqual(select_cards(root, ENTRIES, ["Peter"], chapter="007"), [])
+            self.assertEqual(select_cards(root, ENTRIES, ["Peter"], chapter="001")[0][1].name, "peter-jung.png")
+
+
 class AdoptTests(unittest.TestCase):
     def test_adopt_copies_only_missing_cards(self):
         with tempfile.TemporaryDirectory() as tmp:

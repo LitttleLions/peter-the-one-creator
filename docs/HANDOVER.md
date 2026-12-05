@@ -7,6 +7,28 @@
 > **Diese Datei erst lesen, wenn die konkrete Aufgabe sie braucht.**
 > Einstiegskosten und Hebel (gemessen): [kontextanalyse.md](./kontextanalyse.md).
 
+## Session 2026-12-03/05 (Editions-Module, Branch `feature/editions-module`)
+
+Neue Module fuer kommentierte Ausgaben; Beschreibung in README ("Editions-Module"), Regeln in
+AGENTS.md, Plan und Status in `docs/plan-editions-checkliste.md`. Referenzbuecher: `aelita`
+(Stil `stil-03-branderson`) und `peter-i-buch-01` (`stil-02-poetisch`, Buecher als `structure_groups`).
+
+- **Gebaut:** Buch-Analyse (Bible), Personenverzeichnis, Figurenkarten (Text), Beziehungskarte (SVG),
+  Schauplatz-Uebersicht, Fussnoten (Liste im Dashboard, Sammelfreigabe, Warnungen im Export),
+  Zeit-Zitat (kuratiert), Kontextseite am Kapitelende mit Wiederholungssperre, Figurenkarten
+  (Bilder) je Lebensabschnitt, Referenztest, `hf.exe`-Fallback.
+- **Daten Stand 2026-12-05 (lokal, nicht committet, `books/...`):** Peter I: 287 Noten freigegeben,
+  Kontextseiten 18/18 als Vorschlag (001 freigegeben; 003, 015 mit Laengenwarnung); Aelita:
+  Kontextseiten 30/30 (001-003 freigegeben; 009, 013, 024, 027 mit Laengenwarnung).
+  Bildtest: `books/peter-i-buch-01/work/figure-test/`; Karten `assets/figures/` (peter-jung, peter,
+  sofja, alexei + `stages.yaml`), Schalter `higgsfield.figure_cards` in `book.yaml` **nicht** gesetzt.
+- **Offen:** Kontextseiten kuerzen/freigeben, neu exportieren (EPUB/PDF/DOCX), Kindle Previewer,
+  Freigabe der Piloten 9.3/9.4, KDP-Beschreibung aus aktiven Modulen (9.1), Dashboard-Schalter je
+  Figurenkarte (7.4), Vorschau der Beziehungskarte im Dashboard (6.4).
+- **Fallstricke:** `higgsfield.cmd` -> `spawn UNKNOWN` (siehe AGENTS.md); Gemini-Flash-Lite verbrauchte
+  bei Kontextseiten teils das Token-Limit (jetzt 3000, zwei Wiederholungen); zwei Ollama-Tests in
+  `test_backend_api` fehlen lokal.
+
 ## Session 2026-11-21/22 (`der-zweite-orbit`: NEU aus RomanForge, Cover, 30 Kapitelbilder, alle Formate)
 
 Branch **`main`**. Neues DE-Original aus RomanForge (Projekt 12, Übergabe

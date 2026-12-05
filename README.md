@@ -845,6 +845,57 @@ books/<book-id>/exports/<style>/book/pdf/
 books/<book-id>/exports/marketing/        # Marketingpaket (campaign.json, posts.md, youtube.md, media.json, README.md, clips/)
 ```
 
+## Editions-Module
+
+Pro Buch schaltbare Zusatzmodule fuer kommentierte Ausgaben. Sie werden beim Export in EPUB,
+PDF/Paperback und DOCX eingehaengt (nur Scope `book`). Originaltext und `work/scenes/` bleiben
+unveraendert; KI-Texte kommen **nur nach Freigabe** (`status: approved`) ins Buch. Konfiguration:
+Block `edition:` in `books/<id>/export.yaml` (Reihen-Profile in `config/edition.yaml`, Defaults in
+`tools/lib/edition.py`: ohne Eintrag ist nur das Kapitelbild an). Dashboard: Seite **Edition**
+(Schalter, Buch-Analyse, Noten- und Kontextseiten-Listen mit Freigabe, Zitate).
+
+| Modul (`edition.modules.*`) | Wirkung im Buch | Daten unter `books/<id>/work/` |
+|---|---|---|
+| `chapter_image` | Kapitelbild (Standard an) | `../assets/chapter/` |
+| `cast_list` | Personenverzeichnis vor den Kapiteln, spoilerfrei | `bible/book_bible.json` (nur Figuren mit Status `approved`) |
+| `character_cards` | Figurenkarten (Text) | `bible/book_bible.json` |
+| `relation_map` | Beziehungskarte als SVG (hoechstens 14 Figuren), nach den Figurenkarten, immer mit Textliste | Beziehungen der Bible |
+| `map` | Schauplatz-Uebersicht im Anhang (schematisch, **keine** Landkarte) | Orte der Bible |
+| `footnotes` | Fussnoten am Kapitelende (`intensity: light/medium/dense`, optional `glossary`) | `enrichment/<stil>/NNN.json` |
+| `epigraph` | Zeit-Zitat unter der Kapitelueberschrift, nur aus der kuratierten Datei | `mottos.yaml` |
+| `context_page` | "Im Spiegel der Zeit": drei Absaetze, 1100-1450 Zeichen, am Kapitelende vor den Anmerkungen | `enrichment/<stil>/context/NNN.json` |
+
+Ablauf je Buch (jeder bezahlte Schritt zuerst mit `--dry-run`):
+
+```powershell
+py -3 tools/analyze_book.py --book <id> --provider openrouter --dry-run   # Bible: Figuren, Orte, Beziehungen
+py -3 tools/analyze_book.py --book <id> --names plan                       # Abgleich mit names.yaml (dann --names apply)
+py -3 tools/enrich_chapter.py --book <id> --provider openrouter --dry-run  # Fussnoten-Vorschlaege
+py -3 tools/enrich_context.py --book <id> --dry-run                        # Kontextseiten (ca. 0,01 USD je Kapitel)
+py -3 tools/enrich_chapter.py --book <id> --status approve --chapter 003 --all   # oder im Dashboard freigeben
+py -3 tools/export_manuscript.py --book <id> --scope book ...              # Export; Warnungen im Lauf lesen
+```
+
+Der Export warnt, wenn Module an sind, aber Eintraege fehlen oder nicht freigegeben sind (z. B.
+"nur 14 von 288 Noten freigegeben"). Neue Pruefregeln sind WARNING, nie ERROR (das Release-Gate
+blockiert bei ERROR). Bereits freigegebene oder von Hand bearbeitete Eintraege ersetzt kein Lauf,
+auch nicht mit `--overwrite`. Die Kontextseite nennt nur, was die KI aus dem Kapitel und ihrem
+Gedaechtnis frueherer Seiten schreiben kann; ein Aehnlichkeitscheck zeigt wiederholte Satzanfaenge
+im Dashboard an, sperrt aber nichts. Zitate entstehen nie aus dem Gedaechtnis der KI.
+
+**Figurenkonsistenz in Kapitelbildern.** Je Figur ein Referenzbild unter
+`books/<id>/assets/figures/<name>.png`; `generate_illustration.py --figure-cards` (oder
+`higgsfield.figure_cards: true` in `book.yaml`) haengt die Karten der Figuren aus der Vignette
+als `--image` an (hoechstens 3, nur mit Vignette und CLI). `assets/figures/stages.yaml` ordnet eine
+Karte einem Kapitelbereich zu (`peter-jung: {figure: Peter, from: "001", to: "003"}`). Karten ohne
+Kostuem (Kopf und Schultern im schlichten Hemd) mit einem Unterscheidungsmerkmal je Figur haben im
+Test Alter, Kleidung und Unterscheidbarkeit am besten getroffen. Werkzeuge:
+`tools/figure_cards.py` (`--list`, `--adopt-test`, `--figure NAME`, `--neutral`; bezahlt nur mit
+`--allow-paid-generation`) und `tools/figure_reference_test.py` (Vergleichstest in
+`work/figure-test/`). Modell des Tests: `gpt_image_2_6`, 1k, medium, 3:4 = 1 Credit je Bild.
+Details: `docs/higgsfield-integration.md`, Plan: `docs/plan-editions-detail.md`, Checkliste:
+`docs/plan-editions-checkliste.md`.
+
 ## Marketingexport
 
 `tools/export_marketing.py` erzeugt aus den vorhandenen Buchdaten ein

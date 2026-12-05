@@ -1,6 +1,6 @@
 # Editions-Module: Checklistenplan
 
-Stand: 2026-12-03. Zielort im Repo: `docs/plan-editions-checkliste.md`. Der Detailplan dazu steht in `docs/plan-editions-detail.md`; die Nummer `P.U` (Phase.Unterpunkt) verweist in beiden Dokumenten auf denselben Punkt.
+Stand: 2026-12-05. Zielort im Repo: `docs/plan-editions-checkliste.md`. Der Detailplan dazu steht in `docs/plan-editions-detail.md`; die Nummer `P.U` (Phase.Unterpunkt) verweist in beiden Dokumenten auf denselben Punkt.
 
 **Ziel:** peter erzeugt pro Buch schaltbare Editions-Module (Fußnoten, Personenverzeichnis, Beziehungskarte, später Zitat und Kontextseite) und das Dashboard steuert sie: Schalter, Auslösen, Vorschau, Freigabe.
 
@@ -64,24 +64,24 @@ Stand: 2026-12-03. Zielort im Repo: `docs/plan-editions-checkliste.md`. Der Deta
 | 4.2 | Generator `tools/lib/enrich_footnotes.py` | Vier Typen, Verbote, höchstens 40 Wörter, Spoilerlimit, Dedupe über Bible | erledigt (build_llm_footnotes, vier Kategorien, Verbote, Spoilerlimit: nur dieses Kapitel, Dedupe: bereits erklaerte Begriffe im Prompt und buchweit beim Einhaengen) |
 | 4.3 | Validator mit Retry | Phrase genau einmal im Absatz, Wortlimit, Typ gesetzt, kein Duplikat | erledigt (validate_footnotes + 1 Retry mit Fehlermeldung) |
 | 4.4 | Intensität leicht/mittel/dicht | Obergrenze Noten je 1000 Wörter je Stufe | erledigt (note_cap: 1/3/6 je 1000 Woerter, mindestens eine Stufe) |
-| 4.5 | CLI `tools/enrich_chapter.py` und Dashboard-Aktion `enrich` | `--dry-run`, `--overwrite`, Kapitelbereich | offen |
-| 4.6 | Export-Einhängung für EPUB/Markdown | Nur `approved`; buchweit eindeutige Ids | offen |
-| 4.7 | PDF: Anmerkungen am Kapitelende | Abschnitt "Anmerkungen", buchweite Nummerierung | offen |
-| 4.8 | DOCX: Anmerkungsliste am Kapitelende | Kein Absturz, lesbar | offen |
-| 4.9 | Optionales Glossar am Buchende | Alle Begriffe, wenn `glossary: true` | offen |
-| 4.10 | Review-Regeln als WARNING; Zeichenprüfung kennt Noten | Muster `review_appendix_text` | offen |
-| 4.11 | Tests und Probelauf: Aelita, 3 Kapitel; Stichprobe durch Sebastian | Noten gelesen, Quote geprüft | offen |
+| 4.5 | CLI `tools/enrich_chapter.py` und Dashboard-Aktion `enrich` | `--dry-run`, `--overwrite`, Kapitelbereich | erledigt (`tools/enrich_chapter.py` mit `--dry-run`/`--overwrite`/Kapitelbereich, Dashboard-Aktion `enrich`) |
+| 4.6 | Export-Einhängung für EPUB/Markdown | Nur `approved`; buchweit eindeutige Ids | erledigt (`footnote_plan_for_export`, nur `approved`, buchweite Nummerierung; EPUB-Teilung je Kapitel auch bei Buchgruppen) |
+| 4.7 | PDF: Anmerkungen am Kapitelende | Abschnitt "Anmerkungen", buchweite Nummerierung | erledigt (Block `chapter-notes` am Kapitelende im PDF/Paperback) |
+| 4.8 | DOCX: Anmerkungsliste am Kapitelende | Kein Absturz, lesbar | erledigt (Anmerkungsblock am Kapitelende in DOCX) |
+| 4.9 | Optionales Glossar am Buchende | Alle Begriffe, wenn `glossary: true` | erledigt (Glossar nur mit `glossary: true`) |
+| 4.10 | Review-Regeln als WARNING; Zeichenprüfung kennt Noten | Muster `review_appendix_text` | teilweise (Noten-Warnungen als Textliste in `check_enrichment` und `notes_view`, Export-Warnungen in `edition_pipeline`; keine eigene WARNING-Stufe in `review_checks.py`) |
+| 4.11 | Tests und Probelauf: Aelita, 3 Kapitel; Stichprobe durch Sebastian | Noten gelesen, Quote geprüft | erledigt (`tests/test_footnote_export.py`, `test_enrich_footnotes.py`, `test_enrich_chapter.py`; Probelauf an Aelita und Peter I) |
 
 ## Phase 5: Dashboard: Vorschau und Freigabe
 
 | Nr. | Unterpunkt | Ergebnis / Abnahme | Status |
 |---|---|---|---|
-| 5.1 | Endpunkte: Liste, Lesen, Schreiben von `work/enrichment/` | Statusänderung wird gespeichert | offen |
-| 5.2 | Kapitelansicht: Text mit markierten Anker-Stellen und Noten | Pro Kapitel erreichbar | offen |
-| 5.3 | Freigeben, ablehnen, bearbeiten je Eintrag; Sammel-Freigabe | Export nimmt nur `approved` | offen |
-| 5.4 | Auslösen und Fortschritt im Job-Panel (Analyse, Anreicherung) | Läuft über `/api/jobs` | offen |
-| 5.5 | Export-Seite zeigt aktive Module und Anzahl freigegebener Einträge | Vor dem Export sichtbar | offen |
-| 5.6 | Frontend-Tests (vitest) und Backend-Tests | `api.test.ts` erweitert, `tests/test_backend_api.py` | offen |
+| 5.1 | Endpunkte: Liste, Lesen, Schreiben von `work/enrichment/` | Statusänderung wird gespeichert | erledigt (`/api/books/{id}/edition/notes`, `notes-all`, `notes/{chapter}` GET und PUT) |
+| 5.2 | Kapitelansicht: Text mit markierten Anker-Stellen und Noten | Pro Kapitel erreichbar | erledigt (Kapitelansicht mit markierter Ankerstelle, `EditionWizard.tsx`, `NotesList.tsx`) |
+| 5.3 | Freigeben, ablehnen, bearbeiten je Eintrag; Sammel-Freigabe | Export nimmt nur `approved` | erledigt (je Note freigeben/ablehnen/bearbeiten, Sammelfreigabe auch buchweit) |
+| 5.4 | Auslösen und Fortschritt im Job-Panel (Analyse, Anreicherung) | Läuft über `/api/jobs` | erledigt (Analyse und Anreicherung ueber `/api/jobs`) |
+| 5.5 | Export-Seite zeigt aktive Module und Anzahl freigegebener Einträge | Vor dem Export sichtbar | teilweise (Stufe Export auf der Edition-Seite zeigt aktive Module, Zahl freigegebener Noten und Warnungen; die Export-Seite selbst nicht) |
+| 5.6 | Frontend-Tests (vitest) und Backend-Tests | `api.test.ts` erweitert, `tests/test_backend_api.py` | erledigt (`api.test.ts`, `tests/test_backend_api.py`) |
 
 ## Phase 6: Beziehungskarte (SVG)
 
@@ -97,7 +97,7 @@ Stand: 2026-12-03. Zielort im Repo: `docs/plan-editions-checkliste.md`. Der Deta
 
 | Nr. | Unterpunkt | Ergebnis / Abnahme | Status |
 |---|---|---|---|
-| 7.1 | `visual` für Hauptfiguren gefüllt und freigegeben | Aus 2.5, in Namen-Seite geprüft | offen |
+| 7.1 | `visual` für Hauptfiguren gefüllt und freigegeben | Aus 2.5, in Namen-Seite geprüft | erledigt (`visual` je Person in der Namen-Seite editier- und freigebbar; Peter I 47, Aelita 8 gefuellt) |
 | 7.2 | Referenz-Test: `--image` gegen reinen Text (3 Figuren, 4 Kapitel) | `tools/figure_reference_test.py`, `gpt_image_2_6`, 1k, medium, 11 Bilder = 11 Credits; Vergleichsblatt `books/peter-i-buch-01/work/figure-test/vergleich.html`; Entscheidung Sebastian steht aus | Test erledigt, Entscheidung offen |
 | 7.3 | Bei Gewinn: Figurenkarten erzeugen und in `higgsfield.reference_images` führen | Je Figur ein Referenzbild unter `books/<id>/assets/figures/<name>.png` (`tools/figure_cards.py`, `tools/lib/figure_cards.py`). Abweichung: statt der festen Liste `reference_images` (gilt für jedes Bild) werden nur die Karten der Figuren aus der Vignette angehängt, höchstens 3, mit Satz „Bild n ist Name" im Prompt. Aktiv mit `--figure-cards` oder `higgsfield.figure_cards: true` (Peter I: Karten Peter, Sofja, Alexei vorhanden, Schalter nicht gesetzt) | erledigt |
 | 7.4 | Dashboard-Schalter Referenzbild je Figur (Bilder-Seite) | Nur wenn 7.3 beschlossen | offen |
@@ -115,6 +115,6 @@ Stand: 2026-12-03. Zielort im Repo: `docs/plan-editions-checkliste.md`. Der Deta
 | Nr. | Unterpunkt | Ergebnis / Abnahme | Status |
 |---|---|---|---|
 | 9.1 | KDP-Beschreibung aus aktiven Flags (`rf_metadata.py` / `kdp_mapping.py`) | Text nennt nur tatsächlich vorhandene Module | offen |
-| 9.2 | Dokumentation: README, AGENTS.md, HANDOVER | Neuer Abschnitt "Editions-Module" | offen |
+| 9.2 | Dokumentation: README, AGENTS.md, HANDOVER | Neuer Abschnitt "Editions-Module" | erledigt (README "Editions-Module", AGENTS.md "Editions-Module", HANDOVER Session 2026-12-03/05) |
 | 9.3 | Pilot Aelita: komplette Edition, EPUB-Check, Kindle Previewer | Sebastian gibt frei | offen |
 | 9.4 | Pilot Peter I | Wie 9.3 | offen |

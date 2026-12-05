@@ -635,6 +635,31 @@ erzeugt). Seitenzahlen setzt Chromium nicht selbst; `_folios_overlay_pdf()` in
 `lib/print_pdf.py` rendert sie mit der Hausschrift als ein Overlay-PDF, nicht
 mehr als Helvetica (base-14, nicht eingebettet).
 
+## Editions-Module
+
+Schaltbare Zusatzmodule fuer kommentierte Ausgaben (Fussnoten, Personenverzeichnis, Figurenkarten,
+Beziehungskarte, Schauplatz-Uebersicht, Zeit-Zitat, Kontextseite). Ausfuehrliche Beschreibung,
+Ablauf und Befehle: README, Abschnitt "Editions-Module"; Plan und Stand: `docs/plan-editions-checkliste.md`,
+`docs/plan-editions-detail.md`. Verbindlich:
+
+- Konfiguration nur im Block `edition:` in `books/<id>/export.yaml` (Profile `config/edition.yaml`,
+  Code `tools/lib/edition.py`). Ohne Eintrag ist nur das Kapitelbild an.
+- **Nie veraendern:** `books/<id>/source/` und `work/scenes/`. Zusaetze liegen in `work/enrichment/`,
+  `work/bible/` und `work/mottos.yaml` und werden erst beim Export eingehaengt.
+- KI-Texte kommen nur mit `status: approved` ins Buch; Freigeben ist Sache des Nutzers (Dashboard,
+  Seite Edition, oder `--status approve`). Freigegebene und von Hand bearbeitete Eintraege ersetzt
+  kein Lauf, auch nicht mit `--overwrite`.
+- Bezahlte Schritte (`analyze_book.py`, `enrich_chapter.py`, `enrich_context.py`, Bilder, Figurenkarten)
+  zuerst mit `--dry-run` bzw. ohne `--allow-paid-generation`: Kosten nennen, dann auf das Go warten.
+- Zitate nur aus der kuratierten `work/mottos.yaml`, nie aus dem Gedaechtnis der KI. Neue Pruefregeln
+  starten als WARNING.
+- Bilder mit Figurenkarten: `generate_illustration.py --figure-cards`; Karten und `stages.yaml` unter
+  `books/<id>/assets/figures/`. Windows: `higgsfield.cmd` bricht teils mit `spawn UNKNOWN` ab;
+  `higgsfield_executable()` nimmt deshalb `hf.exe` aus dem Volta-Ordner (`HIGGSFIELD_BIN` uebersteuert).
+  Kein `which hf` (der Name gehoert auch dem Hugging-Face-Programm).
+- Zwei Tests in `tests/test_backend_api.py` (`translate_batch`) schlagen aus lokalen Gruenden fehl
+  (Ollama-Modell `gemma4:latest` nicht installiert); sie haben mit den Editions-Modulen nichts zu tun.
+
 ## Marketingexport
 
 `tools/export_marketing.py` erzeugt aus den vorhandenen Buchdaten ein

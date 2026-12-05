@@ -32,6 +32,14 @@ models:
     render_quality_param: quality
     render_quality_options: ["low", "medium", "high", "xhigh", "max"]
     default_render_quality: high
+  - id: gpt_image_2_6
+    label: GPT Image 2.6
+    size_param: resolution
+    size_options: ["1k", "2k", "4k"]
+    default_size: "1k"
+    render_quality_param: quality
+    render_quality_options: ["low", "medium", "high", "xhigh", "max"]
+    default_render_quality: medium
   - id: seedream_v5_pro
     label: Seedream 5.0 Pro
     size_param: resolution

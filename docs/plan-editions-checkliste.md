@@ -98,7 +98,7 @@ Stand: 2026-12-03. Zielort im Repo: `docs/plan-editions-checkliste.md`. Der Deta
 | Nr. | Unterpunkt | Ergebnis / Abnahme | Status |
 |---|---|---|---|
 | 7.1 | `visual` für Hauptfiguren gefüllt und freigegeben | Aus 2.5, in Namen-Seite geprüft | offen |
-| 7.2 | Referenz-Test: `--image` gegen reinen Text (3 Figuren, 4 Kapitel) | Vergleichsblatt, Entscheidung Sebastian | offen |
+| 7.2 | Referenz-Test: `--image` gegen reinen Text (3 Figuren, 4 Kapitel) | `tools/figure_reference_test.py`, `gpt_image_2_6`, 1k, medium, 11 Bilder = 11 Credits; Vergleichsblatt `books/peter-i-buch-01/work/figure-test/vergleich.html`; Entscheidung Sebastian steht aus | Test erledigt, Entscheidung offen |
 | 7.3 | Bei Gewinn: Figurenkarten erzeugen und in `higgsfield.reference_images` führen | Je Figur ein Referenzbild | offen |
 | 7.4 | Dashboard-Schalter Referenzbild je Figur (Bilder-Seite) | Nur wenn 7.3 beschlossen | offen |
 

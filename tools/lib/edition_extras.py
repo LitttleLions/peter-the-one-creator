@@ -49,7 +49,7 @@ CONTEXT_MIN_CHARS = 1100
 CONTEXT_MAX_CHARS = 1450
 CONTEXT_MIN_PARAGRAPH = 150
 CONTEXT_HEADING = "Im Spiegel der Zeit"
-CONTEXT_MAX_OUTPUT_TOKENS = 1500
+CONTEXT_MAX_OUTPUT_TOKENS = 3000  # 1500 reichte nicht immer: Gemini verbrauchte es teils vor der Antwort (finish_reason=length)
 MOTTO_MAX_CHARS = 300
 MOTTOS_FILE = "mottos.yaml"
 MOTTO_KIND_TYPICAL = "typical"
@@ -382,7 +382,7 @@ def build_llm_context(
     title: str = "",
     author: str = "",
     client: Any | None = None,
-    retries: int = 1,
+    retries: int = 2,
     covered: list[str] | None = None,
     used_openers: list[str] | None = None,
     others: dict[str, list[str]] | None = None,
